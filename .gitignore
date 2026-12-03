@@ -1,0 +1,24 @@
+# Secrets and personal data — never commit these
+.env
+holdings.json
+goal.json
+banks.json
+
+# Cache
+data/financials_cache/
+
+# Locally cached stock logos
+data/logos/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
