@@ -764,3 +764,69 @@ table tbody tr:hover {
   margin: 0;
   padding: 0 10px 10px;
 }
+
+
+/* ── Portfolio-Treemap ── */
+.treemap-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.treemap-periods { display: flex; flex-wrap: wrap; gap: 6px; }
+.treemap-explanation {
+  margin: 8px 0 12px; color: var(--muted);
+  font-size: 11px; line-height: 1.55;
+}
+.treemap-summary {
+  margin: 8px 0 12px; color: var(--muted);
+  font-size: 11px; line-height: 1.5;
+}
+.portfolio-treemap {
+  position: relative; width: 100%; height: clamp(280px, 38vw, 460px);
+  min-height: 280px; overflow: hidden;
+  border: 1px solid var(--border2); border-radius: 10px;
+  background: var(--panel); isolation: isolate;
+}
+.treemap-tile {
+  position: absolute; box-sizing: border-box; display: flex;
+  flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 2px; overflow: hidden; padding: 5px;
+  border: 1px solid rgba(255,255,255,.28); border-radius: 3px;
+  color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  cursor: default; transition: filter .12s ease, border-color .12s ease;
+}
+.treemap-tile:hover {
+  z-index: 2; filter: brightness(1.13);
+  border-color: rgba(255,255,255,.8);
+}
+.treemap-ticker {
+  max-width: 100%; overflow: hidden; color: #fff;
+  font-size: clamp(10px, 1.2vw, 15px); font-weight: 750;
+  line-height: 1.15; text-overflow: ellipsis; white-space: nowrap;
+}
+.treemap-ticker-compact { font-size: 10px; }
+.treemap-name {
+  max-width: 100%; overflow: hidden; color: rgba(255,255,255,.88);
+  font-size: clamp(8px, .82vw, 10px); font-weight: 500;
+  line-height: 1.15; text-overflow: ellipsis; white-space: nowrap;
+}
+.treemap-performance {
+  max-width: 100%; overflow: hidden; color: rgba(255,255,255,.98);
+  font-size: clamp(9px, .95vw, 12px); font-weight: 650;
+  line-height: 1.15; text-overflow: ellipsis; white-space: nowrap;
+}
+.treemap-legend {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 8px 14px; margin-top: 12px; color: var(--muted); font-size: 10px;
+}
+.treemap-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.treemap-dot {
+  display: inline-block; width: 9px; height: 9px;
+  flex: 0 0 9px; border-radius: 50%;
+}
+.treemap-dot-loss { background: #dc2626; }
+.treemap-dot-neutral { background: #64748b; }
+.treemap-dot-gain { background: #16a34a; }
+.treemap-legend-note { margin-left: auto; }

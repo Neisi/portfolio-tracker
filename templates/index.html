@@ -411,6 +411,28 @@
     <div id="tab-performance" class="tab-panel">
       <div class="grid-4 mb-12" id="perf-cards"></div>
       <div class="card section-gap">
+        <div class="card-title treemap-card-title">
+          <span>Kursentwicklung nach Depotanteil</span>
+          <div class="treemap-periods" role="group" aria-label="Zeitraum der Treemap">
+            <button type="button" class="pop-ticker active" data-treemap-period="1d" onclick="setTreemapPeriod('1d')">1 Tag</button>
+            <button type="button" class="pop-ticker" data-treemap-period="1m" onclick="setTreemapPeriod('1m')">1 Monat</button>
+            <button type="button" class="pop-ticker" data-treemap-period="ytd" onclick="setTreemapPeriod('ytd')">Seit Jahresbeginn</button>
+            <button type="button" class="pop-ticker" data-treemap-period="1y" onclick="setTreemapPeriod('1y')">1 Jahr</button>
+          </div>
+        </div>
+        <p class="treemap-explanation">
+          Die Farben zeigen die allgemeine Kursentwicklung der Aktien und ETFs im ausgewählten Zeitraum – unabhängig davon, wann und zu welchem Preis du sie gekauft hast. Das ist ausdrücklich <strong>nicht</strong> dein persönlicher Gewinn oder Verlust seit dem Kauf. Die Größe der Rechtecke entspricht dem aktuellen Anteil am Depotwert.
+        </p>
+        <div id="portfolio-treemap-summary" class="treemap-summary">Lade historische Kursdaten …</div>
+        <div id="portfolio-treemap" class="portfolio-treemap" aria-label="Treemap des Portfolios"></div>
+        <div class="treemap-legend">
+          <span><i class="treemap-dot treemap-dot-loss"></i>Kursminus</span>
+          <span><i class="treemap-dot treemap-dot-neutral"></i>Keine Daten / unverändert</span>
+          <span><i class="treemap-dot treemap-dot-gain"></i>Kursplus</span>
+          <span class="treemap-legend-note">Größe = aktueller Depotanteil</span>
+        </div>
+      </div>
+      <div class="card section-gap">
         <div class="card-title">Gewinn / Verlust nach Anteil</div>
         <div class="chart-wrap" style="height:240px"><canvas id="chart-perf-bar"></canvas></div>
       </div>
@@ -2315,6 +2337,214 @@ function updateGoalSim() {
 // ══════════════════════════════════════════════════════════════════════════════
 
 
+let treemapPeriod = '1d';
+let treemapRequestId = 0;
+let treemapDataCache = {};
+
+function setTreemapPeriod(period) {
+  treemapPeriod = period;
+  document.querySelectorAll('[data-treemap-period]').forEach(button => {
+    button.classList.toggle('active', button.dataset.treemapPeriod === period);
+  });
+  fetchPortfolioTreemap(period);
+}
+
+function squarifyTreemap(items, width, height) {
+  const total = items.reduce((sum, item) => sum + item.area, 0);
+  if (!total || !width || !height) return [];
+  const normalized = items.map(item => ({ ...item, area: item.area * width * height / total }));
+  const rects = [];
+  let x = 0, y = 0, w = width, h = height;
+  let row = [];
+
+  const worst = (rowItems, side) => {
+    if (!rowItems.length) return Infinity;
+    const sum = rowItems.reduce((s, item) => s + item.area, 0);
+    const max = Math.max(...rowItems.map(item => item.area));
+    const min = Math.min(...rowItems.map(item => item.area));
+    return Math.max((side * side * max) / (sum * sum), (sum * sum) / (side * side * min));
+  };
+
+  const placeRow = (rowItems) => {
+    const rowArea = rowItems.reduce((s, item) => s + item.area, 0);
+    if (w >= h) {
+      const rowWidth = h ? rowArea / h : 0;
+      let offsetY = y;
+      rowItems.forEach(item => {
+        const itemHeight = rowWidth ? item.area / rowWidth : 0;
+        rects.push({ item, x, y: offsetY, w: rowWidth, h: itemHeight });
+        offsetY += itemHeight;
+      });
+      x += rowWidth;
+      w -= rowWidth;
+    } else {
+      const rowHeight = w ? rowArea / w : 0;
+      let offsetX = x;
+      rowItems.forEach(item => {
+        const itemWidth = rowHeight ? item.area / rowHeight : 0;
+        rects.push({ item, x: offsetX, y, w: itemWidth, h: rowHeight });
+        offsetX += itemWidth;
+      });
+      y += rowHeight;
+      h -= rowHeight;
+    }
+  };
+
+  while (normalized.length) {
+    const candidate = normalized[0];
+    const side = Math.min(w, h);
+    if (!row.length || worst([...row, candidate], side) <= worst(row, side)) {
+      row.push(normalized.shift());
+    } else {
+      placeRow(row);
+      row = [];
+    }
+  }
+  if (row.length) placeRow(row);
+  return rects;
+}
+
+function treemapColor(performance) {
+  if (performance == null || !Number.isFinite(Number(performance))) return 'rgba(100,116,139,.78)';
+  const p = Number(performance);
+  if (Math.abs(p) < 0.0005) return 'rgba(100,116,139,.78)';
+  const intensity = Math.min(0.9, 0.48 + Math.min(Math.abs(p) * 2.2, 0.42));
+  return p > 0
+    ? `rgba(22,163,74,${intensity})`
+    : `rgba(220,38,38,${intensity})`;
+}
+
+function fetchPortfolioTreemap(period = treemapPeriod) {
+  const requestId = ++treemapRequestId;
+  const container = $('portfolio-treemap');
+  const summary = $('portfolio-treemap-summary');
+  if (!container || !summary) return;
+
+  if (treemapDataCache[period]) {
+    renderPortfolioTreemap(treemapDataCache[period]);
+    return;
+  }
+
+  container.innerHTML = '';
+  summary.textContent = 'Historische Kursdaten werden geladen …';
+  fetch(`/api/performance/treemap?period=${encodeURIComponent(period)}`)
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(data => {
+      if (requestId !== treemapRequestId) return;
+      treemapDataCache[period] = data;
+      renderPortfolioTreemap(data);
+    })
+    .catch(error => {
+      if (requestId !== treemapRequestId) return;
+      console.error('Treemap konnte nicht geladen werden:', error);
+      summary.textContent = 'Die historischen Kursdaten konnten nicht geladen werden.';
+      container.innerHTML = '';
+    });
+}
+
+function renderPortfolioTreemap(data) {
+  const container = $('portfolio-treemap');
+  const summary = $('portfolio-treemap-summary');
+  if (!container || !summary) return;
+
+  const nameByTicker = {};
+  (state.portfolio?.holdings || []).forEach(holding => {
+    const ticker = String(holding.ticker || '').trim().toUpperCase();
+    if (ticker && holding.name && !nameByTicker[ticker]) {
+      nameByTicker[ticker] = holding.name;
+    }
+  });
+
+  const items = (data.holdings || [])
+    .filter(item => Number(item.marketValue) > 0)
+    .map(item => ({
+      ...item,
+      ticker: String(item.ticker || '').trim().toUpperCase(),
+      name: item.name || nameByTicker[String(item.ticker || '').trim().toUpperCase()] || '',
+      area: Number(item.marketValue)
+    }));
+  const total = items.reduce((sum, item) => sum + item.area, 0);
+
+  if (!items.length || total <= 0) {
+    summary.textContent = 'Keine Positionen für die Treemap vorhanden.';
+    container.innerHTML = '';
+    return;
+  }
+
+  const periodLabels = { '1d': '1 Tag', '1m': '1 Monat', ytd: 'Seit Jahresbeginn', '1y': '1 Jahr' };
+  const known = items.filter(item => item.performance != null).length;
+  summary.textContent = `${items.length} Positionen · ${known} mit Kursdaten · Depotwert ${fmtHoldingCurrency(total, 'EUR')} · Zeitraum: ${periodLabels[data.period] || data.period}`;
+
+  // Layout anhand der tatsächlichen Containergröße berechnen – dadurch bleibt
+  // die Treemap auf Desktop und Smartphone proportional und gut lesbar.
+  const width = Math.max(1, container.clientWidth);
+  const height = Math.max(1, container.clientHeight);
+  const rects = squarifyTreemap(items, width, height);
+
+  container.innerHTML = '';
+  rects.forEach(({ item, x, y, w, h }) => {
+    const tile = document.createElement('div');
+    tile.className = 'treemap-tile';
+    tile.style.left = `${x / width * 100}%`;
+    tile.style.top = `${y / height * 100}%`;
+    tile.style.width = `${w / width * 100}%`;
+    tile.style.height = `${h / height * 100}%`;
+    tile.style.background = treemapColor(item.performance);
+
+    const pct = item.performance == null ? 'Keine Daten' :
+      `${item.performance >= 0 ? '+' : ''}${(item.performance * 100).toFixed(2)}%`;
+    const weight = total ? item.marketValue / total * 100 : 0;
+    const fullName = item.name || '';
+    tile.title = `${item.ticker}${fullName ? ` – ${fullName}` : ''}\nDepotanteil: ${weight.toFixed(2)}%\nMarktwert: ${fmtHoldingCurrency(item.marketValue, 'EUR')}\nPerformance (${periodLabels[data.period] || data.period}): ${pct}`;
+    tile.setAttribute('aria-label', tile.title);
+
+    // Label-Dichte nach verfügbarer Fläche: Name nur in größeren Kacheln,
+    // Prozentwert sobald er ohne Überlappung lesbar hineinpasst.
+    if (w >= 54 && h >= 34) {
+      const ticker = document.createElement('span');
+      ticker.className = 'treemap-ticker';
+      ticker.textContent = item.ticker;
+      tile.appendChild(ticker);
+
+      if (w >= 118 && h >= 58 && fullName) {
+        const name = document.createElement('span');
+        name.className = 'treemap-name';
+        name.textContent = fullName;
+        tile.appendChild(name);
+      }
+
+      if (w >= 54 && h >= 34) {
+        const performance = document.createElement('span');
+        performance.className = 'treemap-performance';
+        performance.textContent = pct;
+        tile.appendChild(performance);
+      }
+    } else if (w >= 34 && h >= 22) {
+      const ticker = document.createElement('span');
+      ticker.className = 'treemap-ticker treemap-ticker-compact';
+      ticker.textContent = item.ticker;
+      tile.appendChild(ticker);
+    }
+
+    container.appendChild(tile);
+  });
+}
+
+// Bei Größenänderung (z. B. Gerätewechsel oder Drehung) die Kacheln mit den
+// neuen Abmessungen neu anordnen, ohne historische Daten erneut abzurufen.
+let treemapResizeFrame = null;
+window.addEventListener('resize', () => {
+  if (treemapResizeFrame !== null) cancelAnimationFrame(treemapResizeFrame);
+  treemapResizeFrame = requestAnimationFrame(() => {
+    treemapResizeFrame = null;
+    const cached = treemapDataCache[treemapPeriod];
+    if (cached) renderPortfolioTreemap(cached);
+  });
+});
+
 function renderPerformance() {
   if (!state.portfolio) return;
 
@@ -2440,6 +2670,7 @@ function renderPerformance() {
   });
 
   renderPerfTable(groupedHoldings);
+  fetchPortfolioTreemap(treemapPeriod);
 }
 
 

@@ -850,3 +850,31 @@
     background: rgba(255,255,255,.98);
   }
 }
+
+
+/* ── Portfolio-Treemap: responsive Smartphone-Darstellung ── */
+@media (max-width: 768px) {
+  .treemap-card-title {
+    align-items: flex-start; flex-direction: column; gap: 10px;
+  }
+  .treemap-periods {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%; gap: 5px;
+  }
+  .treemap-periods .pop-ticker {
+    min-width: 0; padding: 6px 5px; font-size: 10px;
+    white-space: normal; text-align: center;
+  }
+  .portfolio-treemap {
+    height: clamp(340px, 112vw, 430px); min-height: 340px;
+    border-radius: 8px;
+  }
+  .treemap-tile { padding: 3px; gap: 1px; }
+  .treemap-ticker { font-size: 11px; }
+  .treemap-ticker-compact { font-size: 9px; }
+  .treemap-name { font-size: 8px; }
+  .treemap-performance { font-size: 9px; }
+  .treemap-explanation { font-size: 10px; }
+  .treemap-legend { gap: 8px 12px; font-size: 9px; }
+  .treemap-legend-note { width: 100%; margin-left: 0; }
+}

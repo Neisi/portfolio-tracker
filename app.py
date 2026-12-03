@@ -237,6 +237,9 @@ def _clear_portfolio_cache():
     """Invalidate all portfolio-derived cache entries."""
     for key in ("portfolio", "income", "perf"):
         _cache.pop(key, None)
+    for key in list(_cache):
+        if key.startswith("perf_treemap_"):
+            _cache.pop(key, None)
 
 
 # ── Cache helpers ──────────────────────────────────────────────────────────────
@@ -1709,6 +1712,89 @@ def api_performance():
         },
     }
     _cset("perf", result)
+    return jsonify(result)
+
+
+@app.route("/api/performance/treemap")
+def api_performance_treemap():
+    """Historical price performance per holding for the portfolio treemap."""
+    period = (request.args.get("period") or "1d").lower()
+    if period not in ("1d", "1m", "ytd", "1y"):
+        return jsonify({"error": "Ungültiger Zeitraum"}), 400
+
+    cache_key = f"perf_treemap_{period}"
+    cached = _cget(cache_key)
+    if cached:
+        return jsonify(cached)
+
+    port = _portfolio()
+    grouped = {}
+    for h in port.get("holdings", []):
+        ticker = str(h.get("ticker") or "").strip().upper()
+        if not ticker:
+            continue
+        item = grouped.setdefault(ticker, {
+            "ticker": ticker,
+            "marketValue": 0.0,
+            "shares": 0.0,
+        })
+        item["marketValue"] += float(h.get("marketValue") or 0)
+        item["shares"] += float(h.get("shares") or 0)
+
+    results = []
+    today = date.today()
+    for ticker, item in grouped.items():
+        change = None
+        if ticker == "CASH":
+            change = 0.0
+        else:
+            try:
+                hist = yf.Ticker(ticker).history(
+                    period="2y", interval="1d", auto_adjust=True
+                )
+                if hist is not None and not hist.empty and "Close" in hist:
+                    closes = hist["Close"].dropna()
+                    if len(closes) >= 2:
+                        latest_date = closes.index[-1].date()
+                        latest_price = float(closes.iloc[-1])
+                        if period == "1d":
+                            base_price = float(closes.iloc[-2])
+                        else:
+                            if period == "1m":
+                                cutoff = latest_date - timedelta(days=30)
+                            elif period == "ytd":
+                                cutoff = date(latest_date.year, 1, 1)
+                            else:
+                                cutoff = latest_date - timedelta(days=365)
+
+                            eligible = [
+                                (idx, value) for idx, value in closes.items()
+                                if idx.date() <= cutoff
+                            ]
+                            base_price = float(eligible[-1][1]) if eligible else None
+
+                        if base_price and base_price > 0:
+                            change = (latest_price / base_price) - 1
+            except Exception as exc:
+                print(f"[TREEMAP] Historische Daten für {ticker} fehlgeschlagen: {exc}", flush=True)
+
+        results.append({
+            "ticker": ticker,
+            "marketValue": round(item["marketValue"], 2),
+            "shares": round(item["shares"], 6),
+            "performance": round(change, 6) if change is not None else None,
+        })
+
+    total_value = sum(max(0, x["marketValue"]) for x in results)
+    for item in results:
+        item["weight"] = round(item["marketValue"] / total_value, 6) if total_value > 0 else 0
+
+    result = {
+        "period": period,
+        "totalMarketValue": round(total_value, 2),
+        "holdings": sorted(results, key=lambda x: x["marketValue"], reverse=True),
+    }
+    _cset(cache_key, result)
     return jsonify(result)
 
 
