@@ -1,6 +1,6 @@
 {
   "name": "Portfolio Tracker",
-  "short_name": "Chart Tracker",
+  "short_name": "Portfolio Tracker",
   "scope": "/",
   "display": "standalone",
   "icons": [
