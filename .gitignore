@@ -3,6 +3,7 @@
 holdings.json
 goal.json
 banks.json
+calendar_token.json
 
 # Cache
 data/financials_cache/

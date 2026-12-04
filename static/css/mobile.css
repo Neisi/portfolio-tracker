@@ -878,3 +878,47 @@
   .treemap-legend { gap: 8px 12px; font-size: 9px; }
   .treemap-legend-note { width: 100%; margin-left: 0; }
 }
+
+
+/* ── Dividend calendar subscription: responsive layout ── */
+@media (max-width: 768px) {
+  .calendar-subscription {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .calendar-subscription-heading { gap: 11px; }
+  .calendar-subscription-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+  .calendar-subscription .card-title { font-size: 12px; }
+  .calendar-subscription-intro { font-size: 11px; }
+  .calendar-subscription-hint {
+    flex-direction: column;
+    gap: 4px;
+    margin: 13px 0 0;
+    padding: 10px 11px;
+  }
+  .calendar-subscription-actions { min-width: 0; padding: 0; }
+  .calendar-subscription-actions .btn { width: 100%; min-height: 42px; }
+  .calendar-subscription-action-note { max-width: none; }
+  .calendar-subscription-result {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+    margin: 13px 0 0;
+    padding: 11px;
+  }
+  .calendar-subscription-link-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .calendar-subscription-link { font-size: 9px; }
+  .calendar-copy-button { width: 100%; }
+  .calendar-subscription-qr-wrap { padding-top: 3px; }
+}

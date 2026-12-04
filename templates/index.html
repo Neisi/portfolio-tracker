@@ -19,6 +19,7 @@
 <link rel="manifest" href="/manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
@@ -354,6 +355,38 @@
 
     <!-- ══ TAB: Calendar ══ -->
     <div id="tab-calendar" class="tab-panel">
+      <section class="calendar-subscription card" aria-labelledby="calendar-subscription-title">
+        <div class="calendar-subscription-main">
+          <div class="calendar-subscription-heading">
+            <div class="calendar-subscription-icon" aria-hidden="true">↗</div>
+            <div>
+              <div class="card-title" id="calendar-subscription-title">Dividendenkalender abonnieren</div>
+              <p class="calendar-subscription-intro">Übernimm deine prognostizierten Dividendentermine in Google Kalender, Apple Kalender oder Outlook. Änderungen an der Prognose werden bei der nächsten Kalenderaktualisierung übernommen.</p>
+            </div>
+          </div>
+          <div class="calendar-subscription-hint">
+            <span class="calendar-subscription-step">So funktioniert’s</span>
+            <span>Erstelle einmalig deinen persönlichen Kalenderlink und füge ihn anschließend in deiner Kalender-App als <strong>Kalenderabo</strong> hinzu.</span>
+          </div>
+          <div class="calendar-subscription-result" id="calendar-subscription-result" hidden style="display:none">
+            <div class="calendar-subscription-link-row">
+              <div class="calendar-subscription-link-wrap">
+                <span class="calendar-subscription-link-label">Dein persönlicher Kalenderlink</span>
+                <div id="calendar-subscription-link" class="calendar-subscription-link"></div>
+              </div>
+              <button class="btn btn-ghost calendar-copy-button" id="calendar-copy-link" type="button" onclick="copyCalendarSubscriptionLink()">Link kopieren</button>
+            </div>
+            <div class="calendar-subscription-qr-wrap">
+              <div id="calendar-subscription-qr" class="calendar-subscription-qr" aria-label="QR-Code für den Kalenderlink"></div>
+              <span>QR-Code mit dem Smartphone scannen</span>
+            </div>
+          </div>
+        </div>
+        <div class="calendar-subscription-actions">
+          <button class="btn btn-primary" id="calendar-create-link" type="button" onclick="loadCalendarSubscription(true)">Kalenderlink erstellen</button>
+          <span class="calendar-subscription-action-note">Einmalig erstellen – danach dauerhaft verwenden</span>
+        </div>
+      </section>
       <div class="calendar-grid" id="calendar-grid"></div>
     </div>
 
@@ -1052,8 +1085,11 @@ function switchTab(id) {
   if (id === 'income' && !state.income) fetchIncome();
   if (id === 'performance' && state.portfolio) renderPerformance();
   if (id === 'goals' && state.portfolio) renderGoals();
-  if (id === 'calendar' && state.income) renderCalendar();
-  else if (id === 'calendar' && !state.income) fetchIncome().then(renderCalendar);
+  if (id === 'calendar') {
+    if (!calendarSubscriptionLoaded) loadCalendarSubscription(false);
+    if (state.income) renderCalendar();
+    else fetchIncome().then(renderCalendar);
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -2171,6 +2207,115 @@ function renderIncome() {
 // CALENDAR
 // ══════════════════════════════════════════════════════════════════════════════
 
+
+let calendarSubscriptionUrl = '';
+let calendarSubscriptionLoaded = false;
+
+async function loadCalendarSubscription(create = false) {
+  const button = $('calendar-create-link');
+  const resultEl = $('calendar-subscription-result');
+  const linkEl = $('calendar-subscription-link');
+
+  if (button && create) {
+    button.disabled = true;
+    button.textContent = 'Erstelle Kalenderlink …';
+  }
+
+  try {
+    const response = await fetch('/api/calendar/subscription' + (create ? '?create=1' : ''));
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+
+    // Beim automatischen Nachsehen nur anzeigen, wenn ein Token bereits existiert.
+    if (!data.exists || !data.path) {
+      calendarSubscriptionLoaded = true;
+      calendarSubscriptionUrl = '';
+      resultEl.hidden = true;
+      resultEl.style.display = 'none';
+      if (button) {
+        button.textContent = 'Kalenderlink erstellen';
+        button.disabled = false;
+      }
+      return;
+    }
+
+    calendarSubscriptionUrl = new URL(data.path, window.location.origin).toString();
+    calendarSubscriptionLoaded = true;
+    linkEl.textContent = calendarSubscriptionUrl;
+
+    // Erst bei vorhandenem Link einblenden; externe CSS-display-Regeln können
+    // das hidden-Attribut nicht mehr versehentlich übersteuern.
+    resultEl.hidden = false;
+    resultEl.style.removeProperty('display');
+
+    const qrContainer = $('calendar-subscription-qr');
+    if (qrContainer) {
+      qrContainer.replaceChildren();
+      if (window.QRCode) {
+        new QRCode(qrContainer, {
+          text: calendarSubscriptionUrl,
+          width: 116,
+          height: 116,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    if (button) button.textContent = 'Kalenderlink erneut laden';
+  } catch (error) {
+    showToast((create ? 'Kalenderlink konnte nicht erstellt werden: ' : 'Vorhandener Kalenderlink konnte nicht geladen werden: ') + error.message);
+    if (button) button.textContent = create ? 'Erneut versuchen' : 'Kalenderlink erstellen';
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function copyCalendarSubscriptionLink() {
+  if (!calendarSubscriptionUrl) {
+    showToast('Bitte erst den Kalenderlink erstellen.');
+    return;
+  }
+
+  // Moderne Clipboard-API (funktioniert nur in sicheren Kontexten wie HTTPS/localhost).
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(calendarSubscriptionUrl);
+      showToast('Kalenderlink kopiert – jetzt in deiner Kalender-App als Abo hinzufügen', 'success');
+      return;
+    }
+  } catch (error) {
+    // Fallback darunter verwenden, z. B. bei fehlender Berechtigung.
+  }
+
+  // Fallback für HTTP-Aufrufe oder Browser ohne Clipboard-API.
+  let copied = false;
+  const helper = document.createElement('textarea');
+  helper.value = calendarSubscriptionUrl;
+  helper.setAttribute('readonly', '');
+  helper.style.position = 'fixed';
+  helper.style.left = '-9999px';
+  helper.style.top = '0';
+  helper.style.opacity = '0';
+  document.body.appendChild(helper);
+
+  try {
+    helper.focus();
+    helper.select();
+    helper.setSelectionRange(0, helper.value.length);
+    copied = document.execCommand('copy');
+  } catch (error) {
+    copied = false;
+  } finally {
+    helper.remove();
+  }
+
+  if (copied) {
+    showToast('Kalenderlink kopiert – jetzt in deiner Kalender-App als Abo hinzufügen', 'success');
+  } else {
+    // Letzte Möglichkeit: Browser-eigenes Dialogfeld mit markierbarem Link.
+    window.prompt('Kopieren war im Browser nicht möglich. Bitte den Kalenderlink manuell kopieren:', calendarSubscriptionUrl);
+  }
+}
 
 function renderCalendar() {
   if (!state.income) return;
