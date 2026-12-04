@@ -1,5 +1,5 @@
 """
-app.py — Salary 2045 Portfolio Tracker (Flask Backend)
+app.py — Portfolio Tracker (Flask Backend)
 Run:  python app.py
 Open: http://localhost:5000
 """
@@ -11,11 +11,12 @@ import calendar
 import tempfile
 import hashlib
 import re
+import secrets
 import requests
 from datetime import datetime, timezone, date, timedelta
 from dotenv import load_dotenv
 
-from flask import Flask, jsonify, send_from_directory, request, send_file, render_template, redirect
+from flask import Flask, jsonify, send_from_directory, request, send_file, render_template, redirect, url_for
 from flask_cors import CORS
 import yfinance as yf
 
@@ -54,6 +55,7 @@ CACHE_TTL = 900      # 15 minutes
 
 GOAL_FILE = os.path.join(DATA_DIR, "goal.json")
 BANKS_FILE = os.path.join(DATA_DIR, "banks.json")
+CALENDAR_TOKEN_FILE = os.path.join(DATA_DIR, "calendar_token.json")
 _GOAL_DEFAULTS = {"goal": 24_000, "milestones": [6000, 12000, 18000, 24000]}
 
 _fx_cache = {}
@@ -311,6 +313,103 @@ def _add_months(d: date, n: int) -> date:
     mo = total % 12 + 1
     max_day = calendar.monthrange(yr, mo)[1]
     return date(yr, mo, min(d.day, max_day))
+
+
+def _load_calendar_token() -> str:
+    """Load the private calendar subscription token, creating it once if needed."""
+    try:
+        with open(CALENDAR_TOKEN_FILE, "r", encoding="utf-8") as f:
+            token = str(json.load(f).get("token", "")).strip()
+            if len(token) >= 40:
+                return token
+    except (OSError, ValueError, AttributeError):
+        pass
+
+    token = secrets.token_urlsafe(48)
+    tmp_fd, tmp_path = tempfile.mkstemp(dir=DATA_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+            json.dump({"token": token}, f)
+        os.replace(tmp_path, CALENDAR_TOKEN_FILE)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+    return token
+
+
+def _calendar_projection(port: dict, today: date, month_count: int = 12) -> dict:
+    """Build projected dividend events using the same frequency logic as /api/income."""
+    months = {}
+    for i in range(month_count):
+        total = today.month - 1 + i
+        yr = today.year + total // 12
+        mo = total % 12 + 1
+        months[f"{yr:04d}-{mo:02d}"] = {"total": 0.0, "holdings": []}
+
+    for h in port.get("holdings", []):
+        last_date_str = h.get("lastPaymentDate")
+        last_amt = h.get("lastPaymentAmount") or 0.0
+        freq = h.get("divFrequency") or 4
+        shares = h.get("shares") or 0
+        if not last_date_str or not last_amt or not shares:
+            continue
+        try:
+            last_pay = date.fromisoformat(last_date_str)
+            freq = int(freq)
+            if freq not in (1, 2, 4, 12):
+                freq = 4
+        except (TypeError, ValueError):
+            continue
+
+        months_step = 12 // freq
+        projected = last_pay
+        for _ in range(freq + 2):
+            projected = _add_months(projected, months_step)
+            key = projected.strftime("%Y-%m")
+            if key not in months:
+                continue
+            amount = round(float(last_amt) * float(shares), 2)
+            amount_eur = to_eur(amount, h.get("currency"))
+            if amount_eur is None:
+                continue
+            amount_eur = round(amount_eur, 2)
+            event = {
+                "date": projected.isoformat(),
+                "ticker": h.get("ticker", ""),
+                "bank": h.get("bank", ""),
+                "amount": amount_eur,
+                "projected": True,
+            }
+            months[key]["total"] = round(months[key]["total"] + amount_eur, 2)
+            months[key]["holdings"].append(event)
+
+    return months
+
+
+def _ics_escape(value) -> str:
+    value = str(value or "")
+    return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "")
+
+
+def _ics_fold(line: str) -> str:
+    """Fold long iCalendar lines at 75 UTF-8 octets."""
+    chunks = []
+    current = ""
+    size = 0
+    for char in line:
+        char_size = len(char.encode("utf-8"))
+        if size + char_size > 75 and current:
+            chunks.append(current)
+            current = " " + char
+            size = 1 + char_size
+        else:
+            current += char
+            size += char_size
+    chunks.append(current)
+    return "\r\n".join(chunks)
 
 def _detect_div_frequency(divs) -> tuple:
     """Detect actual dividend payment frequency from history.
@@ -1630,56 +1729,102 @@ def api_income():
     if cached:
         return jsonify(cached)
 
-    port  = _portfolio()
+    port = _portfolio()
     today = date.today()
-
-    # Build 12-month window starting this month
-    months_keys = []
-    for i in range(12):
-        total = today.month - 1 + i
-        yr    = today.year + total // 12
-        mo    = total % 12 + 1
-        months_keys.append(f"{yr:04d}-{mo:02d}")
-
-    monthly = {k: {"total": 0.0, "holdings": []} for k in months_keys}
-
-    for h in port["holdings"]:
-        # BUG 3 fix: project forward using detected frequency instead of static pay_months
-        last_date_str = h.get("lastPaymentDate")
-        last_amt      = h.get("lastPaymentAmount") or 0.0
-        freq          = h.get("divFrequency") or 4
-        shs           = h["shares"]
-
-        if not last_date_str or not last_amt:
-            continue
-
-        last_pay    = date.fromisoformat(last_date_str)
-        months_step = 12 // freq  # 1 for monthly, 3 for quarterly, 6 for semi-annual, 12 for annual
-
-        proj = last_pay
-        for _ in range(freq + 2):  # project enough cycles to fill the 12-month window
-            proj = _add_months(proj, months_step)
-            key  = f"{proj.year:04d}-{proj.month:02d}"
-            if key not in monthly:
-                continue
-            amt = round(last_amt * shs, 2)
-            amt = to_eur(amt,h.get("currency"))
-            monthly[key]["total"] = round(monthly[key]["total"] + amt, 2)
-            monthly[key]["holdings"].append({
-                "ticker":    h["ticker"],
-                "bank": h.get("bank", ""),
-                "amount":    amt,
-                "projected": True,
-            })
-
+    monthly = _calendar_projection(port, today, 12)
     yearly_total = round(sum(v["total"] for v in monthly.values()), 2)
     result = {
-        "monthly":     monthly,
+        "monthly": monthly,
         "yearlyTotal": yearly_total,
-        "monthlyAvg":  round(yearly_total / 12, 2),
+        "monthlyAvg": round(yearly_total / 12, 2),
     }
     _cset("income", result)
     return jsonify(result)
+
+
+@app.route("/api/calendar/subscription")
+def api_calendar_subscription():
+    if request.args.get("create") == "1":
+        token = _load_calendar_token()
+    else:
+        # Nur prüfen, ob bereits ein Kalender-Token existiert.
+        # Ein normaler Seitenaufruf darf keinen neuen Token erzeugen.
+        try:
+            with open(CALENDAR_TOKEN_FILE, "r", encoding="utf-8") as f:
+                token = str(json.load(f).get("token", "")).strip()
+            if len(token) < 40:
+                return jsonify({"exists": False})
+        except (OSError, ValueError, AttributeError):
+            return jsonify({"exists": False})
+
+    calendar_path = url_for("calendar_dividends_ics", token=token)
+    return jsonify({"exists": True, "path": calendar_path})
+
+
+@app.route("/calendar/dividends/<token>.ics")
+def calendar_dividends_ics(token):
+    expected = _load_calendar_token()
+    if not secrets.compare_digest(token, expected):
+        return jsonify({"error": "Nicht autorisiert"}), 404
+
+    port = _portfolio()
+    months = _calendar_projection(port, date.today(), 12)
+    name_by_key = {}
+    for h in port.get("holdings", []):
+        key = (str(h.get("ticker", "")).upper(), str(h.get("bank", "")).casefold())
+        name_by_key[key] = h.get("name") or h.get("ticker") or "Wertpapier"
+
+    now_utc = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Portfolio Tracker//Dividend Calendar//DE",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Portfolio Tracker Dividenden",
+        "X-WR-TIMEZONE:Europe/Berlin",
+    ]
+
+    # Combine multiple lots of the same ticker at the same bank into one event.
+    grouped_events = {}
+    for month in months.values():
+        for event in month["holdings"]:
+            ticker = str(event.get("ticker", "")).upper()
+            bank = str(event.get("bank", ""))
+            event_date = date.fromisoformat(event["date"])
+            key = (ticker, bank.casefold(), event_date)
+            if key not in grouped_events:
+                grouped_events[key] = {"ticker": ticker, "bank": bank, "date": event_date, "amount": 0.0}
+            grouped_events[key]["amount"] += float(event.get("amount") or 0)
+
+    for event in sorted(grouped_events.values(), key=lambda item: (item["date"], item["ticker"], item["bank"])):
+        ticker = event["ticker"]
+        bank = event["bank"]
+        event_date = event["date"]
+        name = name_by_key.get((ticker, bank.casefold()), ticker)
+        summary = f"Dividende: {name} ({ticker})"
+        description = f"Bank: {bank or 'Nicht angegeben'}\nErwarteter Betrag: {event['amount']:.2f} EUR\nPrognose aus Portfolio Tracker"
+        uid_source = f"{ticker}|{bank.casefold()}|{event_date.isoformat()}"
+        uid = hashlib.sha256(uid_source.encode("utf-8")).hexdigest() + "@portfolio-tracker"
+        lines.extend([
+            "BEGIN:VEVENT",
+            f"UID:{uid}",
+            f"DTSTAMP:{now_utc}",
+            f"DTSTART;VALUE=DATE:{event_date.strftime('%Y%m%d')}",
+            f"DTEND;VALUE=DATE:{(event_date + timedelta(days=1)).strftime('%Y%m%d')}",
+            f"SUMMARY:{_ics_escape(summary)}",
+            f"DESCRIPTION:{_ics_escape(description)}",
+            "STATUS:TENTATIVE",
+            "TRANSP:TRANSPARENT",
+            "END:VEVENT",
+        ])
+
+    lines.append("END:VCALENDAR")
+    ics = "\r\n".join(_ics_fold(line) for line in lines) + "\r\n"
+    response = app.response_class(ics, mimetype="text/calendar; charset=utf-8")
+    response.headers["Content-Disposition"] = 'inline; filename="sportfolio-tracker-dividends.ics"'
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return response
 
 
 @app.route("/api/performance")
