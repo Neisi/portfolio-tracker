@@ -1,3 +1,5 @@
+<img width="897" height="213" alt="logo_mobile_light" src="https://github.com/user-attachments/assets/a4c47631-a716-49fc-ab3a-c75d2b8b7147" />
+
 # Dividend Portfolio Tracker
 
 A self-hosted portfolio and dividend tracking application focused on long-term investing, passive income, and financial independence.
