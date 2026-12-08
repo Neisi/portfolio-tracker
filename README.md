@@ -11,19 +11,19 @@ Built with Python, Flask, JavaScript, and Chart.js.
 ## Screenshots
 
 ### Portfolio Overview
-![Portfolio Overview](YOUR_GITHUB_IMAGE_URL_1)
+![Portfolio overview showing total value, performance and dividend income](https://github.com/user-attachments/assets/e327580a-2e6c-4a3e-b772-4c074b4f991c)
 
-### Holdings Management
-![Holdings Management](YOUR_GITHUB_IMAGE_URL_2)
+### Holdings
+![Holdings overview with stocks, ETFs, market values and performance](https://github.com/user-attachments/assets/27bd6bc9-2993-4aba-a9a6-6816bee1f4b9)
 
-### Dividend Income & Calendar
-![Dividend Income and Calendar](YOUR_GITHUB_IMAGE_URL_3)
+### Dividend Income
+![Dividend income dashboard with monthly and annual projections](https://github.com/user-attachments/assets/49a0af7e-dec4-47c5-ba76-3ece780030f2)
 
-### Performance Analysis
-![Performance Analysis](YOUR_GITHUB_IMAGE_URL_4)
+### Diversification & Risk Analysis
+![Portfolio diversification showing sector allocation, portfolio concentration and risk analysis](https://github.com/user-attachments/assets/f710f00f-b5ea-48f4-9ec9-999d9ed1a181)
 
-### Investment Watchlist
-![Investment Watchlist](YOUR_GITHUB_IMAGE_URL_5)
+### Dividend Calendar
+![Dividend calendar showing upcoming estimated dividend payments over the next 12 months](https://github.com/user-attachments/assets/1fde0487-c673-4965-b263-74dc08b45a90)
 
 
 ## Project Origin
