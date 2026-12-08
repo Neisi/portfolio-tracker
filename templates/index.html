@@ -138,6 +138,23 @@
       <div class="grid-3 mt-12" id="holdings-summary"></div>
     </div>
 
+    <!-- ══ TAB: Watchlist ══ -->
+    <div id="tab-watchlist" class="tab-panel">
+      <div class="watchlist-intro">
+        <div>
+          <div class="section-heading">Potenzielle Investments im Blick</div>
+          <div class="muted small">Beobachte Aktien und ETFs unabhängig von deinem tatsächlichen Depot.</div>
+        </div>
+        <button class="btn holding-action-edit" onclick="openWatchlistAdd()">＋ Wert merken</button>
+      </div>
+      <div class="grid-3" id="watchlist-summary"></div>
+      <div class="watchlist-toolbar">
+        <input class="search-input" id="watchlist-search" placeholder="Watchlist durchsuchen …" oninput="renderWatchlist()">
+        <button class="btn btn-ghost" onclick="fetchWatchlist()">↻ Aktualisieren</button>
+      </div>
+      <div id="watchlist-content"></div>
+    </div>
+
     <!-- ══ TAB: Diversification ══ -->
     <div id="tab-diversification" class="tab-panel">
       <div class="grid-2">
@@ -910,6 +927,7 @@ function toggleTheme() {
 const TABS = [
   { id: 'overview',        name: 'Übersicht',          icon: 'layout-dashboard' },
   { id: 'holdings',        name: 'Anteile',            icon: 'briefcase-business' },
+  { id: 'watchlist',       name: 'Watchlist',           icon: 'bookmark' },
   { id: 'diversification', name: 'Diversifizierung',   icon: 'chart-pie' },
   { id: 'income',          name: 'Einkommen',          icon: 'wallet' },
   { id: 'calendar',        name: 'Kalender',           icon: 'calendar-days' },
@@ -953,7 +971,7 @@ const CHART_DEFAULTS = {
   },
 };
 
-let state = { portfolio: null, income: null, goal: null, predictor: null, deepdive: null, allocMode: 'value', sortKey: null, sortAsc: true, perfSortKey: null, perfSortAsc: true };
+let state = { portfolio: null, income: null, goal: null, predictor: null, deepdive: null, watchlist: [], allocMode: 'value', sortKey: null, sortAsc: true, perfSortKey: null, perfSortAsc: true };
 let charts = {};
 let predDebounce = null;
 
@@ -1048,6 +1066,7 @@ function payoutRatioColor(v) {
 const NAV_ICON_SVG = {
   'layout-dashboard': '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>',
   'briefcase-business': '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>',
+  'bookmark': '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/>',
   'chart-pie': '<path d="M11 3.1A9 9 0 1 0 20.9 13H11z"/><path d="M14 3.1V10h6.9A9 9 0 0 0 14 3.1z"/>',
   'wallet': '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h18M16 14h2"/>',
   'calendar-days': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
@@ -1087,6 +1106,7 @@ function switchTab(id) {
   if (tab) $('topbar-title').textContent = tab.name;
 
   if (id === 'income' && !state.income) fetchIncome();
+  if (id === 'watchlist') fetchWatchlist();
   if (id === 'performance' && state.portfolio) renderPerformance();
   if (id === 'goals' && state.portfolio) renderGoals();
   if (id === 'calendar') {
@@ -1585,6 +1605,160 @@ function getStockLogo(identifier, isin = null) {
     return `/api/logo/${encodeURIComponent(symbol)}${params}`;
 }
 
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+// WATCHLIST
+// ══════════════════════════════════════════════════════════════════════════════
+
+function watchlistEscapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function watchlistEscapeJs(value) {
+  return String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
+}
+
+function watchlistCurrency(value, currency) {
+  return fmtHoldingCurrency(value, currency || 'USD');
+}
+
+async function fetchWatchlist() {
+  const host = $('watchlist-content');
+  if (host) host.innerHTML = '<div class="card muted">Watchlist und aktuelle Kurse werden geladen …</div>';
+  try {
+    const res = await fetch('/api/watchlist');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Watchlist konnte nicht geladen werden.');
+    state.watchlist = Array.isArray(data) ? data : [];
+    renderWatchlist();
+  } catch (e) {
+    if (host) host.innerHTML = `<div class="card">${watchlistEscapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderWatchlist() {
+  const items = state.watchlist || [];
+  const query = ($('watchlist-search')?.value || '').trim().toLowerCase();
+  const filtered = items.filter(x =>
+    [x.ticker, x.name, x.note, x.exchange].some(v => String(v || '').toLowerCase().includes(query))
+  );
+
+  const valid = items.filter(x => Number.isFinite(Number(x.changePct)));
+  const avg = valid.length ? valid.reduce((sum, x) => sum + Number(x.changePct), 0) / valid.length : null;
+  const winners = valid.filter(x => Number(x.changePct) > 0).length;
+  $('watchlist-summary').innerHTML = `
+    <div class="card"><div class="card-title">Beobachtete Werte</div><div class="metric-val mono">${items.length}</div></div>
+    <div class="card"><div class="card-title">Ø Entwicklung seit Aufnahme</div><div class="metric-val mono ${glColor(avg)}">${avg == null ? '—' : `${avg >= 0 ? '+' : ''}${(avg * 100).toFixed(2)}%`}</div></div>
+    <div class="card"><div class="card-title">Im Plus</div><div class="metric-val mono">${winners} <span class="muted small">von ${valid.length}</span></div></div>
+  `;
+
+  if (!filtered.length) {
+    $('watchlist-content').innerHTML = `<div class="card watchlist-empty">
+      <div class="empty-icon">☆</div><strong>${items.length ? 'Keine Treffer' : 'Deine Watchlist ist noch leer'}</strong>
+      <p class="muted">${items.length ? 'Passe deinen Suchbegriff an.' : 'Merke dir Aktien und ETFs und beobachte ihre Kursentwicklung, bevor du investierst.'}</p>
+      ${items.length ? '' : '<button class="btn btn-primary" onclick="openWatchlistAdd()">＋ Ersten Wert merken</button>'}
+    </div>`;
+    return;
+  }
+
+  $('watchlist-content').innerHTML = `
+    <div class="card tbl-wrap watchlist-desktop">
+      <table class="watchlist-table">
+        <thead><tr><th>Wertpapier</th><th class="text-right">Aufnahmekurs</th><th class="text-right">Aktueller Kurs</th><th class="text-right">Seit Aufnahme</th><th class="text-right">Kursziel</th><th>Notiz</th><th></th></tr></thead>
+        <tbody>${filtered.map(x => {
+          const pct = x.changePct == null ? null : Number(x.changePct) * 100;
+          const sign = pct == null ? '' : (pct > 0 ? '+' : '');
+          return `<tr>
+            <td><div class="watchlist-security"><img class="stock-logo-32" src="${getStockLogo(x.ticker)}" onerror="this.src='/static/images/logo-fallback.png'"><div><strong>${watchlistEscapeHtml(x.ticker)}</strong><div class="muted small">${watchlistEscapeHtml(x.name || '')}</div></div></div></td>
+            <td class="text-right mono">${watchlistCurrency(x.initialPrice, x.currency)}</td>
+            <td class="text-right mono">${watchlistCurrency(x.currentPrice, x.currency)}</td>
+            <td class="text-right"><span class="watchlist-change ${pct == null ? '' : pct >= 0 ? 'green' : 'red'}">${pct == null ? '—' : `${sign}${pct.toFixed(2)}%`}</span><div class="muted small">${watchlistCurrency(x.change, x.currency)}</div></td>
+            <td class="text-right mono">${x.targetPrice ? `${x.targetDirection === 'below' ? '≤' : '≥'} ${watchlistCurrency(x.targetPrice, x.currency)}` : '—'}${x.targetReached ? '<div class="badge badge-green">Erreicht</div>' : ''}</td>
+            <td class="watchlist-note">${watchlistEscapeHtml(x.note || '—')}</td>
+            <td><button class="icon-btn" title="Bearbeiten" onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')">✎</button><button class="icon-btn danger" title="Entfernen" onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')">×</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    <div class="watchlist-mobile">${filtered.map(x => {
+      const pct = x.changePct == null ? null : Number(x.changePct) * 100;
+      return `<article class="card watchlist-mobile-card">
+        <div class="watchlist-mobile-head"><img class="stock-logo" src="${getStockLogo(x.ticker)}" onerror="this.src='/static/images/logo-fallback.png'"><div class="watchlist-mobile-name"><strong>${watchlistEscapeHtml(x.ticker)}</strong><div class="muted small">${watchlistEscapeHtml(x.name || '')}</div></div><span class="watchlist-change ${pct == null ? '' : pct >= 0 ? 'green' : 'red'}">${pct == null ? '—' : `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`}</span></div>
+        <div class="watchlist-mobile-grid"><div><span class="muted small">Aufnahmekurs</span><strong>${watchlistCurrency(x.initialPrice, x.currency)}</strong></div><div><span class="muted small">Aktueller Kurs</span><strong>${watchlistCurrency(x.currentPrice, x.currency)}</strong></div><div><span class="muted small">Kursziel</span><strong>${x.targetPrice ? `${x.targetDirection === 'below' ? '≤' : '≥'} ${watchlistCurrency(x.targetPrice, x.currency)}` : '—'}</strong></div><div><span class="muted small">Aufgenommen</span><strong>${x.addedAt ? new Date(x.addedAt).toLocaleDateString('de-DE') : '—'}</strong></div></div>
+        ${x.note ? `<p class="watchlist-mobile-note">${watchlistEscapeHtml(x.note)}</p>` : ''}
+        <div class="watchlist-mobile-actions"><button class="btn btn-ghost" onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')">Bearbeiten</button><button class="btn btn-ghost" onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')">Entfernen</button></div>
+      </article>`;
+    }).join('')}</div>`;
+}
+
+function openWatchlistAdd() {
+  $('watchlist-modal-title').textContent = 'Wert zur Watchlist hinzufügen';
+  $('watchlist-ticker').value = '';
+  $('watchlist-ticker').disabled = false;
+  $('watchlist-target').value = '';
+  $('watchlist-direction').value = 'below';
+  $('watchlist-note').value = '';
+  $('watchlist-error').textContent = '';
+  $('watchlist-save').textContent = 'Merken';
+  $('watchlist-save').onclick = () => saveWatchlist(null);
+  $('watchlist-modal').classList.add('open');
+  $('watchlist-ticker').focus();
+}
+
+function editWatchlist(ticker) {
+  const item = state.watchlist.find(x => x.ticker === ticker);
+  if (!item) return;
+  $('watchlist-modal-title').textContent = `${ticker} bearbeiten`;
+  $('watchlist-ticker').value = ticker;
+  $('watchlist-ticker').disabled = true;
+  $('watchlist-target').value = item.targetPrice || '';
+  $('watchlist-direction').value = item.targetDirection || 'below';
+  $('watchlist-note').value = item.note || '';
+  $('watchlist-error').textContent = '';
+  $('watchlist-save').textContent = 'Speichern';
+  $('watchlist-save').onclick = () => saveWatchlist(ticker);
+  $('watchlist-modal').classList.add('open');
+}
+
+function closeWatchlistModal() { $('watchlist-modal').classList.remove('open'); }
+
+async function saveWatchlist(editTicker = null) {
+  const ticker = $('watchlist-ticker').value.trim().toUpperCase();
+  const targetRaw = $('watchlist-target').value.trim().replace(',', '.');
+  const targetPrice = targetRaw ? Number(targetRaw) : null;
+  const note = $('watchlist-note').value.trim();
+  const error = $('watchlist-error');
+  if (!ticker) { error.textContent = 'Bitte einen Ticker eingeben.'; return; }
+  if (targetRaw && (!Number.isFinite(targetPrice) || targetPrice <= 0)) { error.textContent = 'Bitte ein gültiges Kursziel eingeben.'; return; }
+
+  const btn = $('watchlist-save');
+  btn.disabled = true;
+  try {
+    const res = await fetch(editTicker ? `/api/watchlist/${encodeURIComponent(editTicker)}` : '/api/watchlist', {
+      method: editTicker ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker, targetPrice, targetDirection: $('watchlist-direction').value, note })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Speichern fehlgeschlagen.');
+    closeWatchlistModal();
+    await fetchWatchlist();
+    showToast(editTicker ? 'Watchlist-Eintrag aktualisiert.' : `${ticker} zur Watchlist hinzugefügt.`, 'success');
+  } catch (e) {
+    error.textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+
+async function deleteWatchlist(ticker) {
+  if (!confirm(`${ticker} von der Watchlist entfernen?`)) return;
+  try {
+    const res = await fetch(`/api/watchlist/${encodeURIComponent(ticker)}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Entfernen fehlgeschlagen.');
+    await fetchWatchlist();
+    showToast(`${ticker} entfernt.`, 'success');
+  } catch (e) { showToast(e.message); }
+}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // OVERVIEW
@@ -4335,5 +4509,30 @@ fetchGoal();
 fetchPortfolio();
 
 </script>
+
+<!-- Watchlist modal -->
+<div class="modal-overlay" id="watchlist-modal">
+  <div class="modal watchlist-modal">
+    <div class="modal-header"><h3 id="watchlist-modal-title">Wert zur Watchlist hinzufügen</h3></div>
+    <div class="modal-body">
+      <label class="modal-label" for="watchlist-ticker">Ticker</label>
+      <input class="modal-input" id="watchlist-ticker" placeholder="z. B. NVDA, MSFT, ASML">
+      <div class="muted small watchlist-hint">Beim Hinzufügen wird der aktuelle Kurs als Ausgangswert gespeichert.</div>
+      <label class="modal-label" for="watchlist-target">Kursziel (optional)</label>
+      <div class="watchlist-target-row">
+  <select class="modal-input" id="watchlist-direction">
+    <option value="below">Bei fallendem Kurs (≤)</option>
+    <option value="above">Bei steigendem Kurs (≥)</option>
+  </select>
+  <input class="modal-input" id="watchlist-target" type="number" min="0" step="any" placeholder="Kurs">
+</div>
+      <label class="modal-label" for="watchlist-note">Notiz (optional)</label>
+      <textarea class="modal-input" id="watchlist-note" rows="3" placeholder="Warum ist der Wert interessant?"></textarea>
+      <div class="watchlist-error" id="watchlist-error"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeWatchlistModal()">Abbrechen</button><button class="btn btn-primary" id="watchlist-save" onclick="saveWatchlist()">Merken</button></div>
+  </div>
+</div>
+
 </body>
 </html>
