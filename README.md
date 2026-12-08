@@ -1,4 +1,4 @@
-<img width="897" height="213" alt="logo_mobile_light" src="https://github.com/user-attachments/assets/a4c47631-a716-49fc-ab3a-c75d2b8b7147" />
+<img width="897" alt="Portfolio Tracker Logo" src="https://github.com/user-attachments/assets/a4c47631-a716-49fc-ab3a-c75d2b8b7147" />
 
 # Dividend Portfolio Tracker
 
@@ -7,6 +7,24 @@ A self-hosted portfolio and dividend tracking application focused on long-term i
 Portfolio Tracker helps you keep track of your investments, understand your portfolio structure, monitor dividend income, and work towards your personal income goals.
 
 Built with Python, Flask, JavaScript, and Chart.js.
+
+## Screenshots
+
+### Portfolio Overview
+![Portfolio Overview](YOUR_GITHUB_IMAGE_URL_1)
+
+### Holdings Management
+![Holdings Management](YOUR_GITHUB_IMAGE_URL_2)
+
+### Dividend Income & Calendar
+![Dividend Income and Calendar](YOUR_GITHUB_IMAGE_URL_3)
+
+### Performance Analysis
+![Performance Analysis](YOUR_GITHUB_IMAGE_URL_4)
+
+### Investment Watchlist
+![Investment Watchlist](YOUR_GITHUB_IMAGE_URL_5)
+
 
 ## Project Origin
 
