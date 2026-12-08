@@ -169,26 +169,103 @@ Market data and financial information depend on the availability and accuracy of
 
 ## Installation
 
-### Docker
+### Docker (Recommended)
 
-Docker is the recommended deployment method.
+The easiest way to run portfolio-tracker is using Docker Compose and the prebuilt image from GitHub Container Registry (GHCR).
 
-1. Clone this repository.
-2. Configure the application using the provided Docker configuration.
-3. Make sure the persistent data directory is mounted as a volume.
-4. Start the application using Docker Compose.
+No repository clone or local image build is required.
+
+#### 1. Create a `docker-compose.yml`
+
+Create a directory for your installation and add the following `docker-compose.yml` file:
+
+```yaml
+services:
+  portfolio-tracker:
+    image: ghcr.io/neisi/portfolio-tracker:latest
+    container_name: portfolio-tracker
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - AV_API_KEY=${AV_API_KEY:-}
+    restart: unless-stopped
+```
+
+#### 2. Optional: Configure Alpha Vantage
+
+The application can optionally use an Alpha Vantage API key for additional financial data.
+
+If you want to use this feature, create a `.env` file in the same directory as your `docker-compose.yml`:
+
+```env
+AV_API_KEY=your_api_key_here
+```
+
+You can obtain an API key from [Alpha Vantage](https://www.alphavantage.co/support/#api-key).
+
+**Note:** The `.env` file is optional. The application can run without an Alpha Vantage API key.
+
+#### 3. Start the application
+
+Create the persistent data directory and start the container:
 
 ```bash
+mkdir -p data
 docker compose up -d
 ```
 
-The application is then available at:
+Docker automatically downloads the latest image from GHCR if it is not already available locally.
+
+#### 4. Open portfolio-tracker
+
+Once the container is running, open:
 
 ```text
 http://localhost:5000
 ```
 
-### Run Locally
+### Updating
+
+To update portfolio-tracker to the latest published version, run:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Your portfolio data and settings are preserved in the mounted `./data` directory.
+
+### Useful Docker Commands
+
+View container logs:
+
+```bash
+docker compose logs -f
+```
+
+Restart the application:
+
+```bash
+docker compose restart
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+### Docker Image
+
+The prebuilt Docker image is published via GitHub Container Registry:
+
+[GitHub Container Registry – portfolio-tracker](https://github.com/neisi/portfolio-tracker/pkgs/container/portfolio-tracker)
+
+---
+
+## Run Locally
 
 Requirements: Python 3.10 or newer.
 
@@ -210,6 +287,8 @@ Open:
 http://localhost:5000
 ```
 
+---
+
 ## Persistent Data
 
 The application stores portfolio settings and cached data in the `data/` directory.
@@ -219,14 +298,14 @@ Depending on usage, this includes:
 | File / Directory | Purpose |
 |---|---|
 | `data/holdings.json` | Portfolio positions |
-| `data/watchlist.json` | Watchlist entries and saved reference prices |
+| `data/watchlist.json` | Saved watchlist securities and reference prices |
 | `data/banks.json` | Banks and tax allowances |
-| `data/goal.json` | Income goal and milestones |
+| `data/goal.json` | Income goals and milestones |
 | `data/calendar_token.json` | Personal ICS subscription token |
 | `data/logos/` | Locally cached company logos |
 | `data/financials_cache/` | Cached financial data |
 
-**Important:** Mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, watchlist entries, settings, cached logos, and the calendar subscription token may be lost when the container is recreated.
+**Important:** Always mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, watchlist entries, settings, cached logos, and the calendar subscription token may be lost when the container is removed.
 
 Never commit personal portfolio data, API credentials, or private subscription tokens to Git.
 
