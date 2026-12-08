@@ -974,3 +974,34 @@ table tbody tr:hover {
 :root[data-theme="light"] .calendar-subscription-hint {
   background: rgba(37,99,235,.025);
 }
+
+
+/* ISIN in the holdings list */
+.holding-isin {
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: .015em;
+}
+
+/* Collapsible dividend calendar subscription panel */
+.calendar-subscription-heading { align-items: flex-start; }
+.calendar-subscription-title-wrap { min-width: 0; flex: 1; }
+.calendar-subscription-toggle { flex: 0 0 34px; }
+.calendar-subscription.is-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+.calendar-subscription.is-collapsed .calendar-subscription-icon,
+.calendar-subscription.is-collapsed .calendar-subscription-intro,
+.calendar-subscription.is-collapsed .calendar-subscription-hint,
+.calendar-subscription.is-collapsed .calendar-subscription-result,
+.calendar-subscription.is-collapsed .calendar-subscription-actions {
+  display: none !important;
+}
+.calendar-subscription.is-collapsed .calendar-subscription-heading { align-items: center; }
+.calendar-subscription.is-collapsed .calendar-subscription-main { display: block; }

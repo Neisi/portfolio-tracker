@@ -356,13 +356,17 @@
     <!-- ══ TAB: Calendar ══ -->
     <div id="tab-calendar" class="tab-panel">
       <section class="calendar-subscription card" aria-labelledby="calendar-subscription-title">
-        <div class="calendar-subscription-main">
+        <div class="calendar-subscription-main" id="calendar-subscription-main">
           <div class="calendar-subscription-heading">
             <div class="calendar-subscription-icon" aria-hidden="true">↗</div>
-            <div>
+            <div class="calendar-subscription-title-wrap">
               <div class="card-title" id="calendar-subscription-title">Dividendenkalender abonnieren</div>
               <p class="calendar-subscription-intro">Übernimm deine prognostizierten Dividendentermine in Google Kalender, Apple Kalender oder Outlook. Änderungen an der Prognose werden bei der nächsten Kalenderaktualisierung übernommen.</p>
             </div>
+            <button class="icon-btn calendar-subscription-toggle" id="calendar-subscription-toggle"
+              type="button" onclick="toggleCalendarSubscription()"
+              aria-expanded="true" aria-controls="calendar-subscription-main"
+              title="Bereich minimieren" aria-label="Bereich minimieren">−</button>
           </div>
           <div class="calendar-subscription-hint">
             <span class="calendar-subscription-step">So funktioniert’s</span>
@@ -1697,6 +1701,7 @@ function renderHoldingsTable(hs) {
             <div>
               <div style="font-weight:600">${h.ticker}</div>
               <div class="ticker-name">${isCash ? 'Bargeld' : (h.name || '')}</div>
+              ${!isCash && h.isin ? `<div class="holding-isin">ISIN: ${h.isin}</div>` : ''}
             </div>
           </div>
         </td>
@@ -1773,6 +1778,7 @@ function renderHoldingsTable(hs) {
           <div class="holding-mobile-details">
             <div class="holding-mobile-ticker">${h.ticker}</div>
             <div class="holding-mobile-name">${h.name || ''}</div>
+            ${!isCash && h.isin ? `<div class="holding-mobile-isin">ISIN: ${h.isin}</div>` : ''}
           </div>
 
         </div>
@@ -2317,7 +2323,42 @@ async function copyCalendarSubscriptionLink() {
   }
 }
 
+const CALENDAR_SUBSCRIPTION_COLLAPSED_KEY = 'salary2045_calendar_subscription_collapsed';
+
+function setCalendarSubscriptionCollapsed(collapsed) {
+  const section = document.querySelector('.calendar-subscription');
+  const button = $('calendar-subscription-toggle');
+  if (!section || !button) return;
+
+  section.classList.toggle('is-collapsed', collapsed);
+  button.textContent = collapsed ? '+' : '−';
+  button.title = collapsed ? 'Bereich maximieren' : 'Bereich minimieren';
+  button.setAttribute('aria-label', button.title);
+  button.setAttribute('aria-expanded', String(!collapsed));
+
+  try {
+    localStorage.setItem(CALENDAR_SUBSCRIPTION_COLLAPSED_KEY, collapsed ? '1' : '0');
+  } catch (error) {
+    // Die Funktion bleibt auch ohne verfügbaren Local Storage nutzbar.
+  }
+}
+
+function toggleCalendarSubscription() {
+  const section = document.querySelector('.calendar-subscription');
+  if (!section) return;
+  setCalendarSubscriptionCollapsed(!section.classList.contains('is-collapsed'));
+}
+
+function restoreCalendarSubscriptionState() {
+  let collapsed = false;
+  try {
+    collapsed = localStorage.getItem(CALENDAR_SUBSCRIPTION_COLLAPSED_KEY) === '1';
+  } catch (error) {}
+  setCalendarSubscriptionCollapsed(collapsed);
+}
+
 function renderCalendar() {
+  restoreCalendarSubscriptionState();
   if (!state.income) return;
   const { monthly } = state.income;
   const keys = Object.keys(monthly).sort();

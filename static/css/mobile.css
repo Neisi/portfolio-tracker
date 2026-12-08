@@ -922,3 +922,24 @@
   .calendar-copy-button { width: 100%; }
   .calendar-subscription-qr-wrap { padding-top: 3px; }
 }
+
+
+@media (max-width: 768px) {
+  .holding-mobile-isin {
+    margin-top: 4px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .calendar-subscription.is-collapsed {
+    padding: 12px 14px;
+  }
+  .calendar-subscription.is-collapsed .calendar-subscription-heading {
+    gap: 0;
+  }
+  .calendar-subscription-toggle {
+    flex-shrink: 0;
+  }
+}
