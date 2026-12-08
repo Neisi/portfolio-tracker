@@ -225,7 +225,6 @@ Depending on usage, this includes:
 | `data/calendar_token.json` | Personal ICS subscription token |
 | `data/logos/` | Locally cached company logos |
 | `data/financials_cache/` | Cached financial data |
-| `data/watchlist.json` | Investment watchlist entries |
 
 **Important:** Mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, watchlist entries, settings, cached logos, and the calendar subscription token may be lost when the container is recreated.
 
