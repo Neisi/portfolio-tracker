@@ -943,3 +943,17 @@
     flex-shrink: 0;
   }
 }
+
+
+@media (max-width: 768px) {
+  .watchlist-intro { align-items:flex-start; flex-direction:column; }
+  .watchlist-intro .btn { width:100%; }
+  .watchlist-toolbar { flex-wrap:wrap; }
+  .watchlist-toolbar .search-input { flex:1 1 100%; max-width:none; }
+  .watchlist-desktop { display:none; }
+  .watchlist-mobile { display:block; }
+  .watchlist-target-row { grid-template-columns:1fr; }
+  #watchlist-modal .modal { width:calc(100vw - 24px); max-width:none; }
+  #watchlist-modal .modal-actions { flex-direction:column-reverse; }
+  #watchlist-modal .modal-actions .btn { width:100%; min-height:44px; }
+}

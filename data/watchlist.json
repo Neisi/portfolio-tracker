@@ -1,0 +1,12 @@
+[
+  {
+    "ticker": "EXU1.DE",
+    "name": "Xtr.IE-Xtr.MSCI Wld EX USA ETFR",
+    "currency": "EUR",
+    "initialPrice": 11.22,
+    "addedAt": "2026-12-08T17:31:31.598866+00:00",
+    "targetPrice": null,
+    "targetDirection": "above",
+    "note": "MSCI World ohne USA"
+  }
+]

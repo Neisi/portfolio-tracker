@@ -725,3 +725,11 @@ tbody tr { animation: rowFadeIn 0.3s ease forwards; opacity: 0; }
     background: rgba(59, 130, 246, .035);
   }
 }
+
+
+/* Watchlist desktop layout */
+#watchlist-modal.modal-overlay { display:none; }
+#watchlist-modal.modal-overlay.open { display:flex; }
+#watchlist-modal .modal { display:block; max-width:520px; width:min(520px,calc(100vw - 32px)); }
+#watchlist-modal .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+#watchlist-modal .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }

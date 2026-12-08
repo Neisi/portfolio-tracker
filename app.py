@@ -27,6 +27,7 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
 HOLDINGS_FILE = os.path.join(DATA_DIR, "holdings.json")
+WATCHLIST_FILE = os.path.join(DATA_DIR, "watchlist.json")
 
 AV_BASE    = "https://www.alphavantage.co/query"
 # .env laden, falls vorhanden
@@ -1394,6 +1395,180 @@ def _logo_mime_type(path):
 @app.route("/api/portfolio")
 def api_portfolio():
     return jsonify(_portfolio())
+
+
+
+# ── Watchlist persistence and API ───────────────────────────────────────────────
+
+def load_watchlist() -> list:
+    """Read watchlist entries; an absent file represents an empty watchlist."""
+    try:
+        with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except FileNotFoundError:
+        return []
+    except (OSError, json.JSONDecodeError) as e:
+        app.logger.error("Fehler beim Laden von watchlist.json: %r", e)
+        return []
+
+
+def save_watchlist(items: list) -> None:
+    """Atomically persist watchlist entries."""
+    tmp_fd, tmp_path = tempfile.mkstemp(dir=DATA_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+            json.dump(items, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, WATCHLIST_FILE)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def _watchlist_quote(ticker: str) -> dict:
+    """Fetch a current quote and company metadata for one watchlist symbol."""
+    t = yf.Ticker(ticker)
+    info = t.info or {}
+    price = _price(info)
+    currency_raw = str(info.get("currency") or "USD")
+    currency = "GBP" if currency_raw == "GBp" else currency_raw.upper()
+    if price is None:
+        try:
+            hist = t.history(period="5d")
+            if hist is not None and not hist.empty:
+                price = float(hist["Close"].dropna().iloc[-1])
+        except Exception:
+            price = None
+    if price is not None and currency_raw == "GBp":
+        price = float(price) / 100
+    return {
+        "price": float(price) if price is not None else None,
+        "currency": currency,
+        "name": info.get("shortName") or info.get("longName") or ticker,
+        "exchange": info.get("exchange") or info.get("fullExchangeName"),
+        "quoteType": info.get("quoteType"),
+    }
+
+
+@app.route("/api/watchlist", methods=["GET"])
+def api_watchlist_list():
+    """Return saved watchlist entries enriched with current market quotes."""
+    items = load_watchlist()
+    result = []
+    for item in items:
+        entry = dict(item)
+        try:
+            quote = _watchlist_quote(entry["ticker"])
+            entry.update({
+                "currentPrice": quote["price"],
+                "currency": quote["currency"],
+                "name": quote["name"] or entry.get("name") or entry["ticker"],
+                "exchange": quote["exchange"],
+            })
+            if quote["price"] is not None and entry.get("initialPrice"):
+                entry["change"] = quote["price"] - float(entry["initialPrice"])
+                entry["changePct"] = quote["price"] / float(entry["initialPrice"]) - 1
+            else:
+                entry["change"] = None
+                entry["changePct"] = None
+            if entry.get("targetPrice") and quote["price"] is not None:
+                entry["targetReached"] = (
+                    quote["price"] <= float(entry["targetPrice"])
+                    if entry.get("targetDirection", "below") == "below"
+                    else quote["price"] >= float(entry["targetPrice"])
+                )
+            else:
+                entry["targetReached"] = False
+        except Exception as e:
+            app.logger.warning("Watchlist quote failed for %s: %r", entry.get("ticker"), e)
+            entry.update({"currentPrice": None, "change": None, "changePct": None,
+                          "currency": entry.get("currency", "USD"), "targetReached": False})
+        result.append(entry)
+    return jsonify(result)
+
+
+@app.route("/api/watchlist", methods=["POST"])
+def api_watchlist_add():
+    """Add a symbol and capture its current price as the performance baseline."""
+    body = request.get_json(silent=True) or {}
+    ticker = str(body.get("ticker", "")).strip().upper()
+    if not ticker or not re.fullmatch(r"[A-Z0-9.^=_-]{1,24}", ticker):
+        return jsonify({"error": "Bitte einen gültigen Ticker eingeben."}), 400
+
+    items = load_watchlist()
+    if any(str(x.get("ticker", "")).upper() == ticker for x in items):
+        return jsonify({"error": f"{ticker} ist bereits auf der Watchlist."}), 409
+
+    try:
+        quote = _watchlist_quote(ticker)
+        if quote["price"] is None or quote["price"] <= 0:
+            return jsonify({"error": f"Für {ticker} konnte kein gültiger Kurs abgerufen werden."}), 400
+    except Exception as e:
+        app.logger.warning("Watchlist add quote failed for %s: %r", ticker, e)
+        return jsonify({"error": f"Kursdaten für {ticker} konnten nicht abgerufen werden."}), 400
+
+    target_raw = body.get("targetPrice")
+    try:
+        target_price = float(target_raw) if target_raw not in (None, "") else None
+        if target_price is not None and target_price <= 0:
+            raise ValueError()
+    except (TypeError, ValueError):
+        return jsonify({"error": "Kursziel muss größer als 0 sein."}), 400
+
+    entry = {
+        "ticker": ticker,
+        "name": quote["name"],
+        "currency": quote["currency"],
+        "initialPrice": quote["price"],
+        "addedAt": datetime.now(timezone.utc).isoformat(),
+        "targetPrice": target_price,
+        "targetDirection": "below" if body.get("targetDirection", "below") == "below" else "above",
+        "note": str(body.get("note", "")).strip()[:500],
+    }
+    items.append(entry)
+    save_watchlist(items)
+    return jsonify(entry), 201
+
+
+@app.route("/api/watchlist/<ticker>", methods=["PUT"])
+def api_watchlist_update(ticker):
+    ticker = ticker.upper().strip()
+    body = request.get_json(silent=True) or {}
+    items = load_watchlist()
+    item = next((x for x in items if str(x.get("ticker", "")).upper() == ticker), None)
+    if item is None:
+        return jsonify({"error": f"{ticker} nicht gefunden."}), 404
+
+    if "note" in body:
+        item["note"] = str(body.get("note", "")).strip()[:500]
+    if "targetPrice" in body:
+        raw = body.get("targetPrice")
+        try:
+            value = float(raw) if raw not in (None, "") else None
+            if value is not None and value <= 0:
+                raise ValueError()
+            item["targetPrice"] = value
+        except (TypeError, ValueError):
+            return jsonify({"error": "Kursziel muss größer als 0 sein."}), 400
+    if "targetDirection" in body:
+        item["targetDirection"] = "below" if body["targetDirection"] == "below" else "above"
+
+    save_watchlist(items)
+    return jsonify(item)
+
+
+@app.route("/api/watchlist/<ticker>", methods=["DELETE"])
+def api_watchlist_delete(ticker):
+    ticker = ticker.upper().strip()
+    items = load_watchlist()
+    updated = [x for x in items if str(x.get("ticker", "")).upper() != ticker]
+    if len(updated) == len(items):
+        return jsonify({"error": f"{ticker} nicht gefunden."}), 404
+    save_watchlist(updated)
+    return jsonify({"deleted": ticker})
 
 
 # ── Holdings CRUD ──────────────────────────────────────────────────────────────

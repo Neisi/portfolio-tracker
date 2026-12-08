@@ -39,6 +39,18 @@ See [Original SALARY-2045](https://github.com/GavrielP1/SALARY-2045) for the ups
 - Current market value, gain/loss, and annual dividend income
 - Search, filter, and sort portfolio positions
 
+### Investment Watchlist
+- Keep potential stocks and ETFs separate from actual portfolio holdings
+- Capture the current market price when an instrument is added as a reference price
+- Automatically retrieve and compare the latest market price with the saved reference price
+- Show absolute and percentage price performance since addition
+- Set an optional target price with an upward or downward threshold
+- Indicate when the configured target price has been reached
+- Add personal notes to each watchlist entry
+- Edit or remove entries independently of portfolio positions
+
+Watchlist entries do not affect portfolio valuation, allocation, dividend forecasts, income statistics, or risk analysis.
+
 ### Diversification & Risk Analysis
 - Sector allocation and portfolio concentration
 - Market value and income concentration by holding
@@ -120,6 +132,7 @@ Compared with the original [GavrielP1/SALARY-2045](https://github.com/GavrielP1/
 | Area | Extended functionality |
 |---|---|
 | Holdings | Bank-specific positions, duplicate tickers across banks, optional ISIN |
+| Watchlist | Separate stock/ETF watchlist with saved reference prices, live comparison, target prices, and notes |
 | Banking | Multiple banks and individual tax allowances |
 | Currency | EUR-based portfolio valuation with USD and GBP conversion |
 | Logos | Server-side logo retrieval and local caching |
@@ -206,13 +219,15 @@ Depending on usage, this includes:
 | File / Directory | Purpose |
 |---|---|
 | `data/holdings.json` | Portfolio positions |
+| `data/watchlist.json` | Watchlist entries and saved reference prices |
 | `data/banks.json` | Banks and tax allowances |
 | `data/goal.json` | Income goal and milestones |
 | `data/calendar_token.json` | Personal ICS subscription token |
 | `data/logos/` | Locally cached company logos |
 | `data/financials_cache/` | Cached financial data |
+| `data/watchlist.json` | Investment watchlist entries |
 
-**Important:** Mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, settings, cached logos, and the calendar subscription token may be lost when the container is recreated.
+**Important:** Mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, watchlist entries, settings, cached logos, and the calendar subscription token may be lost when the container is recreated.
 
 Never commit personal portfolio data, API credentials, or private subscription tokens to Git.
 
