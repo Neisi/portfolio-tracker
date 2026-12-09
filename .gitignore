@@ -1,6 +1,7 @@
 # Secrets and personal data — never commit these
 .env
 holdings.json
+holdings_example.json
 goal.json
 banks.json
 calendar_token.json

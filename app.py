@@ -341,50 +341,100 @@ def _load_calendar_token() -> str:
     return token
 
 
+
 def _calendar_projection(port: dict, today: date, month_count: int = 12) -> dict:
-    """Build projected dividend events using the same frequency logic as /api/income."""
+    """Build monthly dividend totals with the latest historical payment
+    included in the rolling 12-month window, plus future projections.
+    """
     months = {}
+
+    # Rollierendes Zeitfenster: aktueller Monat + 11 Folgemonate
     for i in range(month_count):
         total = today.month - 1 + i
         yr = today.year + total // 12
         mo = total % 12 + 1
-        months[f"{yr:04d}-{mo:02d}"] = {"total": 0.0, "holdings": []}
+
+        months[f"{yr:04d}-{mo:02d}"] = {
+            "total": 0.0,
+            "realizedTotal": 0.0,
+            "projectedTotal": 0.0,
+            "holdings": []
+        }
 
     for h in port.get("holdings", []):
         last_date_str = h.get("lastPaymentDate")
         last_amt = h.get("lastPaymentAmount") or 0.0
         freq = h.get("divFrequency") or 4
         shares = h.get("shares") or 0
+
         if not last_date_str or not last_amt or not shares:
             continue
+
         try:
             last_pay = date.fromisoformat(last_date_str)
             freq = int(freq)
+
             if freq not in (1, 2, 4, 12):
                 freq = 4
+
         except (TypeError, ValueError):
             continue
 
+        # Betrag der letzten historischen Ausschüttung berechnen
+        amount = round(float(last_amt) * float(shares), 2)
+        amount_eur = to_eur(amount, h.get("currency"))
+
+        if amount_eur is None:
+            continue
+
+        amount_eur = round(amount_eur, 2)
+
+        # 1. Letzte historische Ausschüttung aufnehmen,
+        #    sofern sie innerhalb des angezeigten Zeitraums liegt.
+        realized_key = last_pay.strftime("%Y-%m")
+
+        if last_pay <= today and realized_key in months:
+            event = {
+                "date": last_pay.isoformat(),
+                "ticker": h.get("ticker", ""),
+                "bank": h.get("bank", ""),
+                "amount": amount_eur,
+                "projected": False
+            }
+
+            months[realized_key]["total"] = round(
+                months[realized_key]["total"] + amount_eur, 2
+            )
+            months[realized_key]["realizedTotal"] = round(
+                months[realized_key]["realizedTotal"] + amount_eur, 2
+            )
+            months[realized_key]["holdings"].append(event)
+
+        # 2. Zukünftige Ausschüttungen prognostizieren
         months_step = 12 // freq
         projected = last_pay
+
         for _ in range(freq + 2):
             projected = _add_months(projected, months_step)
             key = projected.strftime("%Y-%m")
+
             if key not in months:
                 continue
-            amount = round(float(last_amt) * float(shares), 2)
-            amount_eur = to_eur(amount, h.get("currency"))
-            if amount_eur is None:
-                continue
-            amount_eur = round(amount_eur, 2)
+
             event = {
                 "date": projected.isoformat(),
                 "ticker": h.get("ticker", ""),
                 "bank": h.get("bank", ""),
                 "amount": amount_eur,
-                "projected": True,
+                "projected": True
             }
-            months[key]["total"] = round(months[key]["total"] + amount_eur, 2)
+
+            months[key]["total"] = round(
+                months[key]["total"] + amount_eur, 2
+            )
+            months[key]["projectedTotal"] = round(
+                months[key]["projectedTotal"] + amount_eur, 2
+            )
             months[key]["holdings"].append(event)
 
     return months
@@ -1964,6 +2014,9 @@ def calendar_dividends_ics(token):
     grouped_events = {}
     for month in months.values():
         for event in month["holdings"]:
+               # Bereits erfolgte Ausschüttungen nicht ins Kalender-Abo übernehmen
+            if not event.get("projected", True):
+                continue
             ticker = str(event.get("ticker", "")).upper()
             bank = str(event.get("bank", ""))
             event_date = date.fromisoformat(event["date"])
