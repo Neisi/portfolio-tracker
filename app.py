@@ -1635,27 +1635,27 @@ def api_holdings_add():
     try:
         body = request.get_json(force=True) or {}
     except Exception:
-        return jsonify({"error": "Invalid JSON"}), 400
+        return jsonify({"error": "Ungültige Datenübertragung."}), 400
 
     ticker = str(body.get("ticker", "")).strip().upper()
     if not ticker:
-        return jsonify({"error": "ticker is required"}), 400
+        return jsonify({"error": "Ticker fehlt."}), 400
     bank = str(body.get("bank", "")).strip()
     if not bank_exists(bank):
         return jsonify({"error": "Bitte eine gültige Bank aus banks.json auswählen"}), 400
     isin = str(body.get("isin", "") or "").strip().upper()
     if isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", isin):
-        return jsonify({"error": "Invalid ISIN format"}), 400
+        return jsonify({"error": "Ungültiges ISIN-Format."}), 400
     try:
         shares = float(body.get("shares", 0))
         avg_cost = float(body.get("avgCost", 0))
     except (TypeError, ValueError):
-        return jsonify({"error": "shares and avgCost must be numbers"}), 400
+        return jsonify({"error": "Stückzahl und Durchschnittskosten müssen Zahlen sein."}), 400
 
     if shares <= 0:
-        return jsonify({"error": "shares must be > 0"}), 400
+        return jsonify({"error": "Die Stückzahl muss größer als 0 sein."}), 400
     if avg_cost < 0:
-        return jsonify({"error": "avgCost must be >= 0"}), 400
+        return jsonify({"error": "Die Durchschnittskosten dürfen nicht negativ sein."}), 400
 
     holdings = load_holdings()
     if any(
@@ -1663,7 +1663,7 @@ def api_holdings_add():
     h.get("bank", "").strip().lower() == bank.lower()
     for h in holdings
 ):
-        return jsonify({"error": f"{ticker} already exists in portfolio"}), 409
+        return jsonify({"error": f"{ticker} ist bereits im Depot vorhanden."}), 409
 
     # Optionally validate ticker via yfinance (skip for CASH)
     warning = None
@@ -1671,9 +1671,9 @@ def api_holdings_add():
         try:
             info = yf.Ticker(ticker).info or {}
             if not info.get("symbol") and not info.get("shortName"):
-                warning = f"Could not verify {ticker} via yfinance — added anyway"
+                warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
         except Exception:
-            warning = f"Could not verify {ticker} via yfinance — added anyway"
+            warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
     new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost}
     holdings.append(new_holding)
     save_holdings(holdings)
@@ -1705,14 +1705,14 @@ def api_holdings_update(ticker):
     )
 
     if idx is None:
-        return jsonify({"error": f"{ticker} at {bank} not found"}), 404
+        return jsonify({"error": f"{ticker} bei {bank} wurde nicht gefunden."}), 404
 
     h = holdings[idx]
 
     if "isin" in body:
         new_isin = str(body.get("isin", "") or "").strip().upper()
         if new_isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", new_isin):
-            return jsonify({"error": "Invalid ISIN format"}), 400
+            return jsonify({"error": "Ungültiges ISIN-Format."}), 400
         h["isin"] = new_isin
 
     if "bank" in body:
@@ -1728,7 +1728,7 @@ def api_holdings_update(ticker):
             for i, other in enumerate(holdings)
         ):
             return jsonify({
-                "error": f"{ticker} at {new_bank} already exists"
+                "error": f"{ticker} bei {new_bank} ist bereits im Depot vorhanden."
             }), 409
 
         h["bank"] = new_bank
@@ -1737,13 +1737,13 @@ def api_holdings_update(ticker):
         try:
             h["shares"] = float(body["shares"])
         except (TypeError, ValueError):
-            return jsonify({"error": "Invalid shares"}), 400
+            return jsonify({"error": "Ungültige Stückzahl."}), 400
 
     if "avgCost" in body:
         try:
             h["avgCost"] = float(body["avgCost"])
         except (TypeError, ValueError):
-            return jsonify({"error": "Invalid avgCost"}), 400
+            return jsonify({"error": "Ungültige Durchschnittskosten."}), 400
 
     holdings[idx] = h
     save_holdings(holdings)
@@ -1769,7 +1769,7 @@ def api_holdings_delete(ticker):
     ]
 
     if len(new_holdings) == len(holdings):
-        return jsonify({"error": f"{ticker} at {bank} not found"}), 404
+        return jsonify({"error": f"{ticker} bei {bank} wurde nicht gefunden."}), 404
 
     save_holdings(new_holdings)
     _clear_portfolio_cache()
@@ -1786,7 +1786,7 @@ def api_holdings_delete(ticker):
 def api_predict(ticker):
     ticker = ticker.upper().strip()
     if ticker == "CASH":
-        return jsonify({"error": f"No dividend history for {ticker}"}), 404
+        return jsonify({"error": f"Keine Dividendenhistorie für {ticker} verfügbar."}), 404
     cached = _cget(f"pred_{ticker}")
     if cached:
         return jsonify(cached)
@@ -1817,7 +1817,7 @@ def api_predict(ticker):
         return jsonify({"error": f"Keine Daten für {ticker} abrufbar."}), 400
 
     if divs is None or divs.empty:
-        return jsonify({"error": f"No dividend history for {ticker}"}), 404
+        return jsonify({"error": f"Keine Dividendenhistorie für {ticker} verfügbar."}), 404
 
     price = _price(info)
     if price is not None and currency_raw == "GBp":
@@ -2214,7 +2214,7 @@ def api_financials(ticker):
         t    = yf.Ticker(ticker)
         info = t.info or {}
     except Exception:
-        return jsonify({"error": "fetch_failed", "message": f"Cannot fetch data for {ticker}"})
+        return jsonify({"error": "fetch_failed", "message": f"Daten für {ticker} konnten nicht abgerufen werden."})
 
     # ── ETF detection ──────────────────────────────────────────────────────────
     quote_type = (info.get("quoteType") or "").upper()
@@ -2532,24 +2532,24 @@ def api_goal_post():
     try:
         body = request.get_json(force=True) or {}
     except Exception:
-        return jsonify({"error": "Invalid JSON"}), 400
+        return jsonify({"error": "Ungültige Datenübertragung."}), 400
 
     try:
         goal = float(body.get("goal", 24000))
     except (TypeError, ValueError):
-        return jsonify({"error": "goal must be a number"}), 400
+        return jsonify({"error": "Das Jahresziel muss eine Zahl sein."}), 400
 
     if goal <= 0:
-        return jsonify({"error": "goal must be > 0"}), 400
+        return jsonify({"error": "Das Jahresziel muss größer als 0 sein."}), 400
 
     raw_ms = body.get("milestones", _GOAL_DEFAULTS["milestones"])
     try:
         milestones = [float(x) for x in raw_ms]
     except (TypeError, ValueError):
-        return jsonify({"error": "milestones must be a list of numbers"}), 400
+        return jsonify({"error": "Die Meilensteine müssen als Zahlenliste angegeben werden."}), 400
 
     if len(milestones) != 4:
-        return jsonify({"error": "milestones must have exactly 4 values"}), 400
+        return jsonify({"error": "Es müssen genau vier Meilensteine angegeben werden."}), 400
 
     data = {"goal": goal, "milestones": milestones}
     save_goal(data)

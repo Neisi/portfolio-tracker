@@ -1231,7 +1231,7 @@
             class="alert-card alert-red"
           >
             <div class="alert-icon">⚠</div>
-            <div><div class="alert-title" id="pred-error-msg">Error</div></div>
+            <div><div class="alert-title" id="pred-error-msg">Fehler</div></div>
           </div>
           <div id="pred-results" style="display: none">
             <!-- Row 1: Header card -->
@@ -1249,7 +1249,7 @@
                 "
               >
                 <div class="card-title" style="margin: 0">
-                  12-Month Payout Forecast
+                  Dividendenprognose für 12 Monate
                 </div>
                 <div
                   id="pred-proj-annual"
@@ -1263,14 +1263,14 @@
             <!-- Row 4: History + Table -->
             <div class="grid-2 mb-12">
               <div class="card">
-                <div class="card-title">Payment History (quarterly)</div>
+                <div class="card-title">Zahlungshistorie (vierteljährlich)</div>
                 <div class="chart-wrap" style="height: 200px">
                   <canvas id="chart-pred-history"></canvas>
                 </div>
               </div>
               <div class="card">
                 <div class="card-title">
-                  Predicted Payouts (next 12 quarters)
+                  Prognostizierte Ausschüttungen (nächste 12 Quartale)
                 </div>
                 <div
                   class="tbl-wrap"
@@ -1279,11 +1279,11 @@
                   <table>
                     <thead>
                       <tr>
-                        <th>Ex-Date</th>
-                        <th>Pay Date</th>
-                        <th class="text-right">Amount</th>
+                        <th>Ex-Tag</th>
+                        <th>Zahltag</th>
+                        <th class="text-right">Betrag</th>
                         <th class="text-right">YoY</th>
-                        <th>Conf.</th>
+                        <th>Konfidenz</th>
                       </tr>
                     </thead>
                     <tbody id="pred-payout-tbody"></tbody>
@@ -1294,11 +1294,11 @@
             <!-- Row 5: Growth + Simulator -->
             <div class="grid-2 mb-12">
               <div class="card">
-                <div class="card-title">Growth &amp; Consistency</div>
+                <div class="card-title">Wachstum &amp; Kontinuität</div>
                 <div id="pred-growth"></div>
               </div>
               <div class="card">
-                <div class="card-title">Projection Simulator</div>
+                <div class="card-title">Prognosesimulator</div>
                 <div
                   style="
                     display: flex;
@@ -1308,7 +1308,7 @@
                   "
                 >
                   <label style="font-size: 12px; color: var(--muted2)"
-                    >Shares owned:</label
+                    >Anzahl der Anteile:</label
                   >
                   <input
                     type="number"
@@ -1339,12 +1339,12 @@
             <!-- Row 6: Safety + Confidence -->
             <div class="grid-2">
               <div class="card">
-                <div class="card-title">Dividend Safety</div>
+                <div class="card-title">Dividendenstabilität</div>
                 <div id="pred-safety"></div>
               </div>
               <div class="card">
                 <div class="card-title" id="pred-conf-title">
-                  Confidence Breakdown
+                  Aufschlüsselung der Prognosesicherheit
                 </div>
                 <div id="pred-confidence"></div>
               </div>
@@ -1671,14 +1671,14 @@
     <!-- ── Holdings CRUD modal ── -->
     <div class="modal-overlay" id="holding-modal">
       <div class="modal">
-        <div class="modal-title" id="modal-title">Add Holding</div>
+        <div class="modal-title" id="modal-title">Wertpapier hinzufügen</div>
         <div class="modal-field">
           <label class="modal-label" for="modal-ticker">Ticker</label>
           <input
             class="modal-input"
             id="modal-ticker"
             type="text"
-            placeholder="e.g. AAPL"
+            placeholder="z. B. AAPL"
             autocomplete="off"
             style="text-transform: uppercase"
           />
@@ -2279,7 +2279,7 @@
           renderAlerts();
           document.getElementById("loading-screen")?.classList.add("hidden");
         } catch (e) {
-          $("topbar-meta").textContent = "Failed to load — retry?";
+          $("topbar-meta").textContent = "Laden fehlgeschlagen – erneut versuchen?";
           console.error("Portfolio fetch error:", e);
         }
       }
@@ -2643,7 +2643,7 @@
         const change = parseFloat(raw.replace(",", "."));
 
         if (!Number.isFinite(change)) {
-          $("modal-shares-preview").textContent = "Invalid change";
+          $("modal-shares-preview").textContent = "Ungültige Änderung";
           return;
         }
 
@@ -2651,7 +2651,7 @@
 
         if (newShares < 0) {
           $("modal-shares-preview").textContent =
-            "New shares cannot be negative";
+            "Die neue Stückzahl darf nicht negativ sein.";
           return;
         }
 
@@ -2682,7 +2682,7 @@
           "#ov-goal-panel .spinner-overlay",
         );
         // Show a subtle overlay on the topbar while refreshing
-        $("topbar-meta").textContent = "Refreshing data...";
+        $("topbar-meta").textContent = "Daten werden aktualisiert …";
         try {
           const [portRes, incRes] = await Promise.all([
             fetch("/api/portfolio"),
@@ -2693,7 +2693,7 @@
           state.portfolio = await portRes.json();
           state.income = await incRes.json();
           $("topbar-meta").textContent =
-            `Updated: ${formatTs(state.portfolio.metadata.lastUpdated)} · USD`;
+            `Aktualisiert: ${formatTs(state.portfolio.metadata.lastUpdated)} · USD`;
           renderOverview();
           renderHoldings();
           renderDiversification();
@@ -2705,8 +2705,8 @@
           if (document.querySelector("#tab-goals.active")) renderGoals();
           if (document.querySelector("#tab-calendar.active")) renderCalendar();
         } catch (e) {
-          $("topbar-meta").textContent = "Refresh failed";
-          showToast("Refresh failed: " + e.message);
+          $("topbar-meta").textContent = "Aktualisierung fehlgeschlagen";
+          showToast("Aktualisierung fehlgeschlagen: " + e.message);
         }
       }
 
@@ -2725,14 +2725,14 @@
             const change = parseFloat(normalized);
 
             if (!Number.isFinite(change)) {
-              $("modal-error").textContent = "Invalid shares change.";
+              $("modal-error").textContent = "Ungültige Änderung der Stückzahl.";
               return;
             }
 
             newShares = shares + change;
 
             if (newShares < 0) {
-              $("modal-error").textContent = "Shares cannot be negative.";
+              $("modal-error").textContent = "Die Stückzahl darf nicht negativ sein.";
               return;
             }
 
@@ -2743,7 +2743,7 @@
               );
 
               if (!Number.isFinite(purchasePrice) || purchasePrice < 0) {
-                $("modal-error").textContent = "Purchase price must be >= 0.";
+                $("modal-error").textContent = "Der Kaufpreis darf nicht negativ sein.";
                 return;
               }
 
@@ -2759,7 +2759,7 @@
         const errEl = $("modal-error");
 
         if (!ticker) {
-          errEl.textContent = "Ticker is required.";
+          errEl.textContent = "Bitte einen Ticker eingeben.";
           return;
         }
         if (!bank || !_banksCache.some((x) => x.name === bank)) {
@@ -2767,17 +2767,17 @@
           return;
         }
         if (isNaN(shares) || shares <= 0) {
-          errEl.textContent = "Shares must be > 0.";
+          errEl.textContent = "Die Stückzahl muss größer als 0 sein.";
           return;
         }
         if (isNaN(avgCost) || avgCost < 0) {
-          errEl.textContent = "Avg Cost must be >= 0.";
+          errEl.textContent = "Die Durchschnittskosten dürfen nicht negativ sein.";
           return;
         }
 
         errEl.textContent = "";
         $("modal-save-btn").disabled = true;
-        $("modal-save-btn").textContent = "Saving...";
+        $("modal-save-btn").textContent = "Wird gespeichert …";
 
         try {
           let res;
@@ -2807,7 +2807,7 @@
           }
           const data = await res.json();
           if (!res.ok) {
-            errEl.textContent = data.error || "Error " + res.status;
+            errEl.textContent = data.error || "Fehler " + res.status;
             return;
           }
           closeModal();
@@ -2816,21 +2816,21 @@
           else
             showToast(
               _modalMode === "add"
-                ? "Holding added successfully."
-                : "Holding updated.",
+                ? "Wertpapier erfolgreich hinzugefügt."
+                : "Wertpapier aktualisiert.",
               "success",
             );
         } catch (e) {
-          errEl.textContent = "Network error — check server is running.";
+          errEl.textContent = "Netzwerkfehler – bitte prüfen, ob der Server erreichbar ist.";
         } finally {
           $("modal-save-btn").disabled = false;
           $("modal-save-btn").textContent =
-            _modalMode === "add" ? "Add" : "Save";
+            _modalMode === "add" ? "Hinzufügen" : "Speichern";
         }
       }
 
       async function deleteHolding(ticker, bank) {
-        if (!confirm(`Delete ${ticker} from your portfolio?`)) return;
+        if (!confirm(`Möchtest du ${ticker} wirklich aus deinem Depot löschen?`)) return;
 
         try {
           const res = await fetch(
@@ -2844,13 +2844,13 @@
           const data = await res.json();
 
           if (!res.ok) {
-            showToast(data.error || "Delete failed");
+            showToast(data.error || "Löschen fehlgeschlagen");
             return;
           }
 
           await _refreshAll();
         } catch (e) {
-          showToast("Network error — check server is running.");
+          showToast("Netzwerkfehler – bitte prüfen, ob der Server erreichbar ist.");
         }
       }
 
@@ -2947,7 +2947,7 @@
             if ($("dd-loading")) $("dd-loading").style.display = "none";
             if ($("dd-error-msg"))
               $("dd-error-msg").textContent =
-                "Network error — check that the Flask server is running.";
+                "Netzwerkfehler – bitte prüfen, ob der Server erreichbar ist.";
             if ($("dd-error")) $("dd-error").style.display = "flex";
           });
       }
@@ -5012,7 +5012,7 @@
           .catch((e) => {
             $("pred-loading").style.display = "none";
             $("pred-error-msg").textContent =
-              "Network error — check that the Flask server is running.";
+              "Netzwerkfehler – bitte prüfen, ob der Server erreichbar ist.";
             $("pred-error").style.display = "flex";
           });
       }
@@ -5042,7 +5042,7 @@
       </div>
       <div style="text-align:right">
         <div class="mono" style="font-size:18px;font-weight:700;color:var(--green)">${fmtMoney(annDiv)} pro Jahr</div>
-        <div style="font-size:12px;color:var(--muted)">annual div/share</div>
+        <div style="font-size:12px;color:var(--muted)">Jährliche Dividende je Anteil</div>
       </div>
     </div>
   `;
@@ -5210,7 +5210,7 @@
       </div>
     </div>
     <div style="display:flex;gap:16px;font-size:13px">
-      <div><span class="muted">Jahre mit Erhöhungen:: </span><span class="mono font-bold">${d.consecutiveIncreases} yr${d.consecutiveIncreases !== 1 ? "s" : ""}</span></div>
+      <div><span class="muted">Jahre mit Erhöhungen:: </span><span class="mono font-bold">${d.consecutiveIncreases} Jahr${d.consecutiveIncreases !== 1 ? "e" : ""}</span></div>
       <div><span class="muted">Regelmäßigkeit:: </span><span class="mono font-bold">${d.consistency}%</span></div>
     </div>
   `;
@@ -5632,15 +5632,15 @@
             ? `<span style="font-size:11px;background:#94a3b8;color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;margin-left:4px">CASH</span>`
             : "";
           const subtitle = d.isCash
-            ? "Cash Position"
+            ? "Bargeldbestand"
             : d.isETF
-              ? "ETF — Price &amp; Dividend History"
+              ? "ETF — Kurs- und Dividendenhistorie"
               : d.sector || "N/A";
           const priceEl = d.isCash
             ? ""
             : `<div style="text-align:right">
             <div class="mono" style="font-size:22px;font-weight:700">${fmtDDCurrency(d.currentPrice, ddCurrency(d))}</div>
-            <div style="font-size:12px;color:var(--muted)">Current Price</div>
+            <div style="font-size:12px;color:var(--muted)">Aktueller Kurs</div>
           </div>`;
           hdr.innerHTML = `
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
@@ -5685,8 +5685,8 @@
             etfSection.style.display = "block";
             etfSection.innerHTML = `<div class="card" style="margin-top:16px;text-align:center;padding:40px 24px">
         <div style="font-size:48px;margin-bottom:12px">&#x1F4B5;</div>
-        <div style="font-size:16px;font-weight:600;margin-bottom:6px">Cash Position</div>
-        <div style="font-size:13px;color:var(--muted)">No financial statements available for cash holdings.</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:6px">Bargeldbestand</div>
+        <div style="font-size:13px;color:var(--muted)">Für Bargeldbestände sind keine Finanzberichte verfügbar.</div>
       </div>`;
           }
         } else if (d.isETF) {
@@ -5761,7 +5761,7 @@
           });
         } else if (priceCanvas) {
           priceCanvas.parentElement.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">No price history available</div>';
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">Keine Kurshistorie verfügbar</div>';
         }
 
         // Dividend bar chart
@@ -5808,7 +5808,7 @@
           });
         } else if (divCanvas) {
           divCanvas.parentElement.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">No dividend history available</div>';
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">Keine Dividendenhistorie verfügbar</div>';
         }
       }
 
@@ -6009,7 +6009,7 @@
           });
 
           if (periodSet.size === 0) {
-            canvas.parentElement.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">No data available for Overview in ${ddMode} view</div>`;
+            canvas.parentElement.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">Keine Daten für die Übersicht in dieser Ansicht verfügbar</div>`;
             return;
           }
 
@@ -6052,21 +6052,21 @@
               labels,
               datasets: [
                 {
-                  label: "Revenue",
+                  label: "Umsatz",
                   data: periods.map((p) => toScaled(revMap, p)),
                   backgroundColor: "#3b82f6cc",
                   borderRadius: 4,
                   borderSkipped: false,
                 },
                 {
-                  label: "Expenses",
+                  label: "Ausgaben",
                   data: periods.map((p) => toScaled(expMap, p)),
                   backgroundColor: "#f97316cc",
                   borderRadius: 4,
                   borderSkipped: false,
                 },
                 {
-                  label: "Net Income",
+                  label: "Nettogewinn",
                   data: periods.map((p) => toScaled(niMap, p)),
                   backgroundColor: "#22c55ecc",
                   borderRadius: 4,
@@ -6156,7 +6156,7 @@
           if (!_dgRaw && ddMode === "quarterly") {
             const rangeRow = $("dd-range-row");
             if (rangeRow) rangeRow.style.display = "none";
-            canvas.parentElement.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">Dividend Growth is available in Annual view only</div>`;
+            canvas.parentElement.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">Das Dividendenwachstum ist nur in der Jahresansicht verfügbar.</div>`;
             return;
           }
           _updateRangeButtons(_dgRaw);
@@ -6201,7 +6201,7 @@
 
         if (!ds || !ds.values.length) {
           const wrapper = canvas.parentElement;
-          wrapper.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">No data available for this metric in ${ddMode} view</div>`;
+          wrapper.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">Für diese Kennzahl sind in dieser Ansicht keine Daten verfügbar.</div>`;
           return;
         }
 
@@ -6292,7 +6292,7 @@
         if (!el) return;
         if (!fwd) {
           el.innerHTML =
-            '<div style="color:var(--muted);font-size:13px;grid-column:1/-1">No forward estimates available.</div>';
+            '<div style="color:var(--muted);font-size:13px;grid-column:1/-1">Keine Analystenschätzungen verfügbar.</div>';
           return;
         }
         const pt = fwd.priceTargetMean;
@@ -6301,24 +6301,24 @@
           pt && curr ? (((pt - curr) / curr) * 100).toFixed(1) : null;
         el.innerHTML = `
     <div class="card" style="background:rgba(255,255,255,0.02)">
-      <div class="card-title">EPS — Current Year</div>
+      <div class="card-title">EPS — laufendes Jahr</div>
       <div class="metric-val mono">${fwd.epsCurrentYear != null ? "$" + fwd.epsCurrentYear.toFixed(2) : "—"}</div>
-      <div class="metric-sub">Consensus estimate</div>
+      <div class="metric-sub">Analystenkonsens</div>
     </div>
     <div class="card" style="background:rgba(255,255,255,0.02)">
-      <div class="card-title">EPS — Next Year</div>
+      <div class="card-title">EPS — nächstes Jahr</div>
       <div class="metric-val mono">${fwd.epsNextYear != null ? "$" + fwd.epsNextYear.toFixed(2) : "—"}</div>
-      <div class="metric-sub">Consensus estimate</div>
+      <div class="metric-sub">Analystenkonsens</div>
     </div>
     <div class="card" style="background:rgba(255,255,255,0.02)">
-      <div class="card-title">LT Growth Rate</div>
+      <div class="card-title">Langfristige Wachstumsrate</div>
       <div class="metric-val mono">${fwd.ltGrowthRate != null ? (fwd.ltGrowthRate * 100).toFixed(1) + "%" : "—"}</div>
-      <div class="metric-sub" style="font-style:italic">Multi-yr model projection (not analyst data beyond next year)</div>
+      <div class="metric-sub" style="font-style:italic">Mehrjährige Modellprognose (keine Analystendaten über das nächste Jahr hinaus)</div>
     </div>
     <div class="card" style="background:rgba(255,255,255,0.02)">
-      <div class="card-title">Analyst Price Target</div>
+      <div class="card-title">Analystenkursziel</div>
       <div class="metric-val mono">${pt != null ? fmtUSD(pt) : "—"}</div>
-      <div class="metric-sub">${upside != null ? `${upside > 0 ? "+" : ""}${upside}% vs current · L: ${fmtUSD(fwd.priceTargetLow)} H: ${fmtUSD(fwd.priceTargetHigh)}` : "Targets unavailable"}</div>
+      <div class="metric-sub">${upside != null ? `${upside > 0 ? "+" : ""}${upside}% gegenüber dem aktuellen Kurs · Tief: ${fmtUSD(fwd.priceTargetLow)} Hoch: ${fmtUSD(fwd.priceTargetHigh)}` : "Keine Kursziele verfügbar"}</div>
     </div>
   `;
       }
@@ -6347,7 +6347,7 @@
       async function saveGoalSettings() {
         const goalVal = parseFloat($("ge-goal").value);
         if (isNaN(goalVal) || goalVal <= 0) {
-          $("ge-error").textContent = "Annual goal must be a positive number.";
+          $("ge-error").textContent = "Das Jahresziel muss eine positive Zahl sein.";
           return;
         }
 
@@ -6356,13 +6356,13 @@
         );
         if (msVals.some((v) => isNaN(v) || v <= 0)) {
           $("ge-error").textContent =
-            "All 4 milestones must be positive numbers.";
+            "Alle vier Meilensteine müssen positive Zahlen sein.";
           return;
         }
 
         $("ge-error").textContent = "";
         $("ge-save-btn").disabled = true;
-        $("ge-save-btn").textContent = "Saving...";
+        $("ge-save-btn").textContent = "Wird gespeichert …";
 
         try {
           const res = await fetch("/api/goal", {
@@ -6372,7 +6372,7 @@
           });
           const data = await res.json();
           if (!res.ok) {
-            $("ge-error").textContent = data.error || "Error " + res.status;
+            $("ge-error").textContent = data.error || "Fehler " + res.status;
             return;
           }
 
@@ -6388,13 +6388,13 @@
             renderAlerts();
           }
           renderGoals();
-          showToast("Goal updated to " + fmtUSD(data.goal) + "/yr", "success");
+          showToast("Jahresziel aktualisiert auf " + fmtUSD(data.goal) + "/Jahr", "success");
         } catch (e) {
           $("ge-error").textContent =
-            "Network error — check server is running.";
+            "Netzwerkfehler – bitte prüfen, ob der Server erreichbar ist.";
         } finally {
           $("ge-save-btn").disabled = false;
-          $("ge-save-btn").textContent = "Save Goal";
+          $("ge-save-btn").textContent = "Ziel speichern";
         }
       }
 
