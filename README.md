@@ -1,4 +1,6 @@
-<img width="897" alt="Portfolio Tracker Logo" src="https://github.com/user-attachments/assets/a4c47631-a716-49fc-ab3a-c75d2b8b7147" />
+<img width="897" alt="Portfolio Tracker Logo" src="https://github.com/user-attachments/assets/a2b413fd-71ce-46cb-9ed8-8898fd56cf68" />
+
+
 
 # Dividend Portfolio Tracker
 
