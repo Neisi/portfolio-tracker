@@ -154,7 +154,7 @@ Compared with the original [GavrielP1/SALARY-2045](https://github.com/GavrielP1/
 | Holdings | Bank-specific positions, duplicate tickers across banks, optional ISIN |
 | Watchlist | Separate stock/ETF watchlist with saved reference prices, live comparison, target prices, and notes |
 | Banking | Multiple banks and individual tax allowances |
-| Currency | EUR-based portfolio valuation with USD and GBP conversion |
+| Currency | Native-currency holdings with EUR, USD, GBP, and CHF portfolio display conversion |
 | Logos | Server-side logo retrieval and local caching |
 | Calendar | Personal ICS subscription with token protection and QR code |
 | Performance | Interactive performance treemap with multiple time periods |
@@ -162,6 +162,32 @@ Compared with the original [GavrielP1/SALARY-2045](https://github.com/GavrielP1/
 | Interface | Responsive layouts and dark/light themes |
 
 The original repository remains the foundation. This project builds on it with additional functionality and ongoing independent development.
+
+### Currency & Exchange Rates
+
+- Select the portfolio display currency in **Settings**, or use automatic selection based on the browser's regional settings.
+- Supported portfolio currencies: **EUR, USD, GBP, and CHF**.
+- Security prices and dividend data are retrieved in the currency supplied by the market-data provider and converted into the selected portfolio currency for portfolio views, income summaries, and the dividend calendar.
+- Changing the display currency does not rewrite the original holding data.
+- The selected currency is stored in `data/settings.json`.
+
+The automatic selection currently maps US browser regions to USD, UK regions to GBP, Swiss and Liechtenstein regions to CHF, and other regions to EUR. Users can override this selection manually.
+
+**Exchange-rate availability:** Exchange rates are retrieved from Yahoo Finance through `yfinance` and cached for 15 minutes. If a required rate cannot be retrieved, the application cannot calculate that conversion. It keeps previously cached rates when available; without a usable rate, the conversion is unavailable and a diagnostic is written to the application log. Check the container logs and the relevant Yahoo Finance currency pair if conversions are missing. Do not treat an unconverted amount as if it were already in the selected portfolio currency.
+
+#### Adding another currency (developer guide)
+
+Currency support is currently explicit rather than automatically discovered. To add a currency, update all of the following places:
+
+1. Add its ISO 4217 code to `SUPPORTED_CURRENCIES` in `app.py`.
+2. Add the corresponding Yahoo Finance FX pair to the rate-loading logic in `get_fx_rates()`. The current implementation derives rates as units of each currency per 1 EUR using USD-quoted pairs (for example, `EURUSD=X`, `GBPUSD=X`, and `CHFUSD=X`).
+3. Add an option to the currency selector in `index.html`.
+4. Add the browser-region mapping in `detectBrowserCurrency()` if automatic selection should support that currency.
+5. Add its display symbol or formatting rule in `fmtHoldingCurrency()` in `index.html`.
+
+Use the ISO currency code consistently. Verify both conversion directions, same-currency display, missing-rate handling, and a full currency switch in the portfolio, income views, and calendar before releasing the change.
+
+**Important:** Adding a currency only to the selector is not sufficient. The backend must have a valid exchange-rate path, and the frontend must know how to display and (if desired) auto-select it.
 
 ## Data Sources & External Services
 
@@ -321,6 +347,7 @@ Depending on usage, this includes:
 | `data/watchlist.json` | Saved watchlist securities and reference prices |
 | `data/banks.json` | Banks and tax allowances |
 | `data/goal.json` | Income goals and milestones |
+| `data/settings.json` | User settings |
 | `data/calendar_token.json` | Personal ICS subscription token |
 | `data/logos/` | Locally cached company logos |
 | `data/financials_cache/` | Cached financial data |

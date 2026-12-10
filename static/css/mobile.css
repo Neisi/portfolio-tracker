@@ -132,6 +132,45 @@
 
   .topbar {
     margin-top: calc(var(--mobile-sidebar-height) - 5px);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+
+  .topbar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .topbar-meta {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  #currency-select {
+    flex: 0 0 auto;
+    min-width: 92px !important;
+    max-width: 112px;
+    height: 34px;
   }
 
 
@@ -944,16 +983,42 @@
   }
 }
 
+/* ── Moved from index.html: existing settings styles ── */
+.settings-open-button { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex: 0 0 auto; }
+      #settings-modal { display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1200; }
+      #settings-modal.open { display: flex; }
+      .settings-modal { width: min(440px, 100%); max-height: min(80vh, 620px); overflow: auto; }
+      .settings-modal-body { display: grid; gap: 22px; }
+      .settings-field { display: grid; gap: 9px; }
+      .settings-theme-toggle { justify-self: start; }
+      .bank-currency-note { margin: -5px 0 12px; }
+      @media (max-width: 768px) {
+        .topbar-actions { gap: 8px; }
+        .topbar-meta { max-width: calc(100vw - 120px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #settings-modal { padding: 12px; align-items: center; }
+        .settings-modal { width: 100%; }
+      }
 
-@media (max-width: 768px) {
-  .watchlist-intro { align-items:flex-start; flex-direction:column; }
-  .watchlist-intro .btn { width:100%; }
-  .watchlist-toolbar { flex-wrap:wrap; }
-  .watchlist-toolbar .search-input { flex:1 1 100%; max-width:none; }
-  .watchlist-desktop { display:none; }
-  .watchlist-mobile { display:block; }
-  .watchlist-target-row { grid-template-columns:1fr; }
-  #watchlist-modal .modal { width:calc(100vw - 24px); max-width:none; }
-  #watchlist-modal .modal-actions { flex-direction:column-reverse; }
-  #watchlist-modal .modal-actions .btn { width:100%; min-height:44px; }
+
+/* ── Settings dialog: header alignment ── */
+#settings-modal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+#settings-modal .modal-header h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+#settings-modal .modal-header > button {
+  position: static;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  margin: 0 0 0 auto;
 }

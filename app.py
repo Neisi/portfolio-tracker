@@ -28,6 +28,9 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 HOLDINGS_FILE = os.path.join(DATA_DIR, "holdings.json")
 WATCHLIST_FILE = os.path.join(DATA_DIR, "watchlist.json")
+SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
+SUPPORTED_CURRENCIES = {"EUR", "USD", "GBP", "CHF"}
+_SETTINGS_DEFAULTS = {"currencyPreference": "auto", "currency": "EUR"}
 
 AV_BASE    = "https://www.alphavantage.co/query"
 # .env laden, falls vorhanden
@@ -64,94 +67,108 @@ _fx_cache_time = None
 _logo_negative_cache = {}
 
 
-#def get_fx_rates():
- #   global _fx_cache, _fx_cache_time
+def _fx_usd_per_unit(ticker: str):
+    """Return USD for one unit of the currency represented by a Yahoo FX ticker."""
+    instrument = yf.Ticker(ticker)
+    value = None
+    try:
+        value = instrument.fast_info.get("last_price")
+    except Exception:
+        pass
+    if not value:
+        history = instrument.history(period="5d")
+        if history is not None and not history.empty:
+            closes = history["Close"].dropna()
+            if not closes.empty:
+                value = closes.iloc[-1]
+    value = float(value) if value is not None else None
+    if value is None or value <= 0:
+        raise ValueError(f"Kein gültiger FX-Kurs für {ticker}")
+    return value
 
-#    now = time.time()
-
-    # 15 Minuten Cache
- #   if _fx_cache and _fx_cache_time and now - _fx_cache_time < 900:
-  #      return _fx_cache
-
-   # try:
-    #    ticker = yf.Ticker("EUR=X")
-     #   price = ticker.fast_info.get("last_price")
-
-      #  if not price:
-       #     price = ticker.history(period="1d")["Close"].iloc[-1]
-
-        #_fx_cache = {
-         #   "EUR": 1.0,
-          #  "USD": float(price)
-        #}
-       # _fx_cache_time = now
-
-    #except Exception as e:
-     #   print(f"[FX DEBUG] Wechselkursabruf fehlgeschlagen: {repr(e)}", flush=True)
-
-    #return _fx_cache
 
 def get_fx_rates():
+    """Return units of each currency per 1 EUR (15-minute cache).
+
+    Yahoo pair symbols are quoted as USD per one unit of the first currency:
+    EURUSD=X, GBPUSD=X and CHFUSD=X. We derive all rates from those USD quotes.
+    """
     global _fx_cache, _fx_cache_time
 
     now = time.time()
-
     if _fx_cache and _fx_cache_time and now - _fx_cache_time < 900:
         return _fx_cache
 
     try:
-        eur_ticker = yf.Ticker("EUR=X")
-        gbp_ticker = yf.Ticker("GBP=X")
+        usd_per_eur = _fx_usd_per_unit("EURUSD=X")
+        if not usd_per_eur:
+            raise ValueError("EURUSD=X lieferte keinen gültigen Kurs")
 
-        eur_usd = eur_ticker.fast_info.get("last_price")
-        gbp_usd = gbp_ticker.fast_info.get("last_price")
-
-        # Fallback über Kursverlauf
-        if not eur_usd:
-            eur_usd = eur_ticker.history(period="1d")["Close"].iloc[-1]
-
-        if not gbp_usd:
-            gbp_usd = gbp_ticker.history(period="1d")["Close"].iloc[-1]
-
-        eur_usd = float(eur_usd)
-        gbp_usd = float(gbp_usd)
-
-        _fx_cache = {
+        rates = {
             "EUR": 1.0,
-            "USD": eur_usd,
-            "GBP": eur_usd / gbp_usd
+            "USD": usd_per_eur,
         }
 
+        # Convert USD-per-unit quotes into units of currency per 1 EUR.
+        for currency, ticker in (("GBP", "GBPUSD=X"), ("CHF", "CHFUSD=X")):
+            try:
+                usd_per_unit = _fx_usd_per_unit(ticker)
+                if usd_per_unit:
+                    rates[currency] = usd_per_eur / usd_per_unit
+            except Exception as exc:
+                print(f"[FX DEBUG] {currency}-Kurs nicht verfügbar: {repr(exc)}", flush=True)
+
+        _fx_cache = rates
         _fx_cache_time = now
 
-    except Exception as e:
-        print(f"[FX DEBUG] Wechselkursabruf fehlgeschlagen: {repr(e)}", flush=True)
+    except Exception as exc:
+        print(f"[FX DEBUG] Wechselkursabruf fehlgeschlagen: {repr(exc)}", flush=True)
+        # Keep last known rates if the provider is temporarily unavailable.
+        if not _fx_cache:
+            _fx_cache = {"EUR": 1.0}
 
     return _fx_cache
 
-def to_eur(amount, currency):
+
+def convert_currency(amount, from_currency, to_currency="EUR"):
+    """Convert an amount using EUR-based rates; supports Yahoo's GBp quote unit."""
     if amount is None:
         return None
 
-    currency = (currency or "USD").upper()
+    source = str(from_currency or "USD").strip().upper()
+    target = str(to_currency or "").strip().upper()
+    value = float(amount)
 
-    if currency == "EUR":
-        return float(amount)
+    # Yahoo sometimes reports UK securities in pence rather than pounds.
+    if str(from_currency or "").strip() == "GBp":
+        source = "GBP"
+        value /= 100.0
+
+    if not source or not target:
+        print(f"[FX DEBUG] Ungültige Währungsangabe: {from_currency} -> {to_currency}", flush=True)
+        return None
+
+    if source == target:
+        return value
 
     rates = get_fx_rates()
+    source_rate = rates.get(source)
+    target_rate = rates.get(target)
 
-    rate = rates.get(currency)
-
-    if not rate:
+    if not source_rate or not target_rate:
         print(
-            f"[FX DEBUG] Kein Wechselkurs | "
-            f"Währung={currency} | "
-            f"Verfügbare Kurse={rates}",
-            flush=True
+            f"[FX DEBUG] Kein Wechselkurs | Von={source} | Nach={target} | Kurse={rates}",
+            flush=True,
         )
         return None
 
-    return float(amount) * rate
+    # Rates are units of each currency per 1 EUR.
+    return value * target_rate / source_rate
+
+
+def to_eur(amount, currency):
+    """Backward-compatible wrapper; new code should use convert_currency()."""
+    return convert_currency(amount, currency, "EUR")
 
 def load_goal() -> dict:
     """Read goal settings from goal.json; return defaults if missing/corrupt."""
@@ -236,12 +253,44 @@ def save_holdings(holdings: list) -> None:
         raise
 
 
+def load_app_settings() -> dict:
+    """Load persisted app preferences; legacy installs default to auto/EUR."""
+    try:
+        with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        preference = str(data.get("currencyPreference", "auto")).upper()
+        currency = str(data.get("currency", "EUR")).upper()
+        if preference != "AUTO" and preference not in SUPPORTED_CURRENCIES:
+            preference = "AUTO"
+        if currency not in SUPPORTED_CURRENCIES:
+            currency = "EUR"
+        return {"currencyPreference": "auto" if preference == "AUTO" else preference, "currency": currency}
+    except (OSError, ValueError, AttributeError):
+        return dict(_SETTINGS_DEFAULTS)
+
+
+def save_app_settings(data: dict) -> None:
+    tmp_fd, tmp_path = tempfile.mkstemp(dir=DATA_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, SETTINGS_FILE)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def get_portfolio_currency() -> str:
+    return load_app_settings()["currency"]
+
+
 def _clear_portfolio_cache():
     """Invalidate all portfolio-derived cache entries."""
-    for key in ("portfolio", "income", "perf"):
-        _cache.pop(key, None)
     for key in list(_cache):
-        if key.startswith("perf_treemap_"):
+        if key.startswith(("portfolio_", "income_", "perf_")):
             _cache.pop(key, None)
 
 
@@ -381,13 +430,9 @@ def _calendar_projection(port: dict, today: date, month_count: int = 12) -> dict
             continue
 
         # Betrag der letzten historischen Ausschüttung berechnen
-        amount = round(float(last_amt) * float(shares), 2)
-        amount_eur = to_eur(amount, h.get("currency"))
-
-        if amount_eur is None:
-            continue
-
-        amount_eur = round(amount_eur, 2)
+        # lastPaymentAmount is already expressed in the portfolio currency.
+        # _portfolio() is currency-specific, so do not convert it a second time.
+        amount_converted = round(float(last_amt) * float(shares), 2)
 
         # 1. Letzte historische Ausschüttung aufnehmen,
         #    sofern sie innerhalb des angezeigten Zeitraums liegt.
@@ -398,15 +443,15 @@ def _calendar_projection(port: dict, today: date, month_count: int = 12) -> dict
                 "date": last_pay.isoformat(),
                 "ticker": h.get("ticker", ""),
                 "bank": h.get("bank", ""),
-                "amount": amount_eur,
+                "amount": amount_converted,
                 "projected": False
             }
 
             months[realized_key]["total"] = round(
-                months[realized_key]["total"] + amount_eur, 2
+                months[realized_key]["total"] + amount_converted, 2
             )
             months[realized_key]["realizedTotal"] = round(
-                months[realized_key]["realizedTotal"] + amount_eur, 2
+                months[realized_key]["realizedTotal"] + amount_converted, 2
             )
             months[realized_key]["holdings"].append(event)
 
@@ -425,15 +470,15 @@ def _calendar_projection(port: dict, today: date, month_count: int = 12) -> dict
                 "date": projected.isoformat(),
                 "ticker": h.get("ticker", ""),
                 "bank": h.get("bank", ""),
-                "amount": amount_eur,
+                "amount": amount_converted,
                 "projected": True
             }
 
             months[key]["total"] = round(
-                months[key]["total"] + amount_eur, 2
+                months[key]["total"] + amount_converted, 2
             )
             months[key]["projectedTotal"] = round(
-                months[key]["projectedTotal"] + amount_eur, 2
+                months[key]["projectedTotal"] + amount_converted, 2
             )
             months[key]["holdings"].append(event)
 
@@ -1120,48 +1165,6 @@ def _compute_payout_history(cf_annual, annual_ni):
 def _fetch_one(h: dict) -> dict:
     sym, shs, ac = h["ticker"], h["shares"], h["avgCost"]
 
-    # CASH special case — skip yfinance entirely
-    if sym == "CASH":
-        mv = round(shs * ac, 4)
-        return {
-            "ticker":                 "CASH",
-            "isin":                   h.get("isin", ""),
-            "bank":                   h.get("bank", ""),
-            "name":                   "Cash (USD)",
-            "sector":                 "Cash",
-            "industry":               "Cash",
-            "shares":                 shs,
-            "avgCost":                ac,
-            "currentPrice":           ac,
-            "marketValue":            mv,
-            "costBasis":              mv,
-            "gainLoss":               0.0,
-            "gainLossPct":            0.0,
-            "dividendYield":          0,
-            "annualDividendPerShare": 0.0,
-            "annualIncome":           0.0,
-            "yieldOnCost":            0.0,
-            "payoutRatio":            None,
-            "trailingEps":            None,
-            "dividendRate":           None,
-            "consecutiveIncreases":   0,
-            "dividendHistory":        [],
-            "beta":                   None,
-            "debtToEquity":           None,
-            "fiveYearAvgYield":       None,
-            "freeCashflow":           None,
-            "operatingCashflow":      None,
-            "totalDebt":              None,
-            "ebitda":                 None,
-            "divCagr5y":              None,
-            "safetyScore":            None,
-            "safetyGrade":            "N/A",
-            "safetyFactors":          0,
-            "divFrequency":           None,
-            "divFrequencyEstimated":  False,
-            "lastPaymentDate":        None,
-            "lastPaymentAmount":      None,
-        }
 
     try:
         t    = yf.Ticker(sym)
@@ -1175,16 +1178,22 @@ def _fetch_one(h: dict) -> dict:
     is_etf     = quote_type in ("ETF", "MUTUALFUND")
     price = _price(info)
 
-    # BUG 2 fix: dynamic frequency detection instead of hardcoded ×4
+    target_currency = get_portfolio_currency()
+    native_currency = _s(info, "currency") or "USD"
+
+    # Dynamic frequency detection. Keep dividend analytics in the security's
+    # native currency, then convert portfolio figures to the selected currency.
     freq, freq_est = _detect_div_frequency(divs)
     if divs is not None and not divs.empty:
         last_pay_amt  = round(float(divs.iloc[-1]), 6)
         last_pay_date = divs.index[-1].date().isoformat()
-        ann_div       = to_eur(round(last_pay_amt * freq, 6), _s(info, "currency"))
+        ann_div_source = round(last_pay_amt * freq, 6)
+        ann_div_native = ann_div_source / 100.0 if native_currency == "GBp" else ann_div_source
+        ann_div = convert_currency(ann_div_source, native_currency, target_currency)
         if ann_div is None:
             print(
                 f"[DIV DEBUG] Ticker={sym} | "
-                f"Währung={_s(info, 'currency')} | "
+                f"Währung={native_currency} | "
                 f"Name={_s(info, 'shortName')} | "
                 f"Dividende={last_pay_amt} | "
                 f"Frequenz={freq}"
@@ -1192,23 +1201,28 @@ def _fetch_one(h: dict) -> dict:
     else:
         last_pay_amt  = None
         last_pay_date = None
-        ann_div       = 0.0
+        ann_div_native = 0.0
+        ann_div = 0.0
 
-    history = _quarterly_history(divs, 12)
+    history_native = _quarterly_history(divs, 12)
+    history = []
+    for item in history_native:
+        converted_amount = convert_currency(item.get("amount"), native_currency, target_currency)
+        if converted_amount is not None:
+            history.append({**item, "amount": round(converted_amount, 6)})
+    last_pay_amt_target = (
+        convert_currency(last_pay_amt, native_currency, target_currency)
+        if last_pay_amt is not None else None
+    )
     streak  = _streak(divs)
-    safety  = _safety_score(info, ann_div, streak, divs, is_etf)
+    safety  = _safety_score(info, ann_div_native, streak, divs, is_etf)
 
-    # Marktwert zunächst in Originalwährung berechnen
+    # Market value and persisted average cost are converted on demand.
     mv = round(shs * price, 4) if price is not None else None
-
-    # Anschaffungskosten sind bereits in EUR hinterlegt
-    cb = round(shs * ac, 4)
-
-    # Marktwert in EUR umrechnen
-    mv_eur = to_eur(mv, _s(info, "currency"))
-
-    # Gewinn und Gewinnprozent ausschließlich in EUR berechnen
-    gl = round(mv_eur - cb, 4) if mv_eur is not None else None
+    mv_target = convert_currency(mv, native_currency, target_currency)
+    avg_cost_target = convert_currency(ac, "EUR", target_currency)
+    cb = round(shs * avg_cost_target, 4) if avg_cost_target is not None else None
+    gl = round(mv_target - cb, 4) if mv_target is not None and cb is not None else None
     glp = round(gl / cb, 6) if (gl is not None and cb) else None
 
     # Beta: try beta first, fall back to beta3Year (often available for ETFs)
@@ -1245,18 +1259,21 @@ def _fetch_one(h: dict) -> dict:
         "sector":                 sector,
         "industry":               _s(info, "industry"),
         "shares":                 shs,
-        "avgCost":                ac,
-        "currentPrice":           to_eur(price,_s(info, "currency")),
-        "currency":               _s(info, "currency"),
-        "marketValue":            mv_eur,
+        "avgCost":                avg_cost_target,
+        "avgCostCurrency":        target_currency,
+        "currentPrice":           convert_currency(price, native_currency, target_currency),
+        "currency":               native_currency,
+        "portfolioCurrency":      target_currency,
+        "marketValue":            mv_target,
         "costBasis":              cb,
         "gainLoss":               gl,
         "gainLossPct":            glp,
         "dividendYield":          _s(info, "dividendYield"),
         "annualDividendPerShare": ann_div,
-        "annualIncome":           round(shs * ann_div, 4),
-        # BUG 1 fix: guard against ac == 0
-        "yieldOnCost":            round(ann_div / ac, 6) if (ann_div and ac) else None,
+        "annualIncome":           round(shs * ann_div, 4) if ann_div is not None else None,
+        "annualIncomeEUR":        round(shs * convert_currency(ann_div_source, native_currency, "EUR"), 4) if divs is not None and not divs.empty and convert_currency(ann_div_source, native_currency, "EUR") is not None else 0.0,
+        # Both values are in the selected portfolio currency.
+        "yieldOnCost":            round(ann_div / avg_cost_target, 6) if (ann_div and avg_cost_target) else None,
         "payoutRatio":            payout_ratio,
         "trailingEps":            _s(info, "trailingEps"),
         "dividendRate":           _s(info, "dividendRate"),
@@ -1279,32 +1296,39 @@ def _fetch_one(h: dict) -> dict:
         "divFrequency":           freq,
         "divFrequencyEstimated":  freq_est,
         "lastPaymentDate":        last_pay_date,
-        "lastPaymentAmount":      last_pay_amt,
+        "lastPaymentAmount":      last_pay_amt_target,
+        "dividendCurrency":       target_currency,
     }
 
 # ── Shared portfolio build (with 15-min cache) ─────────────────────────────────
 
 def _portfolio() -> dict:
-    cached = _cget("portfolio")
+    target_currency = get_portfolio_currency()
+    cache_key = f"portfolio_{target_currency}"
+    cached = _cget(cache_key)
     if cached:
         return cached
 
     holdings = [_fetch_one(h) for h in load_holdings()]
 
     tmv = sum(h["marketValue"]  for h in holdings if h["marketValue"]  is not None)
-    tcb = sum(h["costBasis"]    for h in holdings)
+    tcb = sum(h["costBasis"]    for h in holdings if h["costBasis"]    is not None)
     tgl = sum(h["gainLoss"]     for h in holdings if h["gainLoss"]     is not None)
-    tai = sum(h["annualIncome"] for h in holdings)
+    tai = sum(h["annualIncome"] for h in holdings if h["annualIncome"] is not None)
 
     # Feature B — weighted portfolio beta
     beta_mv  = [(h["beta"], h["marketValue"]) for h in holdings if h["beta"] is not None and h["marketValue"] is not None]
     port_beta = round(sum(b * mv for b, mv in beta_mv) / sum(mv for _, mv in beta_mv), 4) if beta_mv else None
     beta_cov  = f"{len(beta_mv)}/{len(holdings)}"
 
-    _goal = load_goal()["goal"]
+    # Goal values are entered and stored directly in the currently selected
+    # portfolio currency. Changing the currency does not convert the target.
+    goal_data = load_goal()
+    _goal = goal_data["goal"]
     data = {
         "metadata": {
             "lastUpdated":      datetime.now(timezone.utc).isoformat(),
+            "currency":        target_currency,
             "totalMarketValue": round(tmv, 2),
             "totalCostBasis":   round(tcb, 2),
             "totalGainLoss":    round(tgl, 2),
@@ -1319,7 +1343,7 @@ def _portfolio() -> dict:
         },
         "holdings": holdings,
     }
-    _cset("portfolio", data)
+    _cset(cache_key, data)
     return data
 
 # ── Routes ─────────────────────────────────────────────────────────────────────
@@ -1440,6 +1464,33 @@ def _logo_mime_type(path):
     except OSError:
         pass
     return "application/octet-stream"
+
+
+@app.route("/api/settings", methods=["GET", "POST"])
+def api_settings():
+    if request.method == "GET":
+        return jsonify(load_app_settings())
+
+    body = request.get_json(silent=True) or {}
+    preference = str(body.get("currencyPreference", "auto")).strip().lower()
+    if preference == "auto":
+        currency = str(body.get("detectedCurrency", "EUR")).strip().upper()
+    else:
+        currency = preference.upper()
+
+    if preference != "auto" and preference.upper() not in SUPPORTED_CURRENCIES:
+        return jsonify({"error": "Nicht unterstützte Währung."}), 400
+    if currency not in SUPPORTED_CURRENCIES:
+        return jsonify({"error": "Nicht unterstützte erkannte Währung."}), 400
+
+    settings = {"currencyPreference": "auto" if preference == "auto" else preference.upper(), "currency": currency}
+    try:
+        save_app_settings(settings)
+    except OSError:
+        return jsonify({"error": "Einstellungen konnten nicht gespeichert werden."}), 500
+
+    _clear_portfolio_cache()
+    return jsonify(settings)
 
 
 @app.route("/api/portfolio")
@@ -1665,16 +1716,21 @@ def api_holdings_add():
 ):
         return jsonify({"error": f"{ticker} ist bereits im Depot vorhanden."}), 409
 
-    # Optionally validate ticker via yfinance (skip for CASH)
+    # Validate ticker through yfinance. CASH is not a supported portfolio asset.
+    if ticker == "CASH":
+        return jsonify({"error": "Bargeldpositionen werden nicht unterstützt. Bitte nur Aktien oder ETFs hinzufügen."}), 400
+
     warning = None
-    if ticker != "CASH":
-        try:
-            info = yf.Ticker(ticker).info or {}
-            if not info.get("symbol") and not info.get("shortName"):
-                warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
-        except Exception:
+    try:
+        info = yf.Ticker(ticker).info or {}
+        if not info.get("symbol") and not info.get("shortName"):
             warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
-    new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost}
+    except Exception:
+        warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
+    avg_cost_eur = convert_currency(avg_cost, get_portfolio_currency(), "EUR")
+    if avg_cost_eur is None:
+        return jsonify({"error": "Wechselkurs für Anschaffungskosten nicht verfügbar."}), 503
+    new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost_eur}
     holdings.append(new_holding)
     save_holdings(holdings)
     _clear_portfolio_cache()
@@ -1741,9 +1797,13 @@ def api_holdings_update(ticker):
 
     if "avgCost" in body:
         try:
-            h["avgCost"] = float(body["avgCost"])
+            incoming_avg_cost = float(body["avgCost"])
         except (TypeError, ValueError):
             return jsonify({"error": "Ungültige Durchschnittskosten."}), 400
+        avg_cost_eur = convert_currency(incoming_avg_cost, get_portfolio_currency(), "EUR")
+        if avg_cost_eur is None:
+            return jsonify({"error": "Wechselkurs für Anschaffungskosten nicht verfügbar."}), 503
+        h["avgCost"] = avg_cost_eur
 
     holdings[idx] = h
     save_holdings(holdings)
@@ -1785,8 +1845,6 @@ def api_holdings_delete(ticker):
 @app.route("/api/predict/<ticker>")
 def api_predict(ticker):
     ticker = ticker.upper().strip()
-    if ticker == "CASH":
-        return jsonify({"error": f"Keine Dividendenhistorie für {ticker} verfügbar."}), 404
     cached = _cget(f"pred_{ticker}")
     if cached:
         return jsonify(cached)
@@ -1917,7 +1975,35 @@ def api_predict(ticker):
 @app.route("/api/banks", methods=["GET"])
 def api_banks_get():
     banks = load_banks()
-    return jsonify({"banks": banks, "totalTaxAllowance": sum(float(x.get("taxAllowance", 0) or 0) for x in banks if isinstance(x, dict))})
+    currency = get_portfolio_currency()
+    portfolio = _portfolio()
+    holdings = portfolio.get("holdings", [])
+    total_allowance_eur = sum(
+        float(x.get("taxAllowance", 0) or 0)
+        for x in banks if isinstance(x, dict)
+    )
+    enriched = []
+    for bank in banks:
+        allowance_eur = float(bank.get("taxAllowance", 0) or 0)
+        dividends_eur = sum(
+            float(h.get("annualIncomeEUR", 0) or 0)
+            for h in holdings
+            if str(h.get("bank", "")).strip().casefold() == str(bank.get("name", "")).strip().casefold()
+        )
+        remaining_eur = allowance_eur - dividends_eur
+        enriched.append({
+            **bank,
+            "taxAllowanceDisplay": convert_currency(allowance_eur, "EUR", currency),
+            "dividendsDisplay": convert_currency(dividends_eur, "EUR", currency),
+            "remainingDisplay": convert_currency(remaining_eur, "EUR", currency),
+        })
+    return jsonify({
+        "banks": enriched,
+        "totalTaxAllowance": total_allowance_eur,
+        "totalTaxAllowanceDisplay": convert_currency(total_allowance_eur, "EUR", currency),
+        "currency": currency,
+        "comparisonBaseCurrency": "EUR",
+    })
 
 @app.route("/api/banks", methods=["POST"])
 def api_banks_save():
@@ -1950,7 +2036,9 @@ def api_banks_save():
 
 @app.route("/api/income")
 def api_income():
-    cached = _cget("income")
+    currency = get_portfolio_currency()
+    cache_key = f"income_{currency}"
+    cached = _cget(cache_key)
     if cached:
         return jsonify(cached)
 
@@ -1962,8 +2050,9 @@ def api_income():
         "monthly": monthly,
         "yearlyTotal": yearly_total,
         "monthlyAvg": round(yearly_total / 12, 2),
+        "currency": currency,
     }
-    _cset("income", result)
+    _cset(cache_key, result)
     return jsonify(result)
 
 
@@ -2031,7 +2120,7 @@ def calendar_dividends_ics(token):
         event_date = event["date"]
         name = name_by_key.get((ticker, bank.casefold()), ticker)
         summary = f"Dividende: {name} ({ticker})"
-        description = f"Bank: {bank or 'Nicht angegeben'}\nErwarteter Betrag: {event['amount']:.2f} EUR\nPrognose aus Portfolio Tracker"
+        description = f"Bank: {bank or 'Nicht angegeben'}\nErwarteter Betrag: {event['amount']:.2f} {port.get('currency', 'EUR')}\nPrognose aus Portfolio Tracker"
         uid_source = f"{ticker}|{bank.casefold()}|{event_date.isoformat()}"
         uid = hashlib.sha256(uid_source.encode("utf-8")).hexdigest() + "@portfolio-tracker"
         lines.extend([
@@ -2057,7 +2146,9 @@ def calendar_dividends_ics(token):
 
 @app.route("/api/performance")
 def api_performance():
-    cached = _cget("perf")
+    currency = get_portfolio_currency()
+    cache_key = f"perf_{currency}"
+    cached = _cget(cache_key)
     if cached:
         return jsonify(cached)
 
@@ -2084,7 +2175,7 @@ def api_performance():
             "totalGainLossPct": m["totalGainLossPct"],
         },
     }
-    _cset("perf", result)
+    _cset(cache_key, result)
     return jsonify(result)
 
 
@@ -2095,7 +2186,7 @@ def api_performance_treemap():
     if period not in ("1d", "1m", "ytd", "1y"):
         return jsonify({"error": "Ungültiger Zeitraum"}), 400
 
-    cache_key = f"perf_treemap_{period}"
+    cache_key = f"perf_treemap_{get_portfolio_currency()}_{period}"
     cached = _cget(cache_key)
     if cached:
         return jsonify(cached)
@@ -2118,38 +2209,35 @@ def api_performance_treemap():
     today = date.today()
     for ticker, item in grouped.items():
         change = None
-        if ticker == "CASH":
-            change = 0.0
-        else:
-            try:
-                hist = yf.Ticker(ticker).history(
-                    period="2y", interval="1d", auto_adjust=True
-                )
-                if hist is not None and not hist.empty and "Close" in hist:
-                    closes = hist["Close"].dropna()
-                    if len(closes) >= 2:
-                        latest_date = closes.index[-1].date()
-                        latest_price = float(closes.iloc[-1])
-                        if period == "1d":
-                            base_price = float(closes.iloc[-2])
+        try:
+            hist = yf.Ticker(ticker).history(
+                period="2y", interval="1d", auto_adjust=True
+            )
+            if hist is not None and not hist.empty and "Close" in hist:
+                closes = hist["Close"].dropna()
+                if len(closes) >= 2:
+                    latest_date = closes.index[-1].date()
+                    latest_price = float(closes.iloc[-1])
+                    if period == "1d":
+                        base_price = float(closes.iloc[-2])
+                    else:
+                        if period == "1m":
+                            cutoff = latest_date - timedelta(days=30)
+                        elif period == "ytd":
+                            cutoff = date(latest_date.year, 1, 1)
                         else:
-                            if period == "1m":
-                                cutoff = latest_date - timedelta(days=30)
-                            elif period == "ytd":
-                                cutoff = date(latest_date.year, 1, 1)
-                            else:
-                                cutoff = latest_date - timedelta(days=365)
+                            cutoff = latest_date - timedelta(days=365)
 
-                            eligible = [
-                                (idx, value) for idx, value in closes.items()
-                                if idx.date() <= cutoff
-                            ]
-                            base_price = float(eligible[-1][1]) if eligible else None
+                        eligible = [
+                            (idx, value) for idx, value in closes.items()
+                            if idx.date() <= cutoff
+                        ]
+                        base_price = float(eligible[-1][1]) if eligible else None
 
-                        if base_price and base_price > 0:
-                            change = (latest_price / base_price) - 1
-            except Exception as exc:
-                print(f"[TREEMAP] Historische Daten für {ticker} fehlgeschlagen: {exc}", flush=True)
+                    if base_price and base_price > 0:
+                        change = (latest_price / base_price) - 1
+        except Exception as exc:
+            print(f"[TREEMAP] Historische Daten für {ticker} fehlgeschlagen: {exc}", flush=True)
 
         results.append({
             "ticker": ticker,
@@ -2176,21 +2264,6 @@ def api_performance_treemap():
 @app.route("/api/financials/<ticker>")
 def api_financials(ticker):
     ticker    = ticker.upper().strip()
-
-    # CASH special case — no financial statements
-    if ticker == "CASH":
-        return jsonify({
-            "isETF":  False,
-            "isCash": True,
-            "ticker": "CASH",
-            "name":   "Cash (USD)",
-            "currency": "USD",
-            "sector": "Cash",
-            "currentPrice": None,
-            "annual":   {},
-            "quarterly": {},
-            "forward": {},
-        })
 
     cache_key = f"fin_{ticker}"
 
@@ -2524,7 +2597,13 @@ def api_financials_refresh(ticker):
 
 @app.route("/api/goal", methods=["GET"])
 def api_goal_get():
-    return jsonify(load_goal())
+    goal_data = load_goal()
+    currency = get_portfolio_currency()
+    return jsonify({
+        "goal": goal_data["goal"],
+        "milestones": goal_data["milestones"],
+        "currency": currency,
+    })
 
 
 @app.route("/api/goal", methods=["POST"])
@@ -2551,10 +2630,13 @@ def api_goal_post():
     if len(milestones) != 4:
         return jsonify({"error": "Es müssen genau vier Meilensteine angegeben werden."}), 400
 
-    data = {"goal": goal, "milestones": milestones}
-    save_goal(data)
+    currency = get_portfolio_currency()
+    # Persist the entered numbers unchanged: the goal is always denominated
+    # in the currently selected portfolio currency, not a fixed base currency.
+    stored = {"goal": goal, "milestones": milestones}
+    save_goal(stored)
     _clear_portfolio_cache()
-    return jsonify(data)
+    return jsonify({"goal": goal, "milestones": milestones, "currency": currency})
 
 
 # ── Startup ────────────────────────────────────────────────────────────────────
