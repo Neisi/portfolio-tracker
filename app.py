@@ -1120,48 +1120,6 @@ def _compute_payout_history(cf_annual, annual_ni):
 def _fetch_one(h: dict) -> dict:
     sym, shs, ac = h["ticker"], h["shares"], h["avgCost"]
 
-    # CASH special case — skip yfinance entirely
-    if sym == "CASH":
-        mv = round(shs * ac, 4)
-        return {
-            "ticker":                 "CASH",
-            "isin":                   h.get("isin", ""),
-            "bank":                   h.get("bank", ""),
-            "name":                   "Cash (USD)",
-            "sector":                 "Cash",
-            "industry":               "Cash",
-            "shares":                 shs,
-            "avgCost":                ac,
-            "currentPrice":           ac,
-            "marketValue":            mv,
-            "costBasis":              mv,
-            "gainLoss":               0.0,
-            "gainLossPct":            0.0,
-            "dividendYield":          0,
-            "annualDividendPerShare": 0.0,
-            "annualIncome":           0.0,
-            "yieldOnCost":            0.0,
-            "payoutRatio":            None,
-            "trailingEps":            None,
-            "dividendRate":           None,
-            "consecutiveIncreases":   0,
-            "dividendHistory":        [],
-            "beta":                   None,
-            "debtToEquity":           None,
-            "fiveYearAvgYield":       None,
-            "freeCashflow":           None,
-            "operatingCashflow":      None,
-            "totalDebt":              None,
-            "ebitda":                 None,
-            "divCagr5y":              None,
-            "safetyScore":            None,
-            "safetyGrade":            "N/A",
-            "safetyFactors":          0,
-            "divFrequency":           None,
-            "divFrequencyEstimated":  False,
-            "lastPaymentDate":        None,
-            "lastPaymentAmount":      None,
-        }
 
     try:
         t    = yf.Ticker(sym)
@@ -1665,15 +1623,17 @@ def api_holdings_add():
 ):
         return jsonify({"error": f"{ticker} ist bereits im Depot vorhanden."}), 409
 
-    # Optionally validate ticker via yfinance (skip for CASH)
+    # Validate ticker through yfinance. CASH is not a supported portfolio asset.
+    if ticker == "CASH":
+        return jsonify({"error": "Bargeldpositionen werden nicht unterstützt. Bitte nur Aktien oder ETFs hinzufügen."}), 400
+
     warning = None
-    if ticker != "CASH":
-        try:
-            info = yf.Ticker(ticker).info or {}
-            if not info.get("symbol") and not info.get("shortName"):
-                warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
-        except Exception:
+    try:
+        info = yf.Ticker(ticker).info or {}
+        if not info.get("symbol") and not info.get("shortName"):
             warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
+    except Exception:
+        warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
     new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost}
     holdings.append(new_holding)
     save_holdings(holdings)
@@ -1785,8 +1745,6 @@ def api_holdings_delete(ticker):
 @app.route("/api/predict/<ticker>")
 def api_predict(ticker):
     ticker = ticker.upper().strip()
-    if ticker == "CASH":
-        return jsonify({"error": f"Keine Dividendenhistorie für {ticker} verfügbar."}), 404
     cached = _cget(f"pred_{ticker}")
     if cached:
         return jsonify(cached)
@@ -2118,38 +2076,35 @@ def api_performance_treemap():
     today = date.today()
     for ticker, item in grouped.items():
         change = None
-        if ticker == "CASH":
-            change = 0.0
-        else:
-            try:
-                hist = yf.Ticker(ticker).history(
-                    period="2y", interval="1d", auto_adjust=True
-                )
-                if hist is not None and not hist.empty and "Close" in hist:
-                    closes = hist["Close"].dropna()
-                    if len(closes) >= 2:
-                        latest_date = closes.index[-1].date()
-                        latest_price = float(closes.iloc[-1])
-                        if period == "1d":
-                            base_price = float(closes.iloc[-2])
+        try:
+            hist = yf.Ticker(ticker).history(
+                period="2y", interval="1d", auto_adjust=True
+            )
+            if hist is not None and not hist.empty and "Close" in hist:
+                closes = hist["Close"].dropna()
+                if len(closes) >= 2:
+                    latest_date = closes.index[-1].date()
+                    latest_price = float(closes.iloc[-1])
+                    if period == "1d":
+                        base_price = float(closes.iloc[-2])
+                    else:
+                        if period == "1m":
+                            cutoff = latest_date - timedelta(days=30)
+                        elif period == "ytd":
+                            cutoff = date(latest_date.year, 1, 1)
                         else:
-                            if period == "1m":
-                                cutoff = latest_date - timedelta(days=30)
-                            elif period == "ytd":
-                                cutoff = date(latest_date.year, 1, 1)
-                            else:
-                                cutoff = latest_date - timedelta(days=365)
+                            cutoff = latest_date - timedelta(days=365)
 
-                            eligible = [
-                                (idx, value) for idx, value in closes.items()
-                                if idx.date() <= cutoff
-                            ]
-                            base_price = float(eligible[-1][1]) if eligible else None
+                        eligible = [
+                            (idx, value) for idx, value in closes.items()
+                            if idx.date() <= cutoff
+                        ]
+                        base_price = float(eligible[-1][1]) if eligible else None
 
-                        if base_price and base_price > 0:
-                            change = (latest_price / base_price) - 1
-            except Exception as exc:
-                print(f"[TREEMAP] Historische Daten für {ticker} fehlgeschlagen: {exc}", flush=True)
+                    if base_price and base_price > 0:
+                        change = (latest_price / base_price) - 1
+        except Exception as exc:
+            print(f"[TREEMAP] Historische Daten für {ticker} fehlgeschlagen: {exc}", flush=True)
 
         results.append({
             "ticker": ticker,
@@ -2176,21 +2131,6 @@ def api_performance_treemap():
 @app.route("/api/financials/<ticker>")
 def api_financials(ticker):
     ticker    = ticker.upper().strip()
-
-    # CASH special case — no financial statements
-    if ticker == "CASH":
-        return jsonify({
-            "isETF":  False,
-            "isCash": True,
-            "ticker": "CASH",
-            "name":   "Cash (USD)",
-            "currency": "USD",
-            "sector": "Cash",
-            "currentPrice": None,
-            "annual":   {},
-            "quarterly": {},
-            "forward": {},
-        })
 
     cache_key = f"fin_{ticker}"
 

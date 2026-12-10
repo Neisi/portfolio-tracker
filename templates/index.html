@@ -2938,10 +2938,8 @@
             });
             renderDeepDive(data);
             if ($("dd-results")) $("dd-results").style.display = "block";
-            if (!data.isCash) {
-              setDDMode("annual");
-              setDDMetric(data.isETF ? "divPerShare" : "revenue");
-            }
+            setDDMode("annual");
+            setDDMetric(data.isETF ? "divPerShare" : "revenue");
           })
           .catch(() => {
             if ($("dd-loading")) $("dd-loading").style.display = "none";
@@ -3284,17 +3282,13 @@
             const pr = h.payoutRatio;
             const t = h.ticker.replace(/'/g, "\\'");
             const bank = (h.bank || "").replace(/'/g, "\\'");
-            const isCash = h.ticker === "CASH";
             const detailId = `holding-detail-${index}`;
             const gainText =
-              isCash || glPct == null
+              glPct == null
                 ? "—"
                 : `${glPct >= 0 ? "+" : ""}${(glPct * 100).toFixed(2)}%`;
-            const gainAmount = isCash
-              ? "—"
-              : fmtHoldingCurrency(h.gainLoss, "EUR");
-            const gainClass =
-              isCash || glPct == null ? "muted" : glColor(glPct);
+            const gainAmount = fmtHoldingCurrency(h.gainLoss, "EUR");
+            const gainClass = glPct == null ? "muted" : glColor(glPct);
             const safety = (() => {
               const sg = h.safetyGrade;
               const sc = h.safetyScore;
@@ -3329,15 +3323,11 @@
         </td>
         <td>
           <div class="ticker-cell">
-            ${
-              isCash
-                ? `<div class="ticker-avatar" style="background:#94a3b822;color:#94a3b8;font-size:14px">&#x1F4B5;</div>`
-                : `<img src="${getStockLogo(h.ticker, h.isin)}" class="stock-logo stock-logo-32">`
-            }
+            <img src="${getStockLogo(h.ticker, h.isin)}" class="stock-logo stock-logo-32">
             <div>
               <div style="font-weight:600">${h.ticker}</div>
-              <div class="ticker-name">${isCash ? "Bargeld" : h.name || ""}</div>
-              ${!isCash && h.isin ? `<div class="holding-isin">ISIN: ${h.isin}</div>` : ""}
+              <div class="ticker-name">${h.name || ""}</div>
+              ${h.isin ? `<div class="holding-isin">ISIN: ${h.isin}</div>` : ""}
             </div>
           </div>
         </td>
@@ -3347,7 +3337,7 @@
           <span class="${gainClass} mono">${gainText}</span>
           <div class="holding-main-sub mono">${gainAmount}</div>
         </td>
-        <td class="text-right mono green">${isCash ? "—" : fmtHoldingCurrency(h.annualIncome, "EUR")}</td>
+        <td class="text-right mono green">${fmtHoldingCurrency(h.annualIncome, "EUR")}</td>
         <td class="holding-actions-cell">
           <div class="holding-action-group">
             <button class="holding-action-btn is-edit" type="button" title="Wertpapier bearbeiten" aria-label="Wertpapier bearbeiten" onclick="openEditModal('${t}', '${bank}', ${h.shares}, ${h.avgCost}, '${String(h.isin || "").replace(/'/g, "&#39;")}')">
@@ -3365,20 +3355,20 @@
         <td colspan="7">
           <div class="holding-detail-panel">
             <div class="holding-detail-grid">
-              <div class="holding-detail-item"><span>Sektor</span><strong>${isCash ? sectorTag("Cash") : sectorTag(h.sector)}</strong></div>
+              <div class="holding-detail-item"><span>Sektor</span><strong>${sectorTag(h.sector)}</strong></div>
               <div class="holding-detail-item"><span>Währung</span><strong>${sectorTag(h.currency || "—")}</strong></div>
               <div class="holding-detail-item"><span>Bank</span><strong>${h.bank || "—"}</strong></div>
-              <div class="holding-detail-item"><span>Aktueller Preis</span><strong class="mono">${fmtHoldingCurrency(h.currentPrice, isCash ? h.currency : "EUR")}</strong></div>
-              <div class="holding-detail-item"><span>Ø Einstand</span><strong class="mono">${fmtHoldingCurrency(h.avgCost, isCash ? h.currency : "EUR")}</strong></div>
-              <div class="holding-detail-item"><span>Einstandsrendite</span><strong class="mono">${!isCash && h.yieldOnCost != null ? (h.yieldOnCost * 100).toFixed(2) + "%" : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Erwartete Dividendenrendite</span><strong class="mono">${!isCash && h.dividendYield != null ? h.dividendYield.toFixed(2) + "%" : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Ausschüttungsquote</span><strong class="mono" style="color:${isCash ? "var(--muted)" : payoutRatioColor(pr)}">${!isCash && pr != null ? (pr * 100).toFixed(1) + "%" : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Dividenden-Sicherheit</span><strong>${isCash ? '<span class="badge badge-muted">N/A</span>' : safety}</strong></div>
-              <div class="holding-detail-item"><span>Beta</span><strong class="mono">${!isCash ? fmtNum(h.beta, 2) : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Ø Dividendenrendite 5J</span><strong class="mono">${!isCash && h.fiveYearAvgYield != null ? h.fiveYearAvgYield.toFixed(2) + "%" : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Debt / Equity</span><strong class="mono">${!isCash ? debtToEquity : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Dividendenwachstum 5J</span><strong class="mono">${!isCash && h.divCagr5y != null ? (h.divCagr5y >= 0 ? "+" : "") + (h.divCagr5y * 100).toFixed(1) + "%" : "—"}</strong></div>
-              <div class="holding-detail-item"><span>Erhöhungsjahre</span><strong class="mono">${!isCash && h.consecutiveIncreases != null ? h.consecutiveIncreases + " Jahre" : "—"}</strong></div>
+              <div class="holding-detail-item"><span>Aktueller Preis</span><strong class="mono">${fmtHoldingCurrency(h.currentPrice, "EUR")}</strong></div>
+              <div class="holding-detail-item"><span>Ø Einstand</span><strong class="mono">${fmtHoldingCurrency(h.avgCost, "EUR")}</strong></div>
+              <div class="holding-detail-item"><span>Einstandsrendite</span><strong class="mono">${h.yieldOnCost != null ? (h.yieldOnCost * 100).toFixed(2) + "%" : "—"}</strong></div>
+              <div class="holding-detail-item"><span>Erwartete Dividendenrendite</span><strong class="mono">${h.dividendYield != null ? h.dividendYield.toFixed(2) + "%" : "—"}</strong></div>
+              <div class="holding-detail-item"><span>Ausschüttungsquote</span><strong class="mono" style="color:${payoutRatioColor(pr)}">${pr != null ? (pr * 100).toFixed(1) + "%" : "—"}</strong></div>
+              <div class="holding-detail-item"><span>Dividenden-Sicherheit</span><strong>${safety}</strong></div>
+              <div class="holding-detail-item"><span>Beta</span><strong class="mono">${fmtNum(h.beta, 2)}</strong></div>
+              <div class="holding-detail-item"><span>Ø Dividendenrendite 5J</span><strong class="mono">${h.fiveYearAvgYield != null ? h.fiveYearAvgYield.toFixed(2) + "%" : "—"}</strong></div>
+              <div class="holding-detail-item"><span>Debt / Equity</span><strong class="mono">${debtToEquity}</strong></div>
+              <div class="holding-detail-item"><span>Dividendenwachstum 5J</span><strong class="mono">${h.divCagr5y != null ? (h.divCagr5y >= 0 ? "+" : "") + (h.divCagr5y * 100).toFixed(1) + "%" : "—"}</strong></div>
+              <div class="holding-detail-item"><span>Erhöhungsjahre</span><strong class="mono">${h.consecutiveIncreases != null ? h.consecutiveIncreases + " Jahre" : "—"}</strong></div>
             </div>
           </div>
         </td>
@@ -3393,7 +3383,6 @@
             const glPct = h.gainLossPct;
             const t = h.ticker.replace(/'/g, "\\'");
             const bank = (h.bank || "").replace(/'/g, "\\'");
-            const isCash = h.ticker === "CASH";
 
             const gainColor =
               glPct == null
@@ -3409,18 +3398,12 @@
       <div class="holding-mobile-header">
         <div class="holding-mobile-info">
 
-          ${
-            !isCash
-              ? `
-            <img src="${getStockLogo(h.ticker, h.isin)}" class="holding-mobile-logo">
-          `
-              : ""
-          }
+          <img src="${getStockLogo(h.ticker, h.isin)}" class="holding-mobile-logo">
 
           <div class="holding-mobile-details">
             <div class="holding-mobile-ticker">${h.ticker}</div>
             <div class="holding-mobile-name">${h.name || ""}</div>
-            ${!isCash && h.isin ? `<div class="holding-mobile-isin">ISIN: ${h.isin}</div>` : ""}
+            ${h.isin ? `<div class="holding-mobile-isin">ISIN: ${h.isin}</div>` : ""}
           </div>
 
         </div>
@@ -3428,7 +3411,7 @@
 
       <!-- Tags -->
       <div class="holding-mobile-tags">
-        ${isCash ? "Cash" : sectorTag(h.sector)}
+        ${sectorTag(h.sector)}
         ${sectorTag(h.currency)}
       </div>
 
@@ -5628,17 +5611,10 @@
           const etfBadge = d.isETF
             ? `<span style="font-size:11px;background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;margin-left:4px">ETF</span>`
             : "";
-          const cashBadge = d.isCash
-            ? `<span style="font-size:11px;background:#94a3b8;color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;margin-left:4px">CASH</span>`
-            : "";
-          const subtitle = d.isCash
-            ? "Bargeldbestand"
-            : d.isETF
-              ? "ETF — Kurs- und Dividendenhistorie"
-              : d.sector || "N/A";
-          const priceEl = d.isCash
-            ? ""
-            : `<div style="text-align:right">
+          const subtitle = d.isETF
+            ? "ETF — Kurs- und Dividendenhistorie"
+            : d.sector || "N/A";
+          const priceEl = `<div style="text-align:right">
             <div class="mono" style="font-size:22px;font-weight:700">${fmtDDCurrency(d.currentPrice, ddCurrency(d))}</div>
             <div style="font-size:12px;color:var(--muted)">Aktueller Kurs</div>
           </div>`;
@@ -5646,7 +5622,7 @@
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px">
           <div style="font-size:28px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue)">${d.ticker}</div>
-          ${etfBadge}${cashBadge}
+          ${etfBadge}
         </div>
         <div style="flex:1">
           <div style="font-size:15px;font-weight:600">${d.name || d.ticker}</div>
@@ -5669,27 +5645,7 @@
           "dd-btn-payoutHistory",
         ];
 
-        if (d.isCash) {
-          // Cash: hide all charts and controls; show a simple message card
-          document.querySelectorAll(".dd-metric-btn").forEach((btn) => {
-            btn.style.display = "none";
-          });
-          if (modeToggle) modeToggle.style.display = "none";
-          if (chartCard) chartCard.style.display = "none";
-          if (etfSection) etfSection.style.display = "none";
-          if (forwardCard) forwardCard.style.display = "none";
-          const rangeRow = $("dd-range-row");
-          if (rangeRow) rangeRow.style.display = "none";
-          // Show a simple info card below the header (reuse etfSection slot)
-          if (etfSection) {
-            etfSection.style.display = "block";
-            etfSection.innerHTML = `<div class="card" style="margin-top:16px;text-align:center;padding:40px 24px">
-        <div style="font-size:48px;margin-bottom:12px">&#x1F4B5;</div>
-        <div style="font-size:16px;font-weight:600;margin-bottom:6px">Bargeldbestand</div>
-        <div style="font-size:13px;color:var(--muted)">Für Bargeldbestände sind keine Finanzberichte verfügbar.</div>
-      </div>`;
-          }
-        } else if (d.isETF) {
+        if (d.isETF) {
           // ETFs: hide financial-statement buttons, show only dividend buttons
           document.querySelectorAll(".dd-metric-btn").forEach((btn) => {
             btn.style.display = _divOnlyBtnIds.includes(btn.id) ? "" : "none";
