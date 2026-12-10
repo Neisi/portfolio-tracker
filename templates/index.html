@@ -69,6 +69,7 @@
         });
       }
     </script>
+
   </head>
   <body>
     <!-- ── Loading screen ── -->
@@ -105,21 +106,8 @@
         <div class="topbar-title" id="topbar-title">Übersicht</div>
         <div class="topbar-actions">
           <div class="topbar-meta" id="topbar-meta">Lade Daten...</div>
-          <button
-            class="theme-toggle"
-            id="theme-toggle"
-            type="button"
-            onclick="toggleTheme()"
-            aria-label="Farbschema wechseln"
-            title="Farbschema wechseln"
-          >
-            <span
-              class="theme-toggle-icon"
-              id="theme-toggle-icon"
-              aria-hidden="true"
-              >☀</span
-            >
-            <span id="theme-toggle-label">Hell</span>
+          <button class="icon-btn settings-open-button" id="settings-open" type="button" onclick="openSettingsMenu()" aria-label="Einstellungen öffnen" title="Einstellungen">
+            <span aria-hidden="true">⚙</span>
           </button>
         </div>
       </div>
@@ -678,6 +666,7 @@
             </div>
 
             <div class="card-title banks-table-title">Übersicht nach Bank</div>
+            <div class="muted small bank-currency-note">Anzeige in der gewählten Portfoliowährung; die steuerliche Berechnung erfolgt weiterhin korrekt in EUR.</div>
             <div class="tbl-wrap banks-table-wrap">
               <table id="banks-table">
                 <thead>
@@ -1863,6 +1852,24 @@
       // ══════════════════════════════════════════════════════════════════════════════
       // THEME: Dark / Light
       // ══════════════════════════════════════════════════════════════════════════════
+      function openSettingsMenu() {
+        const modal = $("settings-modal");
+        if (!modal) return;
+        modal.classList.add("open");
+        modal.style.display = "flex";
+      }
+
+      function closeSettingsMenu() {
+        const modal = $("settings-modal");
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.style.display = "none";
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeSettingsMenu();
+      });
+
       const THEME_STORAGE_KEY = "salary2045-theme";
 
       // Logos passend zum Theme wechseln
@@ -2083,6 +2090,8 @@
       };
       let charts = {};
       let predDebounce = null;
+      let currencyPreference = "auto";
+      let activeCurrency = "EUR";
 
       // ══════════════════════════════════════════════════════════════════════════════
       // UTILS
@@ -2097,6 +2106,98 @@
               minimumFractionDigits: dec,
               maximumFractionDigits: dec,
             });
+
+      const portfolioCurrency = () =>
+        state.portfolio?.metadata?.currency || activeCurrency || "EUR";
+      const fmtPortfolioCurrency = (n, dec = 2) =>
+        fmtHoldingCurrency(n, portfolioCurrency(), dec);
+
+      function detectBrowserCurrency() {
+        let region = "DE";
+        try {
+          const locale = new Intl.Locale(navigator.language || "de-DE");
+          region = locale.maximize().region || "DE";
+        } catch (e) {}
+        if (region === "US") return "USD";
+        if (region === "GB") return "GBP";
+        if (["CH", "LI"].includes(region)) return "CHF";
+        return "EUR";
+      }
+
+      async function persistCurrencyPreference(preference) {
+        const detectedCurrency = detectBrowserCurrency();
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            currencyPreference: preference,
+            detectedCurrency,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Währungseinstellung konnte nicht gespeichert werden.");
+        currencyPreference = data.currencyPreference;
+        activeCurrency = data.currency;
+        $("currency-select").value = currencyPreference;
+        return data;
+      }
+
+      async function initCurrencySettings() {
+        const select = $("currency-select");
+        try {
+          const res = await fetch("/api/settings");
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          currencyPreference = data.currencyPreference || "auto";
+          activeCurrency = currencyPreference === "auto" ? detectBrowserCurrency() : (data.currency || currencyPreference);
+          select.value = currencyPreference;
+          // In auto mode, keep the resolved browser-region currency current.
+          await persistCurrencyPreference(currencyPreference);
+        } catch (e) {
+          console.error("Currency settings error:", e);
+          activeCurrency = detectBrowserCurrency();
+          currencyPreference = "auto";
+          select.value = "auto";
+        }
+      }
+
+      async function handleCurrencyChange() {
+        const select = $("currency-select");
+        select.disabled = true;
+        try {
+          await persistCurrencyPreference(select.value);
+          await fetchPortfolio();
+          await fetchIncome();
+          updateCurrencyLabels();
+          if (state.portfolio) {
+            if (document.querySelector("#tab-performance.active")) renderPerformance();
+            if (document.querySelector("#tab-goals.active")) renderGoals();
+          }
+          showToast("Portfolio-Währung auf " + activeCurrency + " umgestellt.", "success");
+        } catch (e) {
+          showToast("Währungswechsel fehlgeschlagen: " + e.message);
+          select.value = currencyPreference;
+        } finally {
+          select.disabled = false;
+        }
+      }
+
+      function updateCurrencyLabels() {
+        const currency = portfolioCurrency();
+        const purchaseLabel = document.querySelector('label[for="modal-purchase-price"]');
+        const avgCostLabel = document.querySelector('label[for="modal-avgcost"]');
+        if (purchaseLabel) purchaseLabel.textContent = `Kaufpreis je Stück (${currency})`;
+        if (avgCostLabel) avgCostLabel.textContent = `Durchschnittskosten (${currency})`;
+        const select = $("currency-select");
+        if (select) {
+          const autoOption = select.querySelector('option[value="auto"]');
+          if (autoOption) autoOption.textContent = `Auto (${currency})`;
+        }
+        const meta = $("topbar-meta");
+        if (meta && state.portfolio?.metadata?.lastUpdated) {
+          meta.textContent = `Aktualisiert: ${formatTs(state.portfolio.metadata.lastUpdated)} · ${currency}`;
+        }
+      }
 
       // Aktienanalyse: Originalwährung von Yahoo Finance verwenden
       const ddCurrency = (d) => (d && d.currency ? d.currency : "USD");
@@ -2271,8 +2372,10 @@
           const res = await fetch("/api/portfolio");
           if (!res.ok) throw new Error("HTTP " + res.status);
           state.portfolio = await res.json();
+          activeCurrency = state.portfolio.metadata.currency || activeCurrency;
+          updateCurrencyLabels();
           $("topbar-meta").textContent =
-            `Aktualisiert: ${formatTs(state.portfolio.metadata.lastUpdated)}`;
+            `Aktualisiert: ${formatTs(state.portfolio.metadata.lastUpdated)} · ${state.portfolio.metadata.currency || activeCurrency}`;
           renderOverview();
           renderHoldings();
           renderDiversification();
@@ -2414,30 +2517,18 @@
         try {
           const data = await fetchBanks(),
             banks = data.banks || [];
-          const eur = (v) =>
-            Number(v || 0).toLocaleString("de-DE", {
-              style: "currency",
-              currency: "EUR",
-            });
-          total.textContent = eur(data.totalTaxAllowance);
+          const displayCurrency = data.currency || portfolioCurrency();
+          const money = (v) => fmtHoldingCurrency(v, displayCurrency);
+          total.textContent = money(data.totalTaxAllowanceDisplay ?? data.totalTaxAllowance);
           if (!banks.length) {
             tbody.innerHTML =
               '<tr><td colspan="4" class="bank-table-message">Noch keine Banken hinterlegt</td></tr>';
             return;
           }
-          const holdings = state.portfolio?.holdings || [];
           tbody.innerHTML = banks
             .map((bank) => {
-              const allowance = Number(bank.taxAllowance) || 0;
-              const dividends = holdings
-                .filter(
-                  (h) =>
-                    (h.bank || "").trim().toLowerCase() ===
-                    bank.name.trim().toLowerCase(),
-                )
-                .reduce((sum, h) => sum + (Number(h.annualIncome) || 0), 0);
-              const remaining = allowance - dividends;
-              return `<tr><td>${_escapeBankHtml(bank.name)}</td><td class="text-right bank-amount">${eur(allowance)}</td><td class="text-right bank-amount">${eur(dividends)}</td><td class="text-right bank-amount ${remaining < 0 ? "is-negative" : "is-positive"}">${eur(remaining)}</td></tr>`;
+              const remaining = Number(bank.remainingDisplay ?? 0);
+              return `<tr><td>${_escapeBankHtml(bank.name)}</td><td class="text-right bank-amount">${money(bank.taxAllowanceDisplay)}</td><td class="text-right bank-amount">${money(bank.dividendsDisplay)}</td><td class="text-right bank-amount ${remaining < 0 ? "is-negative" : "is-positive"}">${money(bank.remainingDisplay)}</td></tr>`;
             })
             .join("");
         } catch (e) {
@@ -2581,6 +2672,7 @@
         $("modal-shares-preview").textContent = "";
         $("modal-shares-change-container").style.display = "none";
         $("modal-avgcost").value = "";
+        updateCurrencyLabels();
         updateBankSelect(_banksCache.length === 1 ? _banksCache[0].name : "");
         $("modal-error").textContent = "";
         $("modal-new-bank-name").value = "";
@@ -2614,6 +2706,7 @@
         $("modal-shares-preview").textContent = "";
         $("modal-shares-change-container").style.display = "";
         $("modal-avgcost").value = avgCost;
+        updateCurrencyLabels();
         $("modal-error").textContent = "";
         $("modal-save-btn").textContent = "Speichern";
 
@@ -2667,7 +2760,7 @@
             const newValue = change * purchasePrice;
             const newAvgCost = (oldValue + newValue) / newShares;
 
-            preview += ` · Neue Durchschnittskosten: ${newAvgCost.toFixed(2)} €`;
+            preview += ` · Neue Durchschnittskosten: ${fmtPortfolioCurrency(newAvgCost)}`;
           }
         }
 
@@ -2693,7 +2786,7 @@
           state.portfolio = await portRes.json();
           state.income = await incRes.json();
           $("topbar-meta").textContent =
-            `Aktualisiert: ${formatTs(state.portfolio.metadata.lastUpdated)} · USD`;
+            `Aktualisiert: ${formatTs(state.portfolio.metadata.lastUpdated)} · ${state.portfolio.metadata.currency || activeCurrency}`;
           renderOverview();
           renderHoldings();
           renderDiversification();
@@ -3213,8 +3306,8 @@
         filterHoldings();
         const m = state.portfolio.metadata;
         $("holdings-summary").innerHTML = `
-    <div class="card"><div class="card-title">Gesamtwert</div><div class="metric-val blue mono">${fmtHoldingCurrency(m.totalMarketValue, "EUR")}</div></div>
-    <div class="card"><div class="card-title">Jahreseinkommen</div><div class="metric-val green mono">${fmtHoldingCurrency(m.totalAnnualIncome, "EUR")}</div></div>
+    <div class="card"><div class="card-title">Gesamtwert</div><div class="metric-val blue mono">${fmtPortfolioCurrency(m.totalMarketValue)}</div></div>
+    <div class="card"><div class="card-title">Jahreseinkommen</div><div class="metric-val green mono">${fmtPortfolioCurrency(m.totalAnnualIncome)}</div></div>
     <div class="card"><div class="card-title">Ø Dividendenrendite auf Einstand (%)</div><div class="metric-val mono">${fmtPct(m.portfolioYoC)}</div></div>
   `;
       }
@@ -3287,7 +3380,7 @@
               glPct == null
                 ? "—"
                 : `${glPct >= 0 ? "+" : ""}${(glPct * 100).toFixed(2)}%`;
-            const gainAmount = fmtHoldingCurrency(h.gainLoss, "EUR");
+            const gainAmount = fmtPortfolioCurrency(h.gainLoss);
             const gainClass = glPct == null ? "muted" : glColor(glPct);
             const safety = (() => {
               const sg = h.safetyGrade;
@@ -3332,12 +3425,12 @@
           </div>
         </td>
         <td class="text-right mono">${h.shares}</td>
-        <td class="text-right mono font-bold">${fmtHoldingCurrency(h.marketValue, "EUR")}</td>
+        <td class="text-right mono font-bold">${fmtPortfolioCurrency(h.marketValue)}</td>
         <td class="text-right">
           <span class="${gainClass} mono">${gainText}</span>
           <div class="holding-main-sub mono">${gainAmount}</div>
         </td>
-        <td class="text-right mono green">${fmtHoldingCurrency(h.annualIncome, "EUR")}</td>
+        <td class="text-right mono green">${fmtPortfolioCurrency(h.annualIncome)}</td>
         <td class="holding-actions-cell">
           <div class="holding-action-group">
             <button class="holding-action-btn is-edit" type="button" title="Wertpapier bearbeiten" aria-label="Wertpapier bearbeiten" onclick="openEditModal('${t}', '${bank}', ${h.shares}, ${h.avgCost}, '${String(h.isin || "").replace(/'/g, "&#39;")}')">
@@ -3358,8 +3451,8 @@
               <div class="holding-detail-item"><span>Sektor</span><strong>${sectorTag(h.sector)}</strong></div>
               <div class="holding-detail-item"><span>Währung</span><strong>${sectorTag(h.currency || "—")}</strong></div>
               <div class="holding-detail-item"><span>Bank</span><strong>${h.bank || "—"}</strong></div>
-              <div class="holding-detail-item"><span>Aktueller Preis</span><strong class="mono">${fmtHoldingCurrency(h.currentPrice, "EUR")}</strong></div>
-              <div class="holding-detail-item"><span>Ø Einstand</span><strong class="mono">${fmtHoldingCurrency(h.avgCost, "EUR")}</strong></div>
+              <div class="holding-detail-item"><span>Aktueller Preis</span><strong class="mono">${fmtPortfolioCurrency(h.currentPrice)}</strong></div>
+              <div class="holding-detail-item"><span>Ø Einstand</span><strong class="mono">${fmtPortfolioCurrency(h.avgCost)}</strong></div>
               <div class="holding-detail-item"><span>Einstandsrendite</span><strong class="mono">${h.yieldOnCost != null ? (h.yieldOnCost * 100).toFixed(2) + "%" : "—"}</strong></div>
               <div class="holding-detail-item"><span>Erwartete Dividendenrendite</span><strong class="mono">${h.dividendYield != null ? h.dividendYield.toFixed(2) + "%" : "—"}</strong></div>
               <div class="holding-detail-item"><span>Ausschüttungsquote</span><strong class="mono" style="color:${payoutRatioColor(pr)}">${pr != null ? (pr * 100).toFixed(1) + "%" : "—"}</strong></div>
@@ -3431,21 +3524,21 @@
         <div>
           <div class="holding-mobile-label">Marktwert</div>
           <div class="holding-mobile-value mono">
-            ${fmtHoldingCurrency(h.marketValue, "EUR")}
+            ${fmtPortfolioCurrency(h.marketValue)}
           </div>
         </div>
 
         <div>
           <div class="holding-mobile-label">Kurspreis</div>
           <div class="holding-mobile-value mono">
-            ${fmtHoldingCurrency(h.currentPrice, "EUR")}
+            ${fmtPortfolioCurrency(h.currentPrice)}
           </div>
         </div>
 
         <div>
           <div class="holding-mobile-label">Ø Einstand</div>
           <div class="holding-mobile-value mono">
-            ${fmtHoldingCurrency(h.avgCost, "EUR")}
+            ${fmtPortfolioCurrency(h.avgCost)}
           </div>
         </div>
 
@@ -3464,7 +3557,7 @@
         <div>
           <div class="holding-mobile-label">Jährliche Einnahmen</div>
           <div class="holding-mobile-value mono">
-            ${h.annualIncome == null ? "—" : fmtHoldingCurrency(h.annualIncome, "EUR")}
+            ${h.annualIncome == null ? "—" : fmtPortfolioCurrency(h.annualIncome)}
           </div>
         </div>
 
@@ -3667,8 +3760,8 @@
             Niedrig: "var(--green)",
           }[risk];
           const logo = getStockLogo(h.ticker, h.isin);
-          const marketValue = fmtHoldingCurrency(h.marketValue, "EUR");
-          const annualIncome = fmtHoldingCurrency(h.annualIncome, "EUR");
+          const marketValue = fmtPortfolioCurrency(h.marketValue);
+          const annualIncome = fmtPortfolioCurrency(h.annualIncome);
           const portfolioShare = (mvPct * 100).toFixed(1) + "%";
           const incomeShare = (incPct * 100).toFixed(1) + "%";
           return {
@@ -3860,7 +3953,7 @@
                   ...CHART_DEFAULTS.plugins.tooltip,
                   callbacks: {
                     label: (ctx) =>
-                      ` ${ctx.label}: ${fmtHoldingCurrency(ctx.parsed, "EUR")} ` +
+                      ` ${ctx.label}: ${fmtPortfolioCurrency(ctx.parsed)} ` +
                       `(${
                         totalInc > 0
                           ? ((ctx.parsed / totalInc) * 100).toFixed(1)
@@ -3893,12 +3986,12 @@
         $("income-cards").innerHTML = `
     <div class="card">
   <div class="card-title">Einnahmen nächste 12 Monate</div>
-  <div class="metric-val green mono">${fmtHoldingCurrency(yearlyTotal, "EUR")}</div>
+  <div class="metric-val green mono">${fmtPortfolioCurrency(yearlyTotal)}</div>
   <div class="metric-sub">Historische Ausschüttungen + Prognose</div>
 </div>
-    <div class="card"><div class="card-title">Monatsdurchschnitt</div><div class="metric-val mono">${fmtHoldingCurrency(monthlyAvg, "EUR")}</div></div>
-    <div class="card"><div class="card-title">Bester Monat</div><div class="metric-val mono">${fmtHoldingCurrency(best, "EUR")}</div><div class="metric-sub">${keys[bestIdx]}</div></div>
-    <div class="card"><div class="card-title">Schlechtester Monat</div><div class="metric-val mono">${fmtHoldingCurrency(worst || 0, "EUR")}</div><div class="metric-sub">${keys[worstIdx] || "—"}</div></div>
+    <div class="card"><div class="card-title">Monatsdurchschnitt</div><div class="metric-val mono">${fmtPortfolioCurrency(monthlyAvg)}</div></div>
+    <div class="card"><div class="card-title">Bester Monat</div><div class="metric-val mono">${fmtPortfolioCurrency(best)}</div><div class="metric-sub">${keys[bestIdx]}</div></div>
+    <div class="card"><div class="card-title">Schlechtester Monat</div><div class="metric-val mono">${fmtPortfolioCurrency(worst || 0)}</div><div class="metric-sub">${keys[worstIdx] || "—"}</div></div>
   `;
 
         // Monthly bar chart
@@ -3948,7 +4041,7 @@
                 ...CHART_DEFAULTS.plugins.tooltip,
                 callbacks: {
                   label: (ctx) =>
-                    ` ${ctx.dataset.label}: €${ctx.parsed.y.toFixed(2)}`,
+                    ` ${ctx.dataset.label}: ${fmtPortfolioCurrency(ctx.parsed.y)}`,
                 },
               },
             },
@@ -3962,7 +4055,7 @@
                 stacked: true,
                 ticks: {
                   ...CHART_DEFAULTS.scales.y.ticks,
-                  callback: (v) => "€" + v,
+                  callback: (v) => fmtPortfolioCurrency(v, 0),
                 },
               },
             },
@@ -4168,7 +4261,7 @@
           <div class="cal-month-name">${monthName}</div>
           <div class="cal-month-count">${entries.length} ${entries.length === 1 ? "Zahlung" : "Zahlungen"}</div>
         </div>
-        <div class="cal-month-total mono">${total > 0 ? fmtHoldingCurrency(total, "EUR") : "—"}</div>
+        <div class="cal-month-total mono">${total > 0 ? fmtPortfolioCurrency(total) : "—"}</div>
       </div>
       <div class="cal-month-entries">
         ${
@@ -4183,7 +4276,7 @@
             <div class="cal-holding-info">
               <div class="cal-holding-main">
                 <span class="cal-holding-ticker">${e.ticker}</span>
-                <span class="cal-holding-amount mono">${fmtHoldingCurrency(e.amount, "EUR")}</span>
+                <span class="cal-holding-amount mono">${fmtPortfolioCurrency(e.amount)}</span>
               </div>
               <div class="cal-holding-meta">
                 <span class="cal-holding-name">${h?.name || e.ticker}</span>
@@ -4219,13 +4312,13 @@
         const prog = Math.min(tai / goal, 1);
 
         $("goals-card-title").textContent =
-          `Fortschritt zu ${fmtHoldingCurrency(goal, "EUR")}/Jahr — Gehalt`;
+          `Fortschritt zu ${fmtPortfolioCurrency(goal)}/Jahr — Gehalt`;
 
         $("goals-progress-body").innerHTML = `
-    <div style="font-size:48px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:8px 0">${fmtHoldingCurrency(tai, "EUR")}</div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Ziel: ${fmtHoldingCurrency(goal, "EUR")}/Jahr</div>
+    <div style="font-size:48px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:8px 0">${fmtPortfolioCurrency(tai)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Ziel: ${fmtPortfolioCurrency(goal)}/Jahr</div>
     <div class="progress-wrap" style="height:16px;margin-bottom:12px"><div class="progress-fill" style="width:${(prog * 100).toFixed(1)}%"></div></div>
-    <div style="font-size:14px;color:var(--muted2)">Bis zum Ziel fehlt: <span class="mono font-bold" style="color:var(--amber)">${fmtHoldingCurrency(Math.max(0, goal - tai), "EUR")}/Jahr</span></div>
+    <div style="font-size:14px;color:var(--muted2)">Bis zum Ziel fehlt: <span class="mono font-bold" style="color:var(--amber)">${fmtPortfolioCurrency(Math.max(0, goal - tai))}/Jahr</span></div>
   `;
 
         $("goals-milestones").innerHTML = milestones
@@ -4310,8 +4403,8 @@
 
         const simGoal = _goalState().goal;
         $("sim-result").innerHTML = goalYear
-          ? `<span class="green font-bold">Ziel erreicht in ~${goalYear} Jahren</span> · Simuliert: ${fmtUSD(results[results.length - 1].income)}/Jahr`
-          : `Ziel nicht erreicht in ${years} Jahren · Simuliert: ${fmtUSD(results[results.length - 1].income)}/Jahr`;
+          ? `<span class="green font-bold">Ziel erreicht in ~${goalYear} Jahren</span> · Simuliert: ${fmtPortfolioCurrency(results[results.length - 1].income)}/Jahr`
+          : `Ziel nicht erreicht in ${years} Jahren · Simuliert: ${fmtPortfolioCurrency(results[results.length - 1].income)}/Jahr`;
 
         destroyChart("sim");
         charts["sim"] = new Chart($("chart-sim"), {
@@ -4355,7 +4448,7 @@
                 ...CHART_DEFAULTS.scales.y,
                 ticks: {
                   ...CHART_DEFAULTS.scales.y.ticks,
-                  callback: (v) => "€" + v,
+                  callback: (v) => fmtPortfolioCurrency(v, 0),
                 },
               },
             },
@@ -4542,7 +4635,7 @@
           "1y": "1 Jahr",
         };
         const known = items.filter((item) => item.performance != null).length;
-        summary.textContent = `${items.length} Positionen · ${known} mit Kursdaten · Depotwert ${fmtHoldingCurrency(total, "EUR")} · Zeitraum: ${periodLabels[data.period] || data.period}`;
+        summary.textContent = `${items.length} Positionen · ${known} mit Kursdaten · Depotwert ${fmtPortfolioCurrency(total)} · Zeitraum: ${periodLabels[data.period] || data.period}`;
 
         // Layout anhand der tatsächlichen Containergröße berechnen – dadurch bleibt
         // die Treemap auf Desktop und Smartphone proportional und gut lesbar.
@@ -4566,7 +4659,7 @@
               : `${item.performance >= 0 ? "+" : ""}${(item.performance * 100).toFixed(2)}%`;
           const weight = total ? (item.marketValue / total) * 100 : 0;
           const fullName = item.name || "";
-          tile.title = `${item.ticker}${fullName ? ` – ${fullName}` : ""}\nDepotanteil: ${weight.toFixed(2)}%\nMarktwert: ${fmtHoldingCurrency(item.marketValue, "EUR")}\nPerformance (${periodLabels[data.period] || data.period}): ${pct}`;
+          tile.title = `${item.ticker}${fullName ? ` – ${fullName}` : ""}\nDepotanteil: ${weight.toFixed(2)}%\nMarktwert: ${fmtPortfolioCurrency(item.marketValue)}\nPerformance (${periodLabels[data.period] || data.period}): ${pct}`;
           tile.setAttribute("aria-label", tile.title);
 
           // Label-Dichte nach verfügbarer Fläche: Name nur in größeren Kacheln,
@@ -4672,7 +4765,7 @@
     <div class="card">
       <div class="card-title">Gesamt G/V €</div>
       <div class="metric-val mono ${glColor(m.totalGainLoss)}">
-        ${m.totalGainLoss >= 0 ? "+" : ""}${fmtHoldingCurrency(m.totalGainLoss, "EUR")}
+        ${m.totalGainLoss >= 0 ? "+" : ""}${fmtPortfolioCurrency(m.totalGainLoss)}
       </div>
     </div>
     <div class="card">
@@ -4773,13 +4866,13 @@
         }
         const performanceRows = data.map((h) => {
           const logo = getStockLogo(h.ticker, h.isin);
-          const avgCost = fmtHoldingCurrency(h.avgCost, "EUR");
-          const currentPrice = fmtHoldingCurrency(h.currentPrice, "EUR");
-          const marketValue = fmtHoldingCurrency(h.marketValue, "EUR");
+          const avgCost = fmtPortfolioCurrency(h.avgCost);
+          const currentPrice = fmtPortfolioCurrency(h.currentPrice);
+          const marketValue = fmtPortfolioCurrency(h.marketValue);
           const gainLoss =
             h.gainLoss != null
               ? (h.gainLoss >= 0 ? "+" : "") +
-                fmtHoldingCurrency(h.gainLoss, "EUR")
+                fmtPortfolioCurrency(h.gainLoss)
               : "—";
           const gainLossPct =
             h.gainLossPct != null
@@ -4787,7 +4880,7 @@
                 (h.gainLossPct * 100).toFixed(2) +
                 "%"
               : "—";
-          const income = fmtHoldingCurrency(h.annualIncome, "EUR");
+          const income = fmtPortfolioCurrency(h.annualIncome);
           const yoc = h.yieldOnCost
             ? (h.yieldOnCost * 100).toFixed(2) + "%"
             : "—";
@@ -4843,14 +4936,14 @@
             type: "blue",
             icon: "◎",
             title: "Salary-2045-Ziel: Anfangsphase",
-            desc: `Das aktuelle jährliche Einkommen beträgt ${fmtUSD(m.totalAnnualIncome)}. Damit sind ${(prog * 100).toFixed(1)}% des Ziels von 24.000 $ erreicht. Konzentriere dich auf Dividendenwachstum und die Wiederanlage der Ausschüttungen.`,
+            desc: `Das aktuelle jährliche Einkommen beträgt ${fmtPortfolioCurrency(m.totalAnnualIncome)}. Damit sind ${(prog * 100).toFixed(1)}% des Ziels von ${fmtPortfolioCurrency(24000)} erreicht. Konzentriere dich auf Dividendenwachstum und die Wiederanlage der Ausschüttungen.`,
           });
         else if (prog >= 0.5)
           alerts.push({
             type: "green",
             icon: "★",
             title: `Meilenstein erreicht: ${(prog * 100).toFixed(0)}% des Ziels!`,
-            desc: `Das jährliche Einkommen beträgt ${fmtUSD(m.totalAnnualIncome)} – du hast bereits mehr als die Hälfte des Ziels von 24.000 $ jährlichem passivem Einkommen erreicht.`,
+            desc: `Das jährliche Einkommen beträgt ${fmtPortfolioCurrency(m.totalAnnualIncome)} – du hast bereits mehr als die Hälfte des Ziels von ${fmtPortfolioCurrency(24000)} jährlichem passivem Einkommen erreicht.`,
           });
 
         // Warnungen bei hohen Ausschüttungsquoten
@@ -5319,13 +5412,13 @@
         $("ov-cards").innerHTML = `
     <div class="card">
       <div class="card-title">Gesamtwert Portfolio</div>
-      <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:12px 0 6px">${fmtHoldingCurrency(m.totalMarketValue, "EUR")}</div>
-      <div class="metric-sub">${glBadge(glPct)} ${fmtHoldingCurrency(m.totalGainLoss, "EUR")} gesamt G/V</div>
+      <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:12px 0 6px">${fmtPortfolioCurrency(m.totalMarketValue)}</div>
+      <div class="metric-sub">${glBadge(glPct)} ${fmtPortfolioCurrency(m.totalGainLoss)} gesamt G/V</div>
     </div>
     <div class="card">
       <div class="card-title">Jahreseinnahmen</div>
-      <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--green);margin:12px 0 6px">${fmtHoldingCurrency(m.totalAnnualIncome, "EUR")}</div>
-      <div class="metric-sub">${fmtHoldingCurrency(m.totalAnnualIncome / 12, "EUR")}/Monat durchschnittlich</div>
+      <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--green);margin:12px 0 6px">${fmtPortfolioCurrency(m.totalAnnualIncome)}</div>
+      <div class="metric-sub">${fmtPortfolioCurrency(m.totalAnnualIncome / 12)}/Monat durchschnittlich</div>
     </div>
     <div class="card">
       <div class="card-title">Rendite auf Kosten</div>
@@ -5340,7 +5433,7 @@
     <div class="card">
       <div class="card-title">Ziel</div>
       <div class="metric-val mono">${(m.goalProgress * 100).toFixed(1)}%</div>
-      <div class="metric-sub">${fmtHoldingCurrency(m.totalAnnualIncome, "EUR")} / ${fmtHoldingCurrency(m.goalAnnualIncome, "EUR")}</div>
+      <div class="metric-sub">${fmtPortfolioCurrency(m.totalAnnualIncome)} / ${fmtPortfolioCurrency(m.goalAnnualIncome)}</div>
     </div>
     <div class="card">
       <div class="card-title">Portfolio Beta</div>
@@ -5357,15 +5450,15 @@
           v >= 1000 ? "$" + (v / 1000).toFixed(0) + "k" : "€" + v.toFixed(0),
         );
         $("ov-goal-body").innerHTML = `
-    <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:12px 0 6px">${fmtHoldingCurrency(m.totalAnnualIncome, "EUR")}</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Jährliches passive Einkommen — Ziel: ${fmtHoldingCurrency(g, "EUR")}/Jahr</div>
+    <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:12px 0 6px">${fmtPortfolioCurrency(m.totalAnnualIncome)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Jährliches passive Einkommen — Ziel: ${fmtPortfolioCurrency(g)}/Jahr</div>
     <div class="progress-wrap" style="height:12px;margin-bottom:8px"><div class="progress-fill" style="width:${(prog * 100).toFixed(1)}%"></div></div>
     <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:16px">
       ${ticks.map((t) => `<span>${t}</span>`).join("")}
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px">
       <span class="muted">Noch offen:</span>
-      <span class="mono font-bold" style="color:var(--amber)">${fmtHoldingCurrency(missing, "EUR")}/Jahr</span>
+      <span class="mono font-bold" style="color:var(--amber)">${fmtPortfolioCurrency(missing)}/Jahr</span>
     </div>
   `;
 
@@ -5393,7 +5486,7 @@
               isin: h.isin,
               bank: h.bank,
               name: h.name,
-              currency: h.currency,
+              currency: h.dividendCurrency || h.portfolioCurrency || portfolioCurrency(),
               sector: h.sector,
               amount: lastAmt,
               totalAmt: lastAmt * h.shares,
@@ -5495,7 +5588,7 @@
                 ...CHART_DEFAULTS.scales.x,
                 ticks: {
                   ...CHART_DEFAULTS.scales.x.ticks,
-                  callback: (v) => "€" + v,
+                  callback: (v) => fmtPortfolioCurrency(v, 0),
                 },
               },
               y: { ...CHART_DEFAULTS.scales.y },
@@ -6344,7 +6437,7 @@
             renderAlerts();
           }
           renderGoals();
-          showToast("Jahresziel aktualisiert auf " + fmtUSD(data.goal) + "/Jahr", "success");
+          showToast("Jahresziel aktualisiert auf " + fmtPortfolioCurrency(data.goal) + "/Jahr", "success");
         } catch (e) {
           $("ge-error").textContent =
             "Netzwerkfehler – bitte prüfen, ob der Server erreichbar ist.";
@@ -6504,11 +6597,53 @@
         }
       });
 
-      buildSidebar();
-      applyTheme(document.documentElement.dataset.theme || "dark", false);
-      fetchGoal();
-      fetchPortfolio();
+      // Das Einstellungsmenü steht im HTML nach diesem Script. Deshalb erst
+      // initialisieren, wenn der gesamte DOM (inkl. currency-select) existiert.
+      document.addEventListener("DOMContentLoaded", () => {
+        buildSidebar();
+        applyTheme(document.documentElement.dataset.theme || "dark", false);
+
+        const currencySelect = $("currency-select");
+        if (currencySelect) {
+          currencySelect.addEventListener("change", handleCurrencyChange);
+        }
+
+        initCurrencySettings().then(async () => {
+          await Promise.all([fetchGoal(), fetchPortfolio()]);
+          await fetchIncome();
+        });
+      }, { once: true });
     </script>
+
+    <!-- App settings modal -->
+    <div class="modal-overlay" id="settings-modal" onclick="if(event.target===this) closeSettingsMenu()">
+      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="modal-header">
+          <h3 id="settings-modal-title">Einstellungen</h3>
+          <button class="icon-btn" type="button" onclick="closeSettingsMenu()" aria-label="Einstellungen schließen">✕</button>
+        </div>
+        <div class="modal-body settings-modal-body">
+          <div class="settings-field">
+            <label class="modal-label" for="currency-select">Portfolio-Währung</label>
+            <select class="modal-input" id="currency-select" aria-label="Portfolio-Währung">
+              <option value="auto">Automatisch</option>
+              <option value="EUR">EUR – Euro</option>
+              <option value="USD">USD – US-Dollar</option>
+              <option value="GBP">GBP – Britisches Pfund</option>
+              <option value="CHF">CHF – Schweizer Franken</option>
+            </select>
+            <div class="muted small" id="currency-setting-hint">Die Werte werden aus den Originalwährungen der Wertpapiere umgerechnet.</div>
+          </div>
+          <div class="settings-field">
+            <div class="modal-label">Farbschema</div>
+            <button class="theme-toggle settings-theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Farbschema wechseln" title="Farbschema wechseln">
+              <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true">☀</span>
+              <span id="theme-toggle-label">Hell</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Watchlist modal -->
     <div class="modal-overlay" id="watchlist-modal">

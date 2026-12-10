@@ -6,6 +6,7 @@ goal.json
 banks.json
 calendar_token.json
 watchlist.json
+settings.json
 
 # Cache
 data/financials_cache/
