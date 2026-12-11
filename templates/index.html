@@ -985,6 +985,39 @@
         <!-- ══ TAB: Performance ══ -->
         <div id="tab-performance" class="tab-panel">
           <div class="grid-4 mb-12" id="perf-cards"></div>
+          <div class="card section-gap benchmark-manager">
+            <div class="card-title benchmark-manager-title">
+              <span data-i18n="performance.benchmarksTitle">Portfolio vs. Markt</span>
+              <span class="benchmark-manager-hint" data-i18n="performance.benchmarksHint">Vergleichsmärkte über Yahoo-Finance-Ticker verwalten</span>
+            </div>
+            <form class="benchmark-add-form" onsubmit="addBenchmark(event)">
+              <input id="benchmark-ticker-input" class="search-input" type="text" maxlength="30"
+                placeholder="Ticker, z. B. VWCE.DE oder ^GSPC" data-i18n-placeholder="performance.benchmarkTickerPlaceholder"
+                autocomplete="off" spellcheck="false" />
+              <button class="btn-blue" type="submit"><span data-i18n="performance.benchmarkAdd">Hinzufügen</span></button>
+            </form>
+            <div id="benchmark-list" class="benchmark-list">
+              <div class="benchmark-empty" data-i18n="performance.benchmarkLoading">Benchmarks werden geladen …</div>
+            </div>
+            <div id="benchmark-feedback" class="benchmark-feedback" role="status" aria-live="polite"></div>
+          </div>
+          <div class="card section-gap benchmark-comparison-card">
+            <div class="card-title benchmark-comparison-title">
+              <span data-i18n="performance.comparisonChartTitle">Historischer Vergleich</span>
+              <div class="benchmark-periods" role="group" aria-label="Vergleichszeitraum" data-i18n-aria-label="performance.comparisonPeriodLabel">
+                <button type="button" class="pop-ticker" data-benchmark-period="1m" onclick="setBenchmarkPeriod('1m')">1M</button>
+                <button type="button" class="pop-ticker" data-benchmark-period="3m" onclick="setBenchmarkPeriod('3m')">3M</button>
+                <button type="button" class="pop-ticker" data-benchmark-period="6m" onclick="setBenchmarkPeriod('6m')">6M</button>
+                <button type="button" class="pop-ticker" data-benchmark-period="ytd" onclick="setBenchmarkPeriod('ytd')">YTD</button>
+                <button type="button" class="pop-ticker active" data-benchmark-period="1y" onclick="setBenchmarkPeriod('1y')">1J</button>
+                <button type="button" class="pop-ticker" data-benchmark-period="5y" onclick="setBenchmarkPeriod('5y')">5J</button>
+                <button type="button" class="pop-ticker" data-benchmark-period="all" onclick="setBenchmarkPeriod('all')">Max</button>
+              </div>
+            </div>
+            <p class="benchmark-chart-note" data-i18n="performance.comparisonSimulationNote">Simulation: heutige Bestände werden rückwirkend konstant gehalten. Dividenden sind über angepasste Kurse berücksichtigt.</p>
+            <div id="benchmark-chart-status" class="benchmark-chart-status" data-i18n="performance.comparisonLoading">Vergleichsdaten werden geladen …</div>
+            <div class="chart-wrap benchmark-chart-wrap"><canvas id="chart-benchmark-comparison"></canvas></div>
+          </div>
           <div class="card section-gap">
             <div class="card-title treemap-card-title">
               <span data-i18n="performance.treemapTitle">Kursentwicklung nach Depotanteil</span>
@@ -2321,6 +2354,14 @@
         if (currencySelect) {
           const autoOption = currencySelect.querySelector('option[value="auto"]');
           if (autoOption) autoOption.textContent = t("settings.automatic", "Automatisch");
+        }
+
+        // Dynamically rendered benchmark texts are not covered by data-i18n.
+        // Re-render them whenever the active language changes.
+        if (benchmarksLoaded) renderBenchmarkList();
+        if (benchmarkFeedbackTranslationKey) {
+          const feedback = $("benchmark-feedback");
+          if (feedback) feedback.textContent = t(benchmarkFeedbackTranslationKey, benchmarkFeedbackFallback);
         }
       }
 
@@ -4957,8 +4998,196 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         });
       });
 
+      let benchmarkPeriod = "1y";
+      let benchmarkComparisonRequest = 0;
+
+      function setBenchmarkPeriod(period) {
+        benchmarkPeriod = period;
+        document.querySelectorAll("[data-benchmark-period]").forEach((button) => {
+          button.classList.toggle("active", button.dataset.benchmarkPeriod === period);
+        });
+        fetchBenchmarkComparison(true);
+      }
+
+      async function fetchBenchmarkComparison(force = false) {
+        const status = $("benchmark-chart-status");
+        const canvas = $("chart-benchmark-comparison");
+        if (!canvas || !window.Chart) return;
+        const requestId = ++benchmarkComparisonRequest;
+        if (status) {
+          status.textContent = t("performance.comparisonLoading", "Loading comparison data …");
+          status.hidden = false;
+        }
+        try {
+          const response = await fetch(`/api/performance/comparison?period=${encodeURIComponent(benchmarkPeriod)}${force ? "&refresh=1" : ""}`);
+          const data = await response.json();
+          if (requestId !== benchmarkComparisonRequest) return;
+          if (!response.ok) throw new Error(data.errorCode || "comparison_load_failed");
+          destroyChart("benchmark-comparison");
+          if (!data.labels?.length || !data.datasets?.length) {
+            if (status) {
+              status.textContent = data.message === "no_active_benchmarks"
+                ? t("performance.comparisonNoBenchmarks", "Add and activate at least one comparison market.")
+                : t("performance.comparisonNoData", "No historical data available for this period.");
+              status.hidden = false;
+            }
+            return;
+          }
+          if (status) status.hidden = true;
+          const palette = ["#a78bfa", "#f59e0b", "#38bdf8", "#34d399", "#fb7185", "#f472b6", "#a3e635"];
+          const datasets = data.datasets.map((item, index) => ({
+            label: item.key === "portfolio" ? t("performance.comparisonPortfolio", "Portfolio (simulated)") : item.label,
+            data: item.data,
+            borderColor: item.key === "portfolio" ? "#a78bfa" : palette[index % palette.length],
+            backgroundColor: "transparent",
+            borderWidth: item.key === "portfolio" ? 3 : 2,
+            pointRadius: 0, pointHoverRadius: 4, tension: 0.18, spanGaps: true,
+          }));
+          charts["benchmark-comparison"] = new Chart(canvas, {
+            type: "line",
+            data: { labels: data.labels, datasets },
+            options: {
+              ...CHART_DEFAULTS, responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+              plugins: { ...CHART_DEFAULTS.plugins, legend: { display: true, position: "bottom", labels: { color: getComputedStyle(document.documentElement).getPropertyValue("--muted2").trim() || "#999", usePointStyle: true, boxWidth: 8 } },
+                tooltip: { ...CHART_DEFAULTS.plugins.tooltip, callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)}` } } },
+              scales: { x: { ...CHART_DEFAULTS.scales.x, ticks: { ...CHART_DEFAULTS.scales.x.ticks, maxTicksLimit: 8, maxRotation: 0 } }, y: { ...CHART_DEFAULTS.scales.y, title: { display: true, text: "100 = Start" }, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: (value) => Number(value).toFixed(0) } } },
+            },
+          });
+          if (data.errors?.length && status) {
+            status.textContent = t("performance.comparisonPartialData", "Some symbols had no historical data: {tickers}").replace("{tickers}", data.errors.join(", "));
+            status.hidden = false;
+          }
+        } catch (error) {
+          console.error("Benchmark comparison failed:", error);
+          if (requestId === benchmarkComparisonRequest && status) {
+            status.textContent = t("performance.comparisonLoadError", "Comparison data could not be loaded.");
+            status.hidden = false;
+          }
+        }
+      }
+
+      let configuredBenchmarks = [];
+      let benchmarksLoaded = false;
+      let benchmarkFeedbackTranslationKey = null;
+      let benchmarkFeedbackFallback = "";
+
+      async function loadBenchmarks(force = false) {
+        if (benchmarksLoaded && !force) return;
+        const list = $("benchmark-list");
+        if (list) list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkLoading", "Loading benchmarks …")}</div>`;
+        try {
+          const response = await fetch("/api/benchmarks");
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          configuredBenchmarks = Array.isArray(data.benchmarks) ? data.benchmarks : [];
+          benchmarksLoaded = true;
+          renderBenchmarkList();
+          fetchBenchmarkComparison();
+        } catch (error) {
+          console.error("Benchmarks could not be loaded:", error);
+          if (list) list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkLoadError", "Benchmarks could not be loaded.")}</div>`;
+        }
+      }
+
+      function renderBenchmarkList() {
+        const list = $("benchmark-list");
+        if (!list) return;
+        if (!configuredBenchmarks.length) {
+          list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkEmpty", "No comparison markets added yet.")}</div>`;
+          return;
+        }
+        list.innerHTML = configuredBenchmarks.map((item) => `
+          <div class="benchmark-row" data-benchmark-ticker="${_escapeBankHtml(item.ticker)}">
+            <div class="benchmark-row-main">
+              <strong>${_escapeBankHtml(item.name || item.ticker)}</strong>
+              <span class="benchmark-ticker">${_escapeBankHtml(item.ticker)}</span>
+            </div>
+            <div class="benchmark-row-actions">
+              <label class="benchmark-active-toggle">
+                <input type="checkbox" ${item.active ? "checked" : ""} onchange="toggleBenchmark('${encodeURIComponent(item.ticker)}', this.checked)" />
+                <span>${item.active ? t("performance.benchmarkActive", "Active") : t("performance.benchmarkInactive", "Inactive")}</span>
+              </label>
+              <button type="button" class="icon-btn benchmark-delete" title="${t("performance.benchmarkDelete", "Remove benchmark")}" aria-label="${t("performance.benchmarkDelete", "Remove benchmark")}" onclick="deleteBenchmark('${encodeURIComponent(item.ticker)}')">×</button>
+            </div>
+          </div>`).join("");
+      }
+
+      function showBenchmarkFeedback(message, isError = false, translationKey = null) {
+        const feedback = $("benchmark-feedback");
+        benchmarkFeedbackTranslationKey = translationKey;
+        benchmarkFeedbackFallback = message;
+        if (!feedback) return;
+        feedback.textContent = translationKey ? t(translationKey, message) : message;
+        feedback.classList.toggle("is-error", isError);
+      }
+
+      async function addBenchmark(event) {
+        event.preventDefault();
+        const input = $("benchmark-ticker-input");
+        const ticker = String(input?.value || "").trim().toUpperCase();
+        if (!ticker) {
+          showBenchmarkFeedback(t("performance.benchmarkTickerRequired", "Please enter a ticker."), true);
+          return;
+        }
+        try {
+          const response = await fetch("/api/benchmarks", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticker })
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            const key = data.errorCode === "benchmark_ticker_exists" ? "performance.benchmarkExists" : "performance.benchmarkAddError";
+            throw new Error(t(key, data.errorCode || "Could not add benchmark."));
+          }
+          input.value = "";
+          configuredBenchmarks = data.benchmarks || [];
+          benchmarksLoaded = true;
+          renderBenchmarkList();
+          fetchBenchmarkComparison(true);
+          showToast(t("performance.benchmarkAdded", "Benchmark added."), "success");
+        } catch (error) {
+          showToast(error.message || t("performance.benchmarkAddError", "Could not add benchmark."));
+        }
+      }
+
+      async function toggleBenchmark(encodedTicker, active) {
+        const ticker = decodeURIComponent(encodedTicker);
+        try {
+          const response = await fetch(`/api/benchmarks/${encodeURIComponent(ticker)}`, {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ active })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.errorCode || "update_failed");
+          configuredBenchmarks = data.benchmarks || [];
+          renderBenchmarkList();
+          fetchBenchmarkComparison(true);
+        } catch (error) {
+          showToast(t("performance.benchmarkUpdateError", "Could not update benchmark."));
+          loadBenchmarks(true);
+        }
+      }
+
+      async function deleteBenchmark(encodedTicker) {
+        const ticker = decodeURIComponent(encodedTicker);
+        if (!confirm(t("performance.benchmarkConfirmDelete", "Remove {ticker} from comparison markets?").replace("{ticker}", ticker))) return;
+        try {
+          const response = await fetch(`/api/benchmarks/${encodeURIComponent(ticker)}`, { method: "DELETE" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.errorCode || "delete_failed");
+          configuredBenchmarks = data.benchmarks || [];
+          renderBenchmarkList();
+          fetchBenchmarkComparison(true);
+          showToast(t("performance.benchmarkDeleted", "Benchmark removed."), "success");
+        } catch (error) {
+          showToast(t("performance.benchmarkDeleteError", "Could not remove benchmark."));
+        }
+      }
+
       function renderPerformance() {
         if (!state.portfolio) return;
+        loadBenchmarks();
+        fetchBenchmarkComparison();
 
         const hs = state.portfolio.holdings;
         const m = state.portfolio.metadata;
