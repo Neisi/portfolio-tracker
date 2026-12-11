@@ -123,6 +123,19 @@ Calendar entries are based on the application's dividend forecast. They represen
 - Treemap sizing based on each holding's share of portfolio value
 - Separate view of price performance and personal investment performance
 
+### Portfolio vs. Market Benchmark Comparison
+- Add custom ETFs and market indices using Yahoo Finance ticker symbols
+- Automatically resolve ticker symbols to readable instrument names
+- Activate, deactivate, and remove comparison markets independently
+- Compare the portfolio with multiple benchmarks in a shared historical chart
+- Normalize all performance series to a starting value of 100 for direct comparison
+- Select comparison periods: 1 month, 3 months, 6 months, YTD, 1 year, 5 years, and maximum available history
+- Use dividend-adjusted historical market prices where available
+- Convert historical values into the configured portfolio display currency using historical exchange rates
+- Cache historical market data to reduce repeated requests
+
+**Portfolio history limitation:** The portfolio comparison currently simulates historical performance using today's holdings and quantities. It assumes that the current positions were held throughout the selected period. It does not reconstruct historical purchases, sales, or changes in position sizes. Therefore, the portfolio curve is an illustrative backtest, not the actual historical performance of the account.
+
 ### Dividend Predictor
 - Forward dividend projections
 - Historical dividend growth analysis
@@ -167,7 +180,8 @@ Compared with the original [GavrielP1/SALARY-2045](https://github.com/GavrielP1/
 | Currency | Native-currency holdings with EUR, USD, GBP, and CHF portfolio display conversion |
 | Logos | Server-side logo retrieval and local caching |
 | Calendar | Personal ICS subscription with token protection and QR code |
-| Performance | Interactive performance treemap with multiple time periods |
+| Performance | Interactive performance treemap, plus configurable historical comparison against ETFs and market indices |
+| Benchmark comparison | Custom Yahoo Finance tickers, normalized performance chart, selectable periods, dividend-adjusted prices, and portfolio-currency conversion |
 | Risk analysis | Portfolio beta and differentiated stock/ETF dividend scoring |
 | Interface | Responsive layouts, dark/light themes, German and English localization |
 
@@ -386,6 +400,7 @@ Depending on usage, this includes:
 |---|---|
 | `data/holdings.json` | Portfolio positions |
 | `data/watchlist.json` | Saved watchlist securities and reference prices |
+| `data/benchmarks.json` | Configured portfolio comparison markets (Yahoo Finance tickers, names, and active status) |
 | `data/banks.json` | Banks and tax allowances |
 | `data/goal.json` | Income goals and milestones |
 | `data/settings.json` | User settings |
@@ -393,7 +408,7 @@ Depending on usage, this includes:
 | `data/logos/` | Locally cached company logos |
 | `data/financials_cache/` | Cached financial data |
 
-**Important:** Always mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, watchlist entries, settings, cached logos, and the calendar subscription token may be lost when the container is removed.
+**Important:** Always mount the `data/` directory as a persistent Docker volume. Otherwise, portfolio data, watchlist entries, benchmark configuration, settings, cached logos, and the calendar subscription token may be lost when the container is removed.
 
 Never commit personal portfolio data, API credentials, or private subscription tokens to Git.
 
