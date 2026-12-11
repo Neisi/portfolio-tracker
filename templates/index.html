@@ -892,13 +892,14 @@
                     id="ge-error"
                     style="font-size: 12px; color: var(--red); flex: 1"
                   ></div>
-                  <button class="btn btn-ghost" onclick="closeGoalEditor()">
+                  <button class="btn btn-ghost" onclick="closeGoalEditor()" data-i18n="goals.cancel">
                     Abbrechen
                   </button>
                   <button
                     class="btn btn-blue"
                     id="ge-save-btn"
                     onclick="saveGoalSettings()"
+                    data-i18n="goals.saveGoal"
                   >
                     Speichere Ziel
                   </button>
@@ -1025,7 +1026,7 @@
               <strong>nicht</strong> dein persönlicher Gewinn oder Verlust seit
               dem Kauf. Die Größe der Rechtecke entspricht dem aktuellen Anteil
               am Depotwert.</p>
-            <div id="portfolio-treemap-summary" class="treemap-summary">
+            <div id="portfolio-treemap-summary" class="treemap-summary" data-i18n="performance.loading">
               Lade historische Kursdaten …
             </div>
             <div
@@ -2060,14 +2061,49 @@
       // ══════════════════════════════════════════════════════════════════════════════
 
       const $ = (id) => document.getElementById(id);
+
+      // Locale is driven by the selected application language, not the portfolio currency.
+      // English uses en-GB to retain the application's established English number conventions.
+      function getFormattingLocale() {
+        const language = String(activeLanguage || DEFAULT_LANGUAGE || "de").toLowerCase();
+        if (language === "de") return "de-DE";
+        if (language === "en") return "en-GB";
+        try {
+          return new Intl.Locale(language).maximize().baseName;
+        } catch {
+          return language;
+        }
+      }
+
+      function formatNumber(value, options = {}) {
+        if (value == null || !Number.isFinite(Number(value))) return "—";
+        try {
+          return new Intl.NumberFormat(getFormattingLocale(), options).format(Number(value));
+        } catch {
+          return String(value);
+        }
+      }
+
+      function formatDate(value, options = {}) {
+        if (!value) return "—";
+        const date = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value);
+        try {
+          return new Intl.DateTimeFormat(getFormattingLocale(), options).format(date);
+        } catch {
+          return date.toLocaleDateString();
+        }
+      }
+
       const fmtUSD = (n, dec = 2) =>
         n == null
           ? "—"
-          : "$" +
-            Number(n).toLocaleString("en-US", {
+          : new Intl.NumberFormat(getFormattingLocale(), {
+              style: "currency",
+              currency: "USD",
               minimumFractionDigits: dec,
               maximumFractionDigits: dec,
-            });
+            }).format(Number(n));
 
       const portfolioCurrency = () =>
         state.portfolio?.metadata?.currency || activeCurrency || "EUR";
@@ -2174,6 +2210,32 @@
           : fallback;
       }
 
+      // Prefer language-neutral API error codes; retain legacy message fallback
+      // for older API responses and third-party integrations.
+      function apiErrorMessage(data, fallback = "") {
+        if (data && data.errorCode) {
+          let translated = t(`apiErrors.${data.errorCode}`, "");
+          if (translated) {
+            Object.entries(data).forEach(([key, value]) => {
+              if (typeof value === "string" || typeof value === "number") {
+                translated = translated.replaceAll(`{${key}}`, String(value));
+              }
+            });
+            return translated;
+          }
+        }
+        return fallback || t("apiErrors.request_failed", "Request failed.");
+      }
+
+      function apiWarningMessage(data) {
+        if (!data || !data.warningCode) return "";
+        let translated = t(`apiErrors.${data.warningCode}`, "");
+        Object.entries(data.warningParams || {}).forEach(([key, value]) => {
+          translated = translated.replaceAll(`{${key}}`, String(value));
+        });
+        return translated;
+      }
+
       // Static HTML strings are progressively moved to translation JSON files.
       // data-i18n attributes are applied after every language change.
       function applyMarkedTranslations(root = document) {
@@ -2270,7 +2332,7 @@
           body: JSON.stringify({ languagePreference: preference, detectedLanguage }),
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Language preference could not be saved.");
+        if (!response.ok) throw new Error(apiErrorMessage(data));
         languagePreference = data.languagePreference;
         activeLanguage = data.language;
         await loadTranslations(activeLanguage);
@@ -2341,7 +2403,7 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || t("settings.currencySaveError"));
+        if (!res.ok) throw new Error(apiErrorMessage(data) || t("settings.currencySaveError"));
         currencyPreference = data.currencyPreference;
         activeCurrency = data.currency;
         $("currency-select").value = currencyPreference;
@@ -2410,7 +2472,7 @@
         if (n == null || !Number.isFinite(Number(n))) return "—";
 
         try {
-          return new Intl.NumberFormat("en-GB", {
+          return new Intl.NumberFormat(getFormattingLocale(), {
             style: "currency",
             currency: currency || "USD",
             minimumFractionDigits: dec,
@@ -2424,26 +2486,21 @@
       function fmtHoldingCurrency(value, currency) {
         if (value == null || !Number.isFinite(Number(value))) return "—";
 
-        const symbols = {
-          USD: "$",
-          EUR: "€",
-          GBP: "£",
-          CHF: "CHF",
-          JPY: "¥",
-          CAD: "CA$",
-          AUD: "A$",
-        };
-
-        const symbol = symbols[currency] || currency || "USD";
-
-        return `${symbol}${Number(value).toLocaleString("de-DE", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}`;
+        try {
+          return new Intl.NumberFormat(getFormattingLocale(), {
+            style: "currency",
+            currency: currency || "USD",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }).format(Number(value));
+        } catch {
+          return `${formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency || "USD"}`;
+        }
       }
       const fmtPct = (n, dec = 2) =>
-        n == null ? "—" : (n * 100).toFixed(dec) + "%";
-      const fmtNum = (n, dec = 2) => (n == null ? "—" : Number(n).toFixed(dec));
+        n == null ? "—" : formatNumber(n * 100, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + "%";
+      const fmtNum = (n, dec = 2) =>
+        n == null ? "—" : formatNumber(n, { minimumFractionDigits: dec, maximumFractionDigits: dec });
       const glColor = (v) => (v == null ? "" : v >= 0 ? "green" : "red");
       const glBadge = (v) =>
         v == null
@@ -2472,7 +2529,7 @@
 
       function formatTs(iso) {
         try {
-          return new Date(iso).toLocaleString("de-DE", {
+          return formatDate(iso, {
             month: "short",
             day: "numeric",
             hour: "2-digit",
@@ -2694,7 +2751,7 @@ console.error("Portfolio fetch error:", e);
           const data = await res.json();
           if (!res.ok) {
             error.textContent =
-              data.error || "Bank konnte nicht angelegt werden.";
+              apiErrorMessage(data);
             return;
           }
           _banksCache = Array.isArray(data.banks) ? data.banks : banks;
@@ -2824,7 +2881,7 @@ console.error("Portfolio fetch error:", e);
           });
           const data = await res.json();
           if (!res.ok) {
-            err.textContent = data.error || t("goals.saveError", "Error {status}").replace("{status}", res.status);
+            err.textContent = apiErrorMessage(data) || t("goals.saveError", "Error {status}").replace("{status}", res.status);
             return;
           }
           _banksCache = data.banks || [];
@@ -3096,12 +3153,12 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           }
           const data = await res.json();
           if (!res.ok) {
-            errEl.textContent = data.error || t("common.requestError", "Error {status}").replace("{status}", res.status);
+            errEl.textContent = apiErrorMessage(data) || t("common.requestError", "Error {status}").replace("{status}", res.status);
             return;
           }
           closeModal();
           await _refreshAll();
-          if (data.warning) showToast(data.warning, "warning");
+          if (data.warningCode) showToast(apiWarningMessage(data), "warning");
           else
             showToast(
               _modalMode === "add"
@@ -3133,7 +3190,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           const data = await res.json();
 
           if (!res.ok) {
-            showToast(data.error || t("holdings.deleteFailed"));
+            showToast(apiErrorMessage(data) || t("holdings.deleteFailed"));
             return;
           }
 
@@ -3212,9 +3269,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           .then((r) => r.json())
           .then((data) => {
             if ($("dd-loading")) $("dd-loading").style.display = "none";
-            if (data.error) {
+            if (data.error || data.errorCode) {
               if ($("dd-error-msg"))
-                $("dd-error-msg").textContent = data.message || data.error;
+                $("dd-error-msg").textContent = apiErrorMessage(data, t("common.requestError", "Request failed."));
               if ($("dd-error")) $("dd-error").style.display = "flex";
               return;
             }
@@ -3315,7 +3372,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           const data = await res.json();
           if (!res.ok)
             throw new Error(
-              data.error || t("watchlist.loadError", "Could not load the watchlist."),
+              apiErrorMessage(data) || t("watchlist.loadError", "Could not load the watchlist."),
             );
           state.watchlist = Array.isArray(data) ? data : [];
           renderWatchlist();
@@ -3383,7 +3440,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         const pct = x.changePct == null ? null : Number(x.changePct) * 100;
         return `<article class="card watchlist-mobile-card">
         <div class="watchlist-mobile-head"><img class="stock-logo" src="${getStockLogo(x.ticker)}" onerror="this.src='/static/images/logo-fallback.png'"><div class="watchlist-mobile-name"><strong>${watchlistEscapeHtml(x.ticker)}</strong><div class="muted small">${watchlistEscapeHtml(x.name || "")}</div></div><span class="watchlist-change ${pct == null ? "" : pct >= 0 ? "green" : "red"}">${pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`}</span></div>
-        <div class="watchlist-mobile-grid"><div><span class="muted small">${t("watchlist.initialPrice")}</span><strong>${watchlistCurrency(x.initialPrice, x.currency)}</strong></div><div><span class="muted small">${t("watchlist.currentPrice")}</span><strong>${watchlistCurrency(x.currentPrice, x.currency)}</strong></div><div><span class="muted small">${t("watchlist.targetPrice")}</span><strong>${x.targetPrice ? `${x.targetDirection === "below" ? "≤" : "≥"} ${watchlistCurrency(x.targetPrice, x.currency)}` : "—"}</strong></div><div><span class="muted small">${t("watchlist.added")}</span><strong>${x.addedAt ? new Date(x.addedAt).toLocaleDateString(activeLanguage || "de") : "—"}</strong></div></div>
+        <div class="watchlist-mobile-grid"><div><span class="muted small">${t("watchlist.initialPrice")}</span><strong>${watchlistCurrency(x.initialPrice, x.currency)}</strong></div><div><span class="muted small">${t("watchlist.currentPrice")}</span><strong>${watchlistCurrency(x.currentPrice, x.currency)}</strong></div><div><span class="muted small">${t("watchlist.targetPrice")}</span><strong>${x.targetPrice ? `${x.targetDirection === "below" ? "≤" : "≥"} ${watchlistCurrency(x.targetPrice, x.currency)}` : "—"}</strong></div><div><span class="muted small">${t("watchlist.added")}</span><strong>${x.addedAt ? formatDate(x.addedAt) : "—"}</strong></div></div>
         ${x.note ? `<p class="watchlist-mobile-note">${watchlistEscapeHtml(x.note)}</p>` : ""}
         <div class="watchlist-mobile-actions"><button class="btn btn-ghost" onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')">${t("watchlist.edit")}</button><button class="btn btn-ghost" onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')">${t("watchlist.remove")}</button></div>
       </article>`;
@@ -3460,7 +3517,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           );
           const data = await res.json();
           if (!res.ok)
-            throw new Error(data.error || t("watchlist.saveFailed"));
+            throw new Error(apiErrorMessage(data) || t("watchlist.saveFailed"));
           closeWatchlistModal();
           await fetchWatchlist();
           showToast(
@@ -3485,7 +3542,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           );
           const data = await res.json();
           if (!res.ok)
-            throw new Error(data.error || t("watchlist.removeFailed"));
+            throw new Error(apiErrorMessage(data) || t("watchlist.removeFailed"));
           await fetchWatchlist();
           showToast(t("watchlist.removedToast", "{ticker} entfernt.").replace("{ticker}", ticker), "success");
         } catch (e) {
@@ -4442,7 +4499,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         grid.innerHTML = keys
           .map((k) => {
             const [yr, mo] = k.split("-").map(Number);
-            const monthName = new Date(yr, mo - 1, 1).toLocaleString(activeLanguage || "de-DE", {
+            const monthName = formatDate(new Date(yr, mo - 1, 1), {
               month: "long",
             });
             const entries = monthly[k].holdings || [];
@@ -4539,7 +4596,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         if (value < 1000) {
           return (
             "€" +
-            value.toLocaleString("de-DE", {
+            formatNumber(value, {
               maximumFractionDigits: 0,
             })
           );
@@ -4548,7 +4605,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         if (value < 10000) {
           return (
             "€" +
-            (value / 1000).toLocaleString("de-DE", {
+            formatNumber(value / 1000, {
               maximumFractionDigits: 1,
             }) +
             "k"
@@ -4557,7 +4614,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
 
         return (
           "€" +
-          (value / 1000).toLocaleString("de-DE", {
+          formatNumber(value / 1000, {
             maximumFractionDigits: 0,
           }) +
           "k"
@@ -5151,7 +5208,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         if (value == null || !Number.isFinite(Number(value))) return "—";
 
         try {
-          return new Intl.NumberFormat("de-DE", {
+          return new Intl.NumberFormat(getFormattingLocale(), {
             style: "currency",
             currency: currency || "USD",
             minimumFractionDigits: digits,
@@ -5168,7 +5225,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         const parts = value.split("-");
         if (parts.length !== 3) return value;
 
-        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        // Construct from components to avoid timezone shifts for date-only API values.
+        const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return formatDate(date);
       }
 
       function predConfidenceLabel(value) {
@@ -5199,8 +5258,8 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           .then((r) => r.json())
           .then((data) => {
             $("pred-loading").style.display = "none";
-            if (data.error) {
-              $("pred-error-msg").textContent = data.error;
+            if (data.error || data.errorCode) {
+              $("pred-error-msg").textContent = apiErrorMessage(data, t("predictor.error", "Request failed."));
               $("pred-error").style.display = "flex";
               return;
             }
@@ -5628,7 +5687,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
 
     <!-- Datum -->
     <div class="upcoming-date">
-      <div>${u.nextDate.toLocaleDateString("de-DE", { month: "short" }).toUpperCase()}</div>
+      <div>${formatDate(u.nextDate, { month: "short" }).toUpperCase()}</div>
       <strong>${String(u.nextDate.getDate()).padStart(2, "0")}</strong>
     </div>
 
@@ -6544,7 +6603,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           });
           const data = await res.json();
           if (!res.ok) {
-            $("ge-error").textContent = data.error || t("goals.saveError", "Error {status}").replace("{status}", res.status);
+            $("ge-error").textContent = apiErrorMessage(data) || t("goals.saveError", "Error {status}").replace("{status}", res.status);
             return;
           }
 
@@ -6589,7 +6648,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           if (isUSD) {
             el.textContent =
               "$" +
-              cur.toLocaleString("en-US", {
+              formatNumber(cur, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               });
@@ -6766,11 +6825,11 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           <div class="settings-field">
             <label class="modal-label" id="settings-currency-label" for="currency-select" data-i18n="settings.currency">Portfolio-Währung</label>
             <select class="modal-input" id="currency-select" aria-label="Portfolio-Währung" data-i18n-aria-label="settings.currency">
-              <option value="auto">Automatisch</option>
-              <option value="EUR">EUR – Euro</option>
-              <option value="USD">USD – US-Dollar</option>
-              <option value="GBP">GBP – Britisches Pfund</option>
-              <option value="CHF">CHF – Schweizer Franken</option>
+              <option value="auto" data-i18n="settings.automatic">Automatisch</option>
+              <option value="EUR" data-i18n="settings.currencyEUR">EUR – Euro</option>
+              <option value="USD" data-i18n="settings.currencyUSD">USD – US-Dollar</option>
+              <option value="GBP" data-i18n="settings.currencyGBP">GBP – Britisches Pfund</option>
+              <option value="CHF" data-i18n="settings.currencyCHF">CHF – Schweizer Franken</option>
             </select>
             <div class="muted small" id="currency-setting-hint" data-i18n="settings.currencyHint">Die Werte werden aus den Originalwährungen der Wertpapiere umgerechnet.</div>
           </div>

@@ -1541,9 +1541,9 @@ def api_settings():
             else preference.upper()
         )
         if preference != "auto" and preference.upper() not in SUPPORTED_CURRENCIES:
-            return jsonify({"error": "Nicht unterstützte Währung."}), 400
+            return jsonify({"errorCode": "unsupported_currency"}), 400
         if currency not in SUPPORTED_CURRENCIES:
-            return jsonify({"error": "Nicht unterstützte erkannte Währung."}), 400
+            return jsonify({"errorCode": "unsupported_detected_currency"}), 400
         settings["currencyPreference"] = "auto" if preference == "auto" else preference.upper()
         settings["currency"] = currency
 
@@ -1558,16 +1558,16 @@ def api_settings():
         if DEFAULT_LANGUAGE not in available_languages:
             available_languages.insert(0, DEFAULT_LANGUAGE)
         if preference != "auto" and preference not in available_languages:
-            return jsonify({"error": "Nicht unterstützte Spracheinstellung."}), 400
+            return jsonify({"errorCode": "unsupported_language_preference"}), 400
         if language not in available_languages:
-            return jsonify({"error": "Nicht unterstützte erkannte Sprache."}), 400
+            return jsonify({"errorCode": "unsupported_detected_language"}), 400
         settings["languagePreference"] = preference
         settings["language"] = language
 
     try:
         save_app_settings(settings)
     except OSError:
-        return jsonify({"error": "Einstellungen konnten nicht gespeichert werden."}), 500
+        return jsonify({"errorCode": "settings_save_failed"}), 500
 
     if "currencyPreference" in body:
         _clear_portfolio_cache()
@@ -1678,19 +1678,19 @@ def api_watchlist_add():
     body = request.get_json(silent=True) or {}
     ticker = str(body.get("ticker", "")).strip().upper()
     if not ticker or not re.fullmatch(r"[A-Z0-9.^=_-]{1,24}", ticker):
-        return jsonify({"error": "Bitte einen gültigen Ticker eingeben."}), 400
+        return jsonify({"errorCode": "ticker_required"}), 400
 
     items = load_watchlist()
     if any(str(x.get("ticker", "")).upper() == ticker for x in items):
-        return jsonify({"error": f"{ticker} ist bereits auf der Watchlist."}), 409
+        return jsonify({"errorCode": "watchlist_duplicate", "ticker": ticker}), 409
 
     try:
         quote = _watchlist_quote(ticker)
         if quote["price"] is None or quote["price"] <= 0:
-            return jsonify({"error": f"Für {ticker} konnte kein gültiger Kurs abgerufen werden."}), 400
+            return jsonify({"errorCode": "quote_unavailable", "ticker": ticker}), 400
     except Exception as e:
         app.logger.warning("Watchlist add quote failed for %s: %r", ticker, e)
-        return jsonify({"error": f"Kursdaten für {ticker} konnten nicht abgerufen werden."}), 400
+        return jsonify({"errorCode": "quote_unavailable", "ticker": ticker}), 400
 
     target_raw = body.get("targetPrice")
     try:
@@ -1698,7 +1698,7 @@ def api_watchlist_add():
         if target_price is not None and target_price <= 0:
             raise ValueError()
     except (TypeError, ValueError):
-        return jsonify({"error": "Kursziel muss größer als 0 sein."}), 400
+        return jsonify({"errorCode": "target_price_invalid"}), 400
 
     entry = {
         "ticker": ticker,
@@ -1722,7 +1722,7 @@ def api_watchlist_update(ticker):
     items = load_watchlist()
     item = next((x for x in items if str(x.get("ticker", "")).upper() == ticker), None)
     if item is None:
-        return jsonify({"error": f"{ticker} nicht gefunden."}), 404
+        return jsonify({"errorCode": "ticker_not_found", "ticker": ticker}), 404
 
     if "note" in body:
         item["note"] = str(body.get("note", "")).strip()[:500]
@@ -1734,7 +1734,7 @@ def api_watchlist_update(ticker):
                 raise ValueError()
             item["targetPrice"] = value
         except (TypeError, ValueError):
-            return jsonify({"error": "Kursziel muss größer als 0 sein."}), 400
+            return jsonify({"errorCode": "target_price_invalid"}), 400
     if "targetDirection" in body:
         item["targetDirection"] = "below" if body["targetDirection"] == "below" else "above"
 
@@ -1748,7 +1748,7 @@ def api_watchlist_delete(ticker):
     items = load_watchlist()
     updated = [x for x in items if str(x.get("ticker", "")).upper() != ticker]
     if len(updated) == len(items):
-        return jsonify({"error": f"{ticker} nicht gefunden."}), 404
+        return jsonify({"errorCode": "ticker_not_found", "ticker": ticker}), 404
     save_watchlist(updated)
     return jsonify({"deleted": ticker})
 
@@ -1767,27 +1767,27 @@ def api_holdings_add():
     try:
         body = request.get_json(force=True) or {}
     except Exception:
-        return jsonify({"error": "Ungültige Datenübertragung."}), 400
+        return jsonify({"errorCode": "invalid_payload"}), 400
 
     ticker = str(body.get("ticker", "")).strip().upper()
     if not ticker:
-        return jsonify({"error": "Ticker fehlt."}), 400
+        return jsonify({"errorCode": "ticker_required"}), 400
     bank = str(body.get("bank", "")).strip()
     if not bank_exists(bank):
-        return jsonify({"error": "Bitte eine gültige Bank aus banks.json auswählen"}), 400
+        return jsonify({"errorCode": "bank_invalid"}), 400
     isin = str(body.get("isin", "") or "").strip().upper()
     if isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", isin):
-        return jsonify({"error": "Ungültiges ISIN-Format."}), 400
+        return jsonify({"errorCode": "isin_invalid"}), 400
     try:
         shares = float(body.get("shares", 0))
         avg_cost = float(body.get("avgCost", 0))
     except (TypeError, ValueError):
-        return jsonify({"error": "Stückzahl und Durchschnittskosten müssen Zahlen sein."}), 400
+        return jsonify({"errorCode": "holding_values_not_numeric"}), 400
 
     if shares <= 0:
-        return jsonify({"error": "Die Stückzahl muss größer als 0 sein."}), 400
+        return jsonify({"errorCode": "shares_invalid"}), 400
     if avg_cost < 0:
-        return jsonify({"error": "Die Durchschnittskosten dürfen nicht negativ sein."}), 400
+        return jsonify({"errorCode": "average_cost_invalid"}), 400
 
     holdings = load_holdings()
     if any(
@@ -1795,22 +1795,22 @@ def api_holdings_add():
     h.get("bank", "").strip().lower() == bank.lower()
     for h in holdings
 ):
-        return jsonify({"error": f"{ticker} ist bereits im Depot vorhanden."}), 409
+        return jsonify({"errorCode": "holding_duplicate", "ticker": ticker}), 409
 
     # Validate ticker through yfinance. CASH is not a supported portfolio asset.
     if ticker == "CASH":
-        return jsonify({"error": "Bargeldpositionen werden nicht unterstützt. Bitte nur Aktien oder ETFs hinzufügen."}), 400
+        return jsonify({"errorCode": "cash_not_supported"}), 400
 
     warning = None
     try:
         info = yf.Ticker(ticker).info or {}
         if not info.get("symbol") and not info.get("shortName"):
-            warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
+            warning = {"code": "ticker_unverified", "ticker": ticker}
     except Exception:
-        warning = f"Der Ticker {ticker} konnte nicht überprüft werden. Er wurde trotzdem hinzugefügt."
+        warning = {"code": "ticker_unverified", "ticker": ticker}
     avg_cost_eur = convert_currency(avg_cost, get_portfolio_currency(), "EUR")
     if avg_cost_eur is None:
-        return jsonify({"error": "Wechselkurs für Anschaffungskosten nicht verfügbar."}), 503
+        return jsonify({"errorCode": "fx_unavailable"}), 503
     new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost_eur}
     holdings.append(new_holding)
     save_holdings(holdings)
@@ -1818,7 +1818,8 @@ def api_holdings_add():
 
     resp = dict(new_holding)
     if warning:
-        resp["warning"] = warning
+        resp["warningCode"] = warning["code"]
+        resp["warningParams"] = {"ticker": warning["ticker"]}
     return jsonify(resp), 201
 
 
@@ -1842,20 +1843,20 @@ def api_holdings_update(ticker):
     )
 
     if idx is None:
-        return jsonify({"error": f"{ticker} bei {bank} wurde nicht gefunden."}), 404
+        return jsonify({"errorCode": "holding_not_found", "ticker": ticker, "bank": bank}), 404
 
     h = holdings[idx]
 
     if "isin" in body:
         new_isin = str(body.get("isin", "") or "").strip().upper()
         if new_isin and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", new_isin):
-            return jsonify({"error": "Ungültiges ISIN-Format."}), 400
+            return jsonify({"errorCode": "isin_invalid"}), 400
         h["isin"] = new_isin
 
     if "bank" in body:
         new_bank = str(body["bank"]).strip()
         if not bank_exists(new_bank):
-            return jsonify({"error": "Bitte eine gültige Bank aus banks.json auswählen"}), 400
+            return jsonify({"errorCode": "bank_invalid"}), 400
 
         # Prüfen, ob die Kombination ticker + neue Bank bereits existiert
         if any(
@@ -1865,7 +1866,7 @@ def api_holdings_update(ticker):
             for i, other in enumerate(holdings)
         ):
             return jsonify({
-                "error": f"{ticker} bei {new_bank} ist bereits im Depot vorhanden."
+                "errorCode": "holding_duplicate", "ticker": ticker, "bank": new_bank
             }), 409
 
         h["bank"] = new_bank
@@ -1874,16 +1875,16 @@ def api_holdings_update(ticker):
         try:
             h["shares"] = float(body["shares"])
         except (TypeError, ValueError):
-            return jsonify({"error": "Ungültige Stückzahl."}), 400
+            return jsonify({"errorCode": "shares_invalid"}), 400
 
     if "avgCost" in body:
         try:
             incoming_avg_cost = float(body["avgCost"])
         except (TypeError, ValueError):
-            return jsonify({"error": "Ungültige Durchschnittskosten."}), 400
+            return jsonify({"errorCode": "average_cost_invalid"}), 400
         avg_cost_eur = convert_currency(incoming_avg_cost, get_portfolio_currency(), "EUR")
         if avg_cost_eur is None:
-            return jsonify({"error": "Wechselkurs für Anschaffungskosten nicht verfügbar."}), 503
+            return jsonify({"errorCode": "fx_unavailable"}), 503
         h["avgCost"] = avg_cost_eur
 
     holdings[idx] = h
@@ -1910,7 +1911,7 @@ def api_holdings_delete(ticker):
     ]
 
     if len(new_holdings) == len(holdings):
-        return jsonify({"error": f"{ticker} bei {bank} wurde nicht gefunden."}), 404
+        return jsonify({"errorCode": "holding_not_found", "ticker": ticker, "bank": bank}), 404
 
     save_holdings(new_holdings)
     _clear_portfolio_cache()
@@ -1953,10 +1954,10 @@ def api_predict(ticker):
 
     except Exception as e:
         print(f"[PREDICT DEBUG] {ticker}: {repr(e)}", flush=True)
-        return jsonify({"error": f"Keine Daten für {ticker} abrufbar."}), 400
+        return jsonify({"errorCode": "price_history_unavailable", "ticker": ticker}), 400
 
     if divs is None or divs.empty:
-        return jsonify({"error": f"Keine Dividendenhistorie für {ticker} verfügbar."}), 404
+        return jsonify({"errorCode": "dividend_history_unavailable", "ticker": ticker}), 404
 
     price = _price(info)
     if price is not None and currency_raw == "GBp":
@@ -2091,28 +2092,28 @@ def api_banks_save():
     body = request.get_json(silent=True) or {}
     entries = body.get("banks")
     if not isinstance(entries, list):
-        return jsonify({"error": "Ungültige Bankdaten"}), 400
+        return jsonify({"errorCode": "bank_data_invalid"}), 400
     result, seen = [], set()
     for item in entries:
-        if not isinstance(item, dict): return jsonify({"error": "Ungültiger Bankeintrag"}), 400
+        if not isinstance(item, dict): return jsonify({"errorCode": "bank_entry_invalid"}), 400
         name = str(item.get("name", "")).strip()
-        if not name: return jsonify({"error": "Bankname fehlt"}), 400
+        if not name: return jsonify({"errorCode": "bank_name_required"}), 400
         key = name.casefold()
-        if key in seen: return jsonify({"error": f"Bank {name} ist mehrfach eingetragen"}), 400
+        if key in seen: return jsonify({"errorCode": "bank_duplicate", "bank": name}), 400
         seen.add(key)
         try: allowance = float(item.get("taxAllowance"))
-        except (TypeError, ValueError): return jsonify({"error": f"Ungültiger Steuerfreibetrag für {name}"}), 400
-        if not 0 <= allowance <= 1000000: return jsonify({"error": f"Ungültiger Steuerfreibetrag für {name}"}), 400
+        except (TypeError, ValueError): return jsonify({"errorCode": "tax_allowance_invalid", "bank": name}), 400
+        if not 0 <= allowance <= 1000000: return jsonify({"errorCode": "tax_allowance_invalid", "bank": name}), 400
         result.append({"name": name, "taxAllowance": allowance})
     configured = {x["name"].casefold() for x in result}
     used = {str(h.get("bank", "")).strip().casefold() for h in load_holdings() if str(h.get("bank", "")).strip()}
     removed = sorted(used - configured)
     if removed:
-        return jsonify({"error": "Diese Bank ist noch Wertpapieren zugeordnet und kann nicht gelöscht werden: " + ", ".join(removed)}), 409
+        return jsonify({"errorCode": "bank_in_use", "securities": removed}), 409
     try: save_banks(result)
     except Exception:
         app.logger.exception("Fehler beim Speichern von banks.json")
-        return jsonify({"error": "Speichern fehlgeschlagen"}), 500
+        return jsonify({"errorCode": "save_failed"}), 500
     return jsonify({"banks": result, "totalTaxAllowance": sum(x["taxAllowance"] for x in result)})
 
 @app.route("/api/income")
@@ -2204,7 +2205,7 @@ def _calendar_translation(language: str) -> dict:
 def calendar_dividends_ics(token):
     expected = _load_calendar_token()
     if not secrets.compare_digest(token, expected):
-        return jsonify({"error": "Nicht autorisiert"}), 404
+        return jsonify({"errorCode": "unauthorized"}), 404
 
     language = str(request.args.get("lang", DEFAULT_LANGUAGE)).strip().lower()
     if language not in get_available_languages():
@@ -2320,7 +2321,7 @@ def api_performance_treemap():
     """Historical price performance per holding for the portfolio treemap."""
     period = (request.args.get("period") or "1d").lower()
     if period not in ("1d", "1m", "ytd", "1y"):
-        return jsonify({"error": "Ungültiger Zeitraum"}), 400
+        return jsonify({"errorCode": "period_invalid"}), 400
 
     cache_key = f"perf_treemap_{get_portfolio_currency()}_{period}"
     cached = _cget(cache_key)
@@ -2423,7 +2424,7 @@ def api_financials(ticker):
         t    = yf.Ticker(ticker)
         info = t.info or {}
     except Exception:
-        return jsonify({"error": "fetch_failed", "message": f"Daten für {ticker} konnten nicht abgerufen werden."})
+        return jsonify({"errorCode": "fetch_failed", "ticker": ticker})
 
     # ── ETF detection ──────────────────────────────────────────────────────────
     quote_type = (info.get("quoteType") or "").upper()
@@ -2747,24 +2748,24 @@ def api_goal_post():
     try:
         body = request.get_json(force=True) or {}
     except Exception:
-        return jsonify({"error": "Ungültige Datenübertragung."}), 400
+        return jsonify({"errorCode": "invalid_payload"}), 400
 
     try:
         goal = float(body.get("goal", 24000))
     except (TypeError, ValueError):
-        return jsonify({"error": "Das Jahresziel muss eine Zahl sein."}), 400
+        return jsonify({"errorCode": "yearly_goal_not_numeric"}), 400
 
     if goal <= 0:
-        return jsonify({"error": "Das Jahresziel muss größer als 0 sein."}), 400
+        return jsonify({"errorCode": "yearly_goal_invalid"}), 400
 
     raw_ms = body.get("milestones", _GOAL_DEFAULTS["milestones"])
     try:
         milestones = [float(x) for x in raw_ms]
     except (TypeError, ValueError):
-        return jsonify({"error": "Die Meilensteine müssen als Zahlenliste angegeben werden."}), 400
+        return jsonify({"errorCode": "milestones_invalid"}), 400
 
     if len(milestones) != 4:
-        return jsonify({"error": "Es müssen genau vier Meilensteine angegeben werden."}), 400
+        return jsonify({"errorCode": "milestones_count_invalid"}), 400
 
     currency = get_portfolio_currency()
     # Persist the entered numbers unchanged: the goal is always denominated
