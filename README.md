@@ -252,6 +252,7 @@ Market data and financial information depend on the availability and accuracy of
 - **HTTP requests:** Requests
 - **Configuration:** python-dotenv
 - **Deployment:** Docker
+- **QR codes:** QRCode.js (CDNJS)
 
 ## Installation
 
