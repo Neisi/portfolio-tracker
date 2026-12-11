@@ -28,6 +28,10 @@ os.makedirs(DATA_DIR, exist_ok=True)
 
 HOLDINGS_FILE = os.path.join(DATA_DIR, "holdings.json")
 WATCHLIST_FILE = os.path.join(DATA_DIR, "watchlist.json")
+BENCHMARKS_FILE = os.path.join(DATA_DIR, "benchmarks.json")
+if not os.path.exists(BENCHMARKS_FILE):
+    with open(BENCHMARKS_FILE, "w", encoding="utf-8") as _benchmarks_file:
+        json.dump([], _benchmarks_file)
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 SUPPORTED_CURRENCIES = {"EUR", "USD", "GBP", "CHF"}
 TRANSLATIONS_DIR = os.path.join(BASE_DIR, "static", "translations")
@@ -248,6 +252,37 @@ def save_holdings(holdings: list) -> None:
         with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
             json.dump(holdings, f, indent=2)
         os.replace(tmp_path, HOLDINGS_FILE)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def load_benchmarks() -> list:
+    """Load configured market benchmarks; a missing file means no benchmarks."""
+    try:
+        with open(BENCHMARKS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, list):
+            return []
+        return [
+            item for item in data
+            if isinstance(item, dict)
+            and re.fullmatch(r"[A-Z0-9.^=_-]{1,30}", str(item.get("ticker", "")).upper())
+        ]
+    except (OSError, ValueError, TypeError):
+        return []
+
+
+def save_benchmarks(benchmarks: list) -> None:
+    """Atomically persist benchmark configuration in the Docker data volume."""
+    tmp_fd, tmp_path = tempfile.mkstemp(dir=DATA_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+            json.dump(benchmarks, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, BENCHMARKS_FILE)
     except Exception:
         try:
             os.unlink(tmp_path)
@@ -1574,6 +1609,105 @@ def api_settings():
     return jsonify(settings)
 
 
+def _resolve_benchmark_name(ticker: str) -> str:
+    """Resolve a Yahoo Finance ticker to a human-readable instrument name."""
+    try:
+        info = yf.Ticker(ticker).info or {}
+        for field in ("longName", "shortName", "displayName", "name"):
+            value = str(info.get(field) or "").strip()
+            if value and value.upper() != ticker.upper():
+                return value[:80]
+    except Exception as exc:
+        print(f"[BENCHMARK] Name lookup failed for {ticker}: {exc}", flush=True)
+    return ticker
+
+
+@app.route("/api/benchmarks", methods=["GET", "POST"])
+def api_benchmarks():
+    """List configured benchmarks or add a new ticker."""
+    if request.method == "GET":
+        benchmarks = load_benchmarks()
+        changed = False
+        for item in benchmarks:
+            ticker = str(item.get("ticker") or "").strip().upper()
+            current_name = str(item.get("name") or "").strip()
+            if ticker and (not current_name or current_name.upper() == ticker):
+                resolved_name = _resolve_benchmark_name(ticker)
+                if resolved_name != current_name:
+                    item["name"] = resolved_name
+                    changed = True
+        if changed:
+            try:
+                save_benchmarks(benchmarks)
+            except OSError:
+                pass
+        return jsonify({"benchmarks": benchmarks})
+
+    body = request.get_json(silent=True) or {}
+    ticker = str(body.get("ticker") or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9.^=_-]{1,30}", ticker):
+        return jsonify({"errorCode": "benchmark_ticker_invalid"}), 400
+
+    benchmarks = load_benchmarks()
+    if any(item.get("ticker", "").upper() == ticker for item in benchmarks):
+        return jsonify({"errorCode": "benchmark_ticker_exists"}), 409
+
+    supplied_name = str(body.get("name") or "").strip()
+    name = supplied_name[:80] if supplied_name else _resolve_benchmark_name(ticker)
+    benchmarks.append({"ticker": ticker, "name": name, "active": True})
+    try:
+        save_benchmarks(benchmarks)
+    except OSError:
+        return jsonify({"errorCode": "benchmarks_save_failed"}), 500
+    _cache.pop(f"benchmark_history_{ticker}", None)
+    for key in list(_cache):
+        if key.startswith("perf_comparison_"):
+            _cache.pop(key, None)
+    return jsonify({"benchmark": benchmarks[-1], "benchmarks": benchmarks}), 201
+
+
+@app.route("/api/benchmarks/<path:ticker>", methods=["PUT", "DELETE"])
+def api_benchmark_item(ticker):
+    """Update or remove a configured benchmark."""
+    ticker = str(ticker or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9.^=_-]{1,30}", ticker):
+        return jsonify({"errorCode": "benchmark_ticker_invalid"}), 400
+
+    benchmarks = load_benchmarks()
+    index = next((i for i, item in enumerate(benchmarks)
+                  if item.get("ticker", "").upper() == ticker), None)
+    if index is None:
+        return jsonify({"errorCode": "benchmark_not_found"}), 404
+
+    if request.method == "DELETE":
+        removed = benchmarks.pop(index)
+    else:
+        body = request.get_json(silent=True) or {}
+        if "name" in body:
+            name = str(body.get("name") or "").strip()
+            if not name:
+                return jsonify({"errorCode": "benchmark_name_invalid"}), 400
+            benchmarks[index]["name"] = name[:80]
+        if "active" in body:
+            if not isinstance(body["active"], bool):
+                return jsonify({"errorCode": "benchmark_active_invalid"}), 400
+            benchmarks[index]["active"] = body["active"]
+        removed = None
+
+    try:
+        save_benchmarks(benchmarks)
+    except OSError:
+        return jsonify({"errorCode": "benchmarks_save_failed"}), 500
+
+    _cache.pop(f"benchmark_history_{ticker}", None)
+    for key in list(_cache):
+        if key.startswith("perf_comparison_"):
+            _cache.pop(key, None)
+    if request.method == "DELETE":
+        return jsonify({"deleted": ticker, "benchmarks": benchmarks})
+    return jsonify({"benchmark": benchmarks[index], "benchmarks": benchmarks})
+
+
 @app.route("/api/portfolio")
 def api_portfolio():
     return jsonify(_portfolio())
@@ -2315,6 +2449,196 @@ def api_performance():
     _cset(cache_key, result)
     return jsonify(result)
 
+
+
+def _comparison_period_start(period: str):
+    today = date.today()
+    if period == "1m":
+        return today - timedelta(days=31), "3mo"
+    if period == "3m":
+        return today - timedelta(days=93), "6mo"
+    if period == "6m":
+        return today - timedelta(days=186), "1y"
+    if period == "ytd":
+        return date(today.year, 1, 1), "1y"
+    if period == "1y":
+        return today - timedelta(days=366), "2y"
+    if period == "5y":
+        return today - timedelta(days=365 * 5 + 2), "max"
+    return date(1900, 1, 1), "max"
+
+
+def _history_close(ticker: str, period: str):
+    """Fetch dividend-adjusted daily closes; return a date-indexed Series."""
+    import pandas as pd
+    history = yf.Ticker(ticker).history(period=period, interval="1d", auto_adjust=True)
+    if history is None or history.empty or "Close" not in history:
+        return pd.Series(dtype="float64")
+    values = history["Close"].dropna().astype(float)
+    if values.empty:
+        return values
+    values.index = pd.to_datetime(values.index).tz_localize(None).normalize()
+    return values[~values.index.duplicated(keep="last")].sort_index()
+
+
+def _historical_usd_per_currency(currency: str, period: str, cache: dict):
+    """Historical USD value of one currency unit (USD itself is always 1)."""
+    import pandas as pd
+    currency = str(currency or "USD").strip().upper()
+    if currency == "GBP":
+        pair = "GBPUSD=X"
+    elif currency == "CHF":
+        pair = "CHFUSD=X"
+    elif currency == "EUR":
+        pair = "EURUSD=X"
+    elif currency == "USD":
+        return None
+    else:
+        raise ValueError(f"Unsupported currency: {currency}")
+    if pair not in cache:
+        cache[pair] = _history_close(pair, period)
+    return cache[pair]
+
+
+@app.route("/api/performance/comparison")
+def api_performance_comparison():
+    """Compare current holdings (held constant retrospectively) with active benchmarks."""
+    import pandas as pd
+    period = (request.args.get("period") or "1y").lower()
+    if period not in ("1m", "3m", "6m", "ytd", "1y", "5y", "all"):
+        return jsonify({"errorCode": "period_invalid"}), 400
+    currency = get_portfolio_currency()
+    cache_key = f"perf_comparison_{currency}_{period}"
+    cached = None if request.args.get("refresh") == "1" else _cget(cache_key)
+    if cached:
+        return jsonify(cached)
+
+    benchmarks = [b for b in load_benchmarks() if b.get("active", True)]
+    if not benchmarks:
+        return jsonify({"period": period, "currency": currency, "labels": [], "datasets": [], "message": "no_active_benchmarks"})
+
+    start_date, yf_period = _comparison_period_start(period)
+    fx_cache = {}
+    series_by_name = {}
+    errors = []
+
+    # Simulated portfolio: today's share counts are held constant throughout the period.
+    grouped = {}
+    for holding in load_holdings():
+        ticker = str(holding.get("ticker") or "").strip().upper()
+        shares = float(holding.get("shares") or 0)
+        if not ticker or shares <= 0:
+            continue
+        grouped.setdefault(ticker, {"shares": 0.0, "currency": None})
+        grouped[ticker]["shares"] += shares
+
+    current_port = _portfolio()
+    currencies = {str(h.get("ticker", "")).upper(): h.get("currency", "USD") for h in current_port.get("holdings", [])}
+    portfolio_components = {}
+    for ticker, item in grouped.items():
+        try:
+            raw_currency = str(currencies.get(ticker) or "USD").strip()
+            scale = 0.01 if raw_currency == "GBp" else 1.0
+            native_currency = "GBP" if raw_currency == "GBp" else raw_currency.upper()
+            prices = _history_close(ticker, yf_period)
+            if prices.empty:
+                errors.append(ticker)
+                continue
+            values = prices * item["shares"] * scale
+            if native_currency != currency:
+                source_usd = _historical_usd_per_currency(native_currency, yf_period, fx_cache)
+                target_usd = _historical_usd_per_currency(currency, yf_period, fx_cache)
+                if source_usd is None:
+                    source_usd = pd.Series(1.0, index=values.index)
+                if target_usd is None:
+                    target_usd = pd.Series(1.0, index=values.index)
+                fx = pd.concat([source_usd.rename("source"), target_usd.rename("target")], axis=1, sort=False).sort_index().ffill()
+                fx = fx.reindex(values.index).ffill().dropna()
+                values = values.reindex(fx.index) * fx["source"] / fx["target"]
+            portfolio_components[ticker] = values.rename(ticker)
+        except Exception as exc:
+            print(f"[BENCHMARK] Portfolio history failed for {ticker}: {exc}", flush=True)
+            errors.append(ticker)
+
+    if portfolio_components:
+        portfolio_frame = pd.concat(portfolio_components.values(), axis=1, sort=False).sort_index().ffill()
+        portfolio_values = portfolio_frame.sum(axis=1, min_count=1).dropna()
+        if not portfolio_values.empty:
+            series_by_name["portfolio"] = ("Portfolio (current holdings)", portfolio_values)
+
+    names_changed = False
+    for benchmark in benchmarks:
+        ticker = str(benchmark.get("ticker") or "").strip().upper()
+        if not ticker:
+            continue
+        try:
+            instrument = yf.Ticker(ticker)
+            info = instrument.info or {}
+            current_name = str(benchmark.get("name") or "").strip()
+            if not current_name or current_name.upper() == ticker:
+                resolved_name = next((str(info.get(field) or "").strip() for field in ("longName", "shortName", "displayName", "name") if str(info.get(field) or "").strip() and str(info.get(field) or "").strip().upper() != ticker), ticker)
+                if resolved_name != current_name:
+                    benchmark["name"] = resolved_name[:80]
+                    names_changed = True
+            raw_currency = str(info.get("currency") or "USD").strip()
+            scale = 0.01 if raw_currency == "GBp" else 1.0
+            native_currency = "GBP" if raw_currency == "GBp" else raw_currency.upper()
+            prices = _history_close(ticker, yf_period)
+            if prices.empty:
+                errors.append(ticker)
+                continue
+            values = prices * scale
+            if native_currency != currency:
+                source_usd = _historical_usd_per_currency(native_currency, yf_period, fx_cache)
+                target_usd = _historical_usd_per_currency(currency, yf_period, fx_cache)
+                if source_usd is None:
+                    source_usd = pd.Series(1.0, index=values.index)
+                if target_usd is None:
+                    target_usd = pd.Series(1.0, index=values.index)
+                fx = pd.concat([source_usd.rename("source"), target_usd.rename("target")], axis=1, sort=False).sort_index().ffill()
+                fx = fx.reindex(values.index).ffill().dropna()
+                values = values.reindex(fx.index) * fx["source"] / fx["target"]
+            series_by_name[ticker] = (benchmark.get("name") or ticker, values)
+        except Exception as exc:
+            print(f"[BENCHMARK] History failed for {ticker}: {exc}", flush=True)
+            errors.append(ticker)
+
+    if names_changed:
+        try:
+            save_benchmarks(benchmarks)
+        except OSError:
+            pass
+
+    if not series_by_name:
+        result = {"period": period, "currency": currency, "labels": [], "datasets": [], "errors": errors, "message": "no_history_data"}
+        _cset(cache_key, result)
+        return jsonify(result)
+
+    # Align all lines to the same calendar and common start date, then normalize to 100.
+    frame = pd.concat({key: value[1] for key, value in series_by_name.items()}, axis=1, sort=False).sort_index().ffill()
+    frame = frame.loc[frame.index.date >= start_date].dropna(how="all")
+    first_common = frame.dropna().index.min() if not frame.dropna().empty else None
+    if first_common is not None:
+        frame = frame.loc[first_common:].dropna(how="any")
+    datasets = []
+    for key, (label, _) in series_by_name.items():
+        if key not in frame or frame[key].dropna().empty:
+            continue
+        values = frame[key].dropna()
+        base = float(values.iloc[0])
+        if base <= 0:
+            continue
+        normalized = (values / base * 100).round(3)
+        datasets.append({"key": key, "label": label, "data": [round(float(v), 3) if pd.notna(v) else None for v in normalized.reindex(frame.index)]})
+
+    result = {
+        "period": period, "currency": currency,
+        "labels": [idx.strftime("%Y-%m-%d") for idx in frame.index],
+        "datasets": datasets, "errors": sorted(set(errors)),
+        "simulation": True,
+    }
+    _cset(cache_key, result)
+    return jsonify(result)
 
 @app.route("/api/performance/treemap")
 def api_performance_treemap():

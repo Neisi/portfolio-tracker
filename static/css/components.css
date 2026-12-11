@@ -1034,3 +1034,33 @@ table tbody tr:hover {
 .watchlist-modal .modal-label { display:block; margin:12px 0 6px; font-size:12px; color:var(--muted2); }
 .watchlist-modal .modal-input { width:100%; }
 .watchlist-modal textarea { resize:vertical; }
+
+
+/* Portfolio benchmark manager */
+.benchmark-manager-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; }
+.benchmark-manager-hint { color:var(--muted); font-size:11px; font-weight:400; }
+.benchmark-add-form { display:flex; gap:10px; margin:14px 0; }
+.benchmark-add-form .search-input { flex:1; min-width:0; }
+.benchmark-list { display:flex; flex-direction:column; gap:8px; }
+.benchmark-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:rgba(255,255,255,.02); }
+.benchmark-row-main { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.benchmark-row-main strong { font-size:12px; }
+.benchmark-ticker { color:var(--muted); font:11px 'DM Mono',monospace; }
+.benchmark-row-actions { display:flex; align-items:center; gap:12px; }
+.benchmark-active-toggle { display:flex; align-items:center; gap:6px; color:var(--muted2); font-size:11px; white-space:nowrap; }
+.benchmark-empty { color:var(--muted); font-size:12px; padding:8px 2px; }
+.benchmark-feedback { min-height:16px; margin-top:8px; color:var(--green); font-size:11px; }
+.benchmark-feedback.is-error { color:var(--red); }
+.benchmark-delete { color:var(--red); font-size:19px; }
+@media (max-width:768px) { .benchmark-add-form { flex-direction:column; } .benchmark-add-form .btn-blue { width:100%; } .benchmark-row { align-items:flex-start; } .benchmark-row-actions { gap:6px; } }
+
+
+/* Portfolio vs. market comparison chart */
+.benchmark-comparison-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.benchmark-periods { display:flex; flex-wrap:wrap; gap:4px; }
+.benchmark-periods .pop-ticker { min-width:36px; }
+.benchmark-chart-note { color:var(--muted); font-size:11px; line-height:1.5; margin:8px 0 12px; }
+.benchmark-chart-status { color:var(--muted); font-size:12px; padding:8px 0; }
+.benchmark-chart-status[hidden] { display:none; }
+.benchmark-chart-wrap { height:320px; position:relative; }
+@media (max-width:768px) { .benchmark-comparison-title { align-items:flex-start; flex-direction:column; } .benchmark-chart-wrap { height:260px; } .benchmark-periods { width:100%; } }
