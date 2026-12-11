@@ -113,9 +113,10 @@
     border-bottom-color: var(--blue);
   }
 
-  .nav-icon {
-    display: none;
-  }
+.nav-icon,
+.nav-icon-svg {
+  display: none;
+}
 
   /* Main content */
   .main {

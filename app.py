@@ -30,7 +30,10 @@ HOLDINGS_FILE = os.path.join(DATA_DIR, "holdings.json")
 WATCHLIST_FILE = os.path.join(DATA_DIR, "watchlist.json")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 SUPPORTED_CURRENCIES = {"EUR", "USD", "GBP", "CHF"}
-_SETTINGS_DEFAULTS = {"currencyPreference": "auto", "currency": "EUR"}
+TRANSLATIONS_DIR = os.path.join(BASE_DIR, "static", "translations")
+DEFAULT_LANGUAGE = "de"
+_LANGUAGE_CODE_RE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$")
+_SETTINGS_DEFAULTS = {"currencyPreference": "auto", "currency": "EUR", "languagePreference": "auto", "language": DEFAULT_LANGUAGE}
 
 AV_BASE    = "https://www.alphavantage.co/query"
 # .env laden, falls vorhanden
@@ -253,20 +256,65 @@ def save_holdings(holdings: list) -> None:
         raise
 
 
+def get_available_languages() -> list:
+    """Discover available translations from <language-code>.json files."""
+    try:
+        os.makedirs(TRANSLATIONS_DIR, exist_ok=True)
+        languages = []
+        for filename in os.listdir(TRANSLATIONS_DIR):
+            if not filename.lower().endswith(".json"):
+                continue
+            code = filename[:-5].lower()
+            if not _LANGUAGE_CODE_RE.fullmatch(code):
+                continue
+            path = os.path.join(TRANSLATIONS_DIR, filename)
+            try:
+                with open(path, "r", encoding="utf-8") as translation_file:
+                    payload = json.load(translation_file)
+                if isinstance(payload, dict):
+                    languages.append(code)
+            except (OSError, ValueError):
+                app.logger.warning("Übersetzungsdatei übersprungen: %s", filename)
+        return sorted(set(languages))
+    except OSError:
+        app.logger.exception("Übersetzungsordner konnte nicht gelesen werden")
+        return [DEFAULT_LANGUAGE]
+
+
 def load_app_settings() -> dict:
-    """Load persisted app preferences; legacy installs default to auto/EUR."""
+    """Load persisted app preferences; legacy installs default to auto/EUR/German."""
     try:
         with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-        preference = str(data.get("currencyPreference", "auto")).upper()
-        currency = str(data.get("currency", "EUR")).upper()
-        if preference != "AUTO" and preference not in SUPPORTED_CURRENCIES:
-            preference = "AUTO"
-        if currency not in SUPPORTED_CURRENCIES:
-            currency = "EUR"
-        return {"currencyPreference": "auto" if preference == "AUTO" else preference, "currency": currency}
-    except (OSError, ValueError, AttributeError):
-        return dict(_SETTINGS_DEFAULTS)
+        if not isinstance(data, dict):
+            data = {}
+    except (OSError, ValueError, TypeError):
+        data = {}
+
+    currency_preference = str(data.get("currencyPreference", "auto")).upper()
+    currency = str(data.get("currency", "EUR")).upper()
+    if currency_preference != "AUTO" and currency_preference not in SUPPORTED_CURRENCIES:
+        currency_preference = "AUTO"
+    if currency not in SUPPORTED_CURRENCIES:
+        currency = "EUR"
+
+    available_languages = get_available_languages()
+    if DEFAULT_LANGUAGE not in available_languages:
+        available_languages.insert(0, DEFAULT_LANGUAGE)
+
+    language_preference = str(data.get("languagePreference", "auto")).lower()
+    language = str(data.get("language", DEFAULT_LANGUAGE)).lower()
+    if language_preference != "auto" and language_preference not in available_languages:
+        language_preference = "auto"
+    if language not in available_languages:
+        language = DEFAULT_LANGUAGE
+
+    return {
+        "currencyPreference": "auto" if currency_preference == "AUTO" else currency_preference,
+        "currency": currency,
+        "languagePreference": language_preference,
+        "language": language,
+    }
 
 
 def save_app_settings(data: dict) -> None:
@@ -1466,30 +1514,63 @@ def _logo_mime_type(path):
     return "application/octet-stream"
 
 
+@app.route("/api/languages")
+def api_languages():
+    """Return language codes backed by valid translation JSON files."""
+    languages = get_available_languages()
+    if DEFAULT_LANGUAGE not in languages:
+        languages.insert(0, DEFAULT_LANGUAGE)
+    return jsonify({"languages": languages, "default": DEFAULT_LANGUAGE})
+
+
 @app.route("/api/settings", methods=["GET", "POST"])
 def api_settings():
     if request.method == "GET":
         return jsonify(load_app_settings())
 
     body = request.get_json(silent=True) or {}
-    preference = str(body.get("currencyPreference", "auto")).strip().lower()
-    if preference == "auto":
-        currency = str(body.get("detectedCurrency", "EUR")).strip().upper()
-    else:
-        currency = preference.upper()
+    settings = load_app_settings()
 
-    if preference != "auto" and preference.upper() not in SUPPORTED_CURRENCIES:
-        return jsonify({"error": "Nicht unterstützte Währung."}), 400
-    if currency not in SUPPORTED_CURRENCIES:
-        return jsonify({"error": "Nicht unterstützte erkannte Währung."}), 400
+    # Update only the preferences supplied by the client. This keeps language
+    # and currency independent when either setting is changed.
+    if "currencyPreference" in body:
+        preference = str(body.get("currencyPreference", "auto")).strip().lower()
+        currency = (
+            str(body.get("detectedCurrency", "EUR")).strip().upper()
+            if preference == "auto"
+            else preference.upper()
+        )
+        if preference != "auto" and preference.upper() not in SUPPORTED_CURRENCIES:
+            return jsonify({"error": "Nicht unterstützte Währung."}), 400
+        if currency not in SUPPORTED_CURRENCIES:
+            return jsonify({"error": "Nicht unterstützte erkannte Währung."}), 400
+        settings["currencyPreference"] = "auto" if preference == "auto" else preference.upper()
+        settings["currency"] = currency
 
-    settings = {"currencyPreference": "auto" if preference == "auto" else preference.upper(), "currency": currency}
+    if "languagePreference" in body:
+        preference = str(body.get("languagePreference", "auto")).strip().lower()
+        language = (
+            str(body.get("detectedLanguage", "de")).strip().lower()
+            if preference == "auto"
+            else preference
+        )
+        available_languages = get_available_languages()
+        if DEFAULT_LANGUAGE not in available_languages:
+            available_languages.insert(0, DEFAULT_LANGUAGE)
+        if preference != "auto" and preference not in available_languages:
+            return jsonify({"error": "Nicht unterstützte Spracheinstellung."}), 400
+        if language not in available_languages:
+            return jsonify({"error": "Nicht unterstützte erkannte Sprache."}), 400
+        settings["languagePreference"] = preference
+        settings["language"] = language
+
     try:
         save_app_settings(settings)
     except OSError:
         return jsonify({"error": "Einstellungen konnten nicht gespeichert werden."}), 500
 
-    _clear_portfolio_cache()
+    if "currencyPreference" in body:
+        _clear_portfolio_cache()
     return jsonify(settings)
 
 
@@ -2071,8 +2152,52 @@ def api_calendar_subscription():
         except (OSError, ValueError, AttributeError):
             return jsonify({"exists": False})
 
-    calendar_path = url_for("calendar_dividends_ics", token=token)
-    return jsonify({"exists": True, "path": calendar_path})
+    language = str(request.args.get("lang", DEFAULT_LANGUAGE)).strip().lower()
+    available_languages = get_available_languages()
+    if language not in available_languages:
+        language = DEFAULT_LANGUAGE
+    calendar_path = url_for("calendar_dividends_ics", token=token, lang=language)
+    return jsonify({"exists": True, "path": calendar_path, "language": language})
+
+
+def _merge_translation_dicts(base: dict, overrides: dict) -> dict:
+    """Recursively merge translations; missing or blank values keep the base text."""
+    result = dict(base) if isinstance(base, dict) else {}
+    if not isinstance(overrides, dict):
+        return result
+    for key, value in overrides.items():
+        if isinstance(value, dict):
+            result[key] = _merge_translation_dicts(result.get(key, {}), value)
+        elif value is not None and not (isinstance(value, str) and not value.strip()):
+            result[key] = value
+    return result
+
+
+def _load_translation_payload(language: str) -> dict:
+    """Load one validated translation JSON file."""
+    if language not in get_available_languages():
+        return {}
+    try:
+        with open(os.path.join(TRANSLATIONS_DIR, f"{language}.json"), "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        return payload if isinstance(payload, dict) else {}
+    except (OSError, ValueError):
+        app.logger.warning("Übersetzungsdatei konnte nicht geladen werden: %s.json", language)
+        return {}
+
+
+def _calendar_translation(language: str) -> dict:
+    """Load calendar labels and fill missing entries from the default language."""
+    if language not in get_available_languages():
+        language = DEFAULT_LANGUAGE
+    default_payload = _load_translation_payload(DEFAULT_LANGUAGE)
+    selected_payload = _load_translation_payload(language) if language != DEFAULT_LANGUAGE else default_payload
+    default_section = default_payload.get("calendar", {})
+    selected_section = selected_payload.get("calendar", {})
+    return _merge_translation_dicts(
+        default_section if isinstance(default_section, dict) else {},
+        selected_section if isinstance(selected_section, dict) else {},
+    )
 
 
 @app.route("/calendar/dividends/<token>.ics")
@@ -2080,6 +2205,11 @@ def calendar_dividends_ics(token):
     expected = _load_calendar_token()
     if not secrets.compare_digest(token, expected):
         return jsonify({"error": "Nicht autorisiert"}), 404
+
+    language = str(request.args.get("lang", DEFAULT_LANGUAGE)).strip().lower()
+    if language not in get_available_languages():
+        language = DEFAULT_LANGUAGE
+    labels = _calendar_translation(language)
 
     port = _portfolio()
     months = _calendar_projection(port, date.today(), 12)
@@ -2089,13 +2219,14 @@ def calendar_dividends_ics(token):
         name_by_key[key] = h.get("name") or h.get("ticker") or "Wertpapier"
 
     now_utc = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    calendar_name = labels.get("icsCalendarName", "Portfolio Tracker Dividends" if language != "de" else "Portfolio Tracker Dividenden")
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Portfolio Tracker//Dividend Calendar//DE",
+        f"PRODID:-//Portfolio Tracker//Dividend Calendar//{language.upper()}",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        "X-WR-CALNAME:Portfolio Tracker Dividenden",
+        f"X-WR-CALNAME:{_ics_escape(calendar_name)}",
         "X-WR-TIMEZONE:Europe/Berlin",
     ]
 
@@ -2119,8 +2250,13 @@ def calendar_dividends_ics(token):
         bank = event["bank"]
         event_date = event["date"]
         name = name_by_key.get((ticker, bank.casefold()), ticker)
-        summary = f"Dividende: {name} ({ticker})"
-        description = f"Bank: {bank or 'Nicht angegeben'}\nErwarteter Betrag: {event['amount']:.2f} {port.get('currency', 'EUR')}\nPrognose aus Portfolio Tracker"
+        summary_template = labels.get("icsSummary", "Dividend: {name} ({ticker})" if language != "de" else "Dividende: {name} ({ticker})")
+        summary = summary_template.format(name=name, ticker=ticker)
+        bank_label = labels.get("icsBank", "Bank" if language != "de" else "Bank")
+        bank_missing = labels.get("icsBankUnspecified", "Not specified" if language != "de" else "Nicht angegeben")
+        amount_label = labels.get("icsExpectedAmount", "Expected amount" if language != "de" else "Erwarteter Betrag")
+        forecast_label = labels.get("icsForecastSource", "Forecast from Portfolio Tracker" if language != "de" else "Prognose aus Portfolio Tracker")
+        description = f"{bank_label}: {bank or bank_missing}\n{amount_label}: {event['amount']:.2f} {port.get('currency', 'EUR')}\n{forecast_label}"
         uid_source = f"{ticker}|{bank.casefold()}|{event_date.isoformat()}"
         uid = hashlib.sha256(uid_source.encode("utf-8")).hexdigest() + "@portfolio-tracker"
         lines.extend([
@@ -2139,7 +2275,7 @@ def calendar_dividends_ics(token):
     lines.append("END:VCALENDAR")
     ics = "\r\n".join(_ics_fold(line) for line in lines) + "\r\n"
     response = app.response_class(ics, mimetype="text/calendar; charset=utf-8")
-    response.headers["Content-Disposition"] = 'inline; filename="sportfolio-tracker-dividends.ics"'
+    response.headers["Content-Disposition"] = 'inline; filename="portfolio-tracker-dividends.ics"'
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     return response
 
