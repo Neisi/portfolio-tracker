@@ -1549,6 +1549,73 @@ def _logo_mime_type(path):
     return "application/octet-stream"
 
 
+
+
+# ── Application version / GitHub release check ────────────────────────────────
+_VERSION_CACHE = {"checked_at": 0, "data": None}
+_VERSION_CACHE_TTL = 1800
+_GITHUB_REPO = "Neisi/Portfolio-Tracker"
+
+
+def _version_key(value):
+    """Convert a release tag such as v1.2.3 into a comparable numeric tuple."""
+    numbers = re.findall(r"\\d+", str(value or ""))
+    return tuple(int(part) for part in numbers) if numbers else ()
+
+
+@app.route("/api/version")
+def api_version():
+    """Return the installed version and, when available, the latest GitHub release."""
+    current_version = os.getenv("APP_VERSION", "dev")
+    current_commit = os.getenv("GIT_COMMIT", "unknown")
+    force_refresh = request.args.get("refresh") == "1"
+    now = time.time()
+
+    if not force_refresh and _VERSION_CACHE["data"] and now - _VERSION_CACHE["checked_at"] < _VERSION_CACHE_TTL:
+        result = dict(_VERSION_CACHE["data"])
+        result.update({"currentVersion": current_version, "currentCommit": current_commit})
+        return jsonify(result)
+
+    result = {
+        "currentVersion": current_version,
+        "currentCommit": current_commit,
+        "latestVersion": None,
+        "updateAvailable": False,
+        "releaseUrl": None,
+        "lastChecked": datetime.now(timezone.utc).isoformat(),
+        "checkError": None,
+    }
+
+    try:
+        response = requests.get(
+            f"https://api.github.com/repos/{_GITHUB_REPO}/releases/latest",
+            headers={"Accept": "application/vnd.github+json"},
+            timeout=8,
+        )
+        if response.status_code == 404:
+            result["checkError"] = "unavailable"
+        else:
+            response.raise_for_status()
+            release = response.json()
+            latest_version = str(release.get("tag_name") or "").strip()
+            result["latestVersion"] = latest_version or None
+            result["releaseUrl"] = release.get("html_url")
+            current_key = _version_key(current_version)
+            latest_key = _version_key(latest_version)
+            result["updateAvailable"] = bool(
+                current_key and latest_key and latest_key > current_key
+            )
+    except requests.RequestException as exc:
+        app.logger.warning("GitHub release check failed: %s", exc)
+        result["checkError"] = "unavailable"
+    except (ValueError, TypeError) as exc:
+        app.logger.warning("Invalid GitHub release response: %s", exc)
+        result["checkError"] = "unavailable"
+
+    _VERSION_CACHE.update({"checked_at": now, "data": dict(result)})
+    return jsonify(result)
+
+
 @app.route("/api/languages")
 def api_languages():
     """Return language codes backed by valid translation JSON files."""
