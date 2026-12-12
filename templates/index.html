@@ -1853,6 +1853,65 @@
         if (!modal) return;
         modal.classList.add("open");
         modal.style.display = "flex";
+        loadAppVersion();
+      }
+
+      async function loadAppVersion(forceRefresh = false) {
+        const versionEl = $("app-version-current");
+        const latestEl = $("app-version-latest");
+        const statusEl = $("app-version-status");
+        const checkedEl = $("app-version-checked");
+        const refreshButton = $("app-version-refresh");
+        if (!versionEl || !latestEl || !statusEl) return;
+
+        statusEl.textContent = t("settings.versionChecking", "Checking for updates…");
+        statusEl.className = "muted small";
+        if (refreshButton) refreshButton.disabled = true;
+
+        try {
+          const response = await fetch(`/api/version${forceRefresh ? "?refresh=1" : ""}`);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+
+          versionEl.textContent = data.currentVersion || "dev";
+          latestEl.textContent = data.latestVersion || "—";
+
+          const releaseLink = $("app-version-release");
+          if (releaseLink) {
+            if (data.releaseUrl) {
+              releaseLink.href = data.releaseUrl;
+              releaseLink.hidden = false;
+            } else {
+              releaseLink.hidden = true;
+            }
+          }
+
+          if (data.checkError || !data.latestVersion) {
+            statusEl.textContent = t("settings.versionUnavailable", "Version check unavailable");
+            statusEl.className = "muted small";
+          } else if (data.updateAvailable) {
+            statusEl.textContent = t("settings.updateAvailable", "Update available");
+            statusEl.className = "small";
+            statusEl.style.color = "var(--amber)";
+          } else {
+            statusEl.textContent = t("settings.upToDate", "Up to date");
+            statusEl.className = "small";
+            statusEl.style.color = "var(--green)";
+          }
+
+          if (checkedEl) {
+            checkedEl.textContent = data.lastChecked
+              ? `${t("settings.versionChecked", "Last checked")}: ${new Date(data.lastChecked).toLocaleString()}`
+              : "";
+          }
+        } catch (error) {
+          statusEl.textContent = t("settings.versionUnavailable", "Version check unavailable");
+          statusEl.className = "muted small";
+          versionEl.textContent = "—";
+          latestEl.textContent = "—";
+        } finally {
+          if (refreshButton) refreshButton.disabled = false;
+        }
       }
 
       function closeSettingsMenu() {
@@ -7062,6 +7121,23 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true">☀</span>
               <span id="theme-toggle-label" data-i18n="theme.lightLabel">Hell</span>
             </button>
+          </div>
+          <div class="settings-field">
+            <div class="modal-label" data-i18n="settings.version">App-Version</div>
+            <div class="small" style="display:flex;justify-content:space-between;gap:12px;">
+              <span data-i18n="settings.installedVersion">Installiert</span>
+              <strong class="mono" id="app-version-current">—</strong>
+            </div>
+            <div class="small" style="display:flex;justify-content:space-between;gap:12px;margin-top:6px;">
+              <span data-i18n="settings.latestVersion">Neueste Version</span>
+              <strong class="mono" id="app-version-latest">—</strong>
+            </div>
+            <div id="app-version-status" class="muted small" style="margin-top:8px;" data-i18n="settings.versionChecking">Versionsprüfung …</div>
+            <div id="app-version-checked" class="muted small" style="margin-top:4px;"></div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+              <a id="app-version-release" class="small" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="settings.viewRelease">Release ansehen</a>
+              <button class="btn btn-ghost" id="app-version-refresh" type="button" onclick="loadAppVersion(true)" data-i18n="settings.checkAgain">Erneut prüfen</button>
+            </div>
           </div>
         </div>
       </div>

@@ -40,7 +40,17 @@
     "currencyEUR": "EUR – Euro",
     "currencyUSD": "USD – US dollar",
     "currencyGBP": "GBP – British pound",
-    "currencyCHF": "CHF – Swiss franc"
+    "currencyCHF": "CHF – Swiss franc",
+    "version": "App version",
+    "installedVersion": "Installed",
+    "latestVersion": "Latest version",
+    "versionChecking": "Checking for updates…",
+    "versionUnavailable": "Version check unavailable",
+    "updateAvailable": "Update available",
+    "upToDate": "Up to date",
+    "versionChecked": "Last checked",
+    "viewRelease": "View release",
+    "checkAgain": "Check again"
   },
   "languages": {
     "de": "German",
