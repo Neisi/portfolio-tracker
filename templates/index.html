@@ -251,11 +251,11 @@
         <div id="tab-watchlist" class="tab-panel">
           <div class="watchlist-intro">
             <div>
-              <div class="section-heading">
-                <span data-i18n="watchlist.introTitle">Potenzielle Investments im Blick</span>
+              <div class="card-title watchlist-intro-title">
+                <span data-i18n="watchlist.introTitle">Watchlist im Blick</span>
               </div>
-              <div class="muted small">
-                <span data-i18n="watchlist.introText">Beobachte Aktien und ETFs unabhängig von deinem tatsächlichen Depot.</span>
+              <div class="muted small watchlist-intro-text">
+                <span data-i18n="watchlist.introText">Behalte interessante Aktien und ETFs im Auge und verfolge ihre Kursentwicklung – unabhängig von deinem Depot.</span>
               </div>
             </div>
             <button
@@ -3480,10 +3480,30 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       .map((x) => {
         const pct = x.changePct == null ? null : Number(x.changePct) * 100;
         return `<article class="card watchlist-mobile-card">
-        <div class="watchlist-mobile-head"><img class="stock-logo" src="${getStockLogo(x.ticker)}" onerror="this.src='/static/images/logo-fallback.png'"><div class="watchlist-mobile-name"><strong>${watchlistEscapeHtml(x.ticker)}</strong><div class="muted small">${watchlistEscapeHtml(x.name || "")}</div></div><span class="watchlist-change ${pct == null ? "" : pct >= 0 ? "green" : "red"}">${pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`}</span></div>
-        <div class="watchlist-mobile-grid"><div><span class="muted small">${t("watchlist.initialPrice")}</span><strong>${watchlistCurrency(x.initialPrice, x.currency)}</strong></div><div><span class="muted small">${t("watchlist.currentPrice")}</span><strong>${watchlistCurrency(x.currentPrice, x.currency)}</strong></div><div><span class="muted small">${t("watchlist.targetPrice")}</span><strong>${x.targetPrice ? `${x.targetDirection === "below" ? "≤" : "≥"} ${watchlistCurrency(x.targetPrice, x.currency)}` : "—"}</strong></div><div><span class="muted small">${t("watchlist.added")}</span><strong>${x.addedAt ? formatDate(x.addedAt) : "—"}</strong></div></div>
+        <div class="watchlist-mobile-head">
+          <div class="watchlist-mobile-info">
+            <img class="watchlist-mobile-logo" src="${getStockLogo(x.ticker)}" onerror="this.src='/static/images/logo-fallback.png'" alt="">
+            <div class="watchlist-mobile-name">
+              <strong>${watchlistEscapeHtml(x.ticker)}</strong>
+              <div class="muted small">${watchlistEscapeHtml(x.name || "")}</div>
+            </div>
+          </div>
+          <div class="watchlist-mobile-performance">
+            <strong class="watchlist-change ${pct == null ? "" : pct >= 0 ? "green" : "red"}">${pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`}</strong>
+            <span class="muted small">${watchlistCurrency(x.change, x.currency)}</span>
+          </div>
+        </div>
+        <div class="watchlist-mobile-grid">
+          <div><span class="watchlist-mobile-label">${t("watchlist.initialPrice")}</span><strong>${watchlistCurrency(x.initialPrice, x.currency)}</strong></div>
+          <div><span class="watchlist-mobile-label">${t("watchlist.currentPrice")}</span><strong>${watchlistCurrency(x.currentPrice, x.currency)}</strong></div>
+          <div><span class="watchlist-mobile-label">${t("watchlist.targetPrice")}</span><strong>${x.targetPrice ? `${x.targetDirection === "below" ? "≤" : "≥"} ${watchlistCurrency(x.targetPrice, x.currency)}` : "—"}</strong>${x.targetReached ? `<span class="badge badge-green">${t("watchlist.reached")}</span>` : ""}</div>
+          <div><span class="watchlist-mobile-label">${t("watchlist.added")}</span><strong>${x.addedAt ? formatDate(x.addedAt) : "—"}</strong></div>
+        </div>
         ${x.note ? `<p class="watchlist-mobile-note">${watchlistEscapeHtml(x.note)}</p>` : ""}
-        <div class="watchlist-mobile-actions"><button class="btn btn-ghost" onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')">${t("watchlist.edit")}</button><button class="btn btn-ghost" onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')">${t("watchlist.remove")}</button></div>
+        <div class="watchlist-mobile-actions">
+          <button class="holding-action-btn is-edit" type="button" onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')"><span class="holding-action-icon" aria-hidden="true">✎</span><span>${t("watchlist.edit")}</span></button>
+          <button class="holding-action-btn is-delete" type="button" onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')"><span class="holding-action-icon" aria-hidden="true">×</span><span>${t("watchlist.remove")}</span></button>
+        </div>
       </article>`;
       })
       .join("")}</div>`;
