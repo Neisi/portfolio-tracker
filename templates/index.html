@@ -360,7 +360,7 @@
               <div class="card" style="background: rgba(255, 255, 255, 0.02)">
                 <div class="card-title" data-i18n="diversification.beta">Marktrisiko (Beta)</div>
                 <div
-                  class="metric-val mono"
+                  class="metric-val no-count-up mono"
                   id="sd-beta"
                   style="color: var(--muted2)"
                 >
@@ -373,7 +373,7 @@
 
               <div class="card" style="background: rgba(255, 255, 255, 0.02)">
                 <div class="card-title" data-i18n="diversification.yoc">Dividendenrendite auf Einstand</div>
-                <div class="metric-val mono" id="sd-yoc">—</div>
+                <div class="metric-val no-count-up mono" id="sd-yoc">—</div>
                 <div class="metric-sub">
                   <span data-i18n="diversification.yocDescription">Jährliche Dividende im Verhältnis zum Einstand</span>
                 </div>
@@ -639,7 +639,7 @@
 
             <div class="grid-4 mb-12 banks-total-grid">
               <div class="metric-card">
-                <div class="metric-val" id="banks-tax-allowance-total">—</div>
+                <div class="metric-val no-count-up" id="banks-tax-allowance-total">—</div>
                 <div class="metric-sub" data-i18n="income.totalAllowance">Gesamter Steuerfreibetrag</div>
               </div>
             </div>
@@ -3441,9 +3441,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           : null;
         const winners = valid.filter((x) => Number(x.changePct) > 0).length;
         $("watchlist-summary").innerHTML = `
-    <div class="card"><div class="card-title">${t("watchlist.observed")}</div><div class="metric-val mono">${items.length}</div></div>
-    <div class="card"><div class="card-title">${t("watchlist.avgChange")}</div><div class="metric-val mono ${glColor(avg)}">${avg == null ? "—" : `${avg >= 0 ? "+" : ""}${(avg * 100).toFixed(2)}%`}</div></div>
-    <div class="card"><div class="card-title">${t("watchlist.positive")}</div><div class="metric-val mono">${winners} <span class="muted small">${t("watchlist.of")} ${valid.length}</span></div></div>
+    <div class="card"><div class="card-title">${t("watchlist.observed")}</div><div class="metric-val no-count-up mono">${items.length}</div></div>
+    <div class="card"><div class="card-title">${t("watchlist.avgChange")}</div><div class="metric-val no-count-up mono ${glColor(avg)}">${avg == null ? "—" : `${avg >= 0 ? "+" : ""}${(avg * 100).toFixed(2)}%`}</div></div>
+    <div class="card"><div class="card-title">${t("watchlist.positive")}</div><div class="metric-val no-count-up mono">${winners} <span class="muted small">${t("watchlist.of")} ${valid.length}</span></div></div>
   `;
 
         if (!filtered.length) {
@@ -4275,12 +4275,12 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         $("income-cards").innerHTML = `
     <div class="card">
   <div class="card-title">${t("income.next12")}</div>
-  <div class="metric-val green mono">${fmtPortfolioCurrency(yearlyTotal)}</div>
+  <div class="metric-val green mono no-count-up">${fmtPortfolioCurrency(yearlyTotal)}</div>
   <div class="metric-sub">${t("income.historyForecast")}</div>
 </div>
-    <div class="card"><div class="card-title">${t("income.monthlyAverage")}</div><div class="metric-val mono">${fmtPortfolioCurrency(monthlyAvg)}</div></div>
-    <div class="card"><div class="card-title">${t("income.bestMonth")}</div><div class="metric-val mono">${fmtPortfolioCurrency(best)}</div><div class="metric-sub">${keys[bestIdx]}</div></div>
-    <div class="card"><div class="card-title">${t("income.worstMonth")}</div><div class="metric-val mono">${fmtPortfolioCurrency(worst || 0)}</div><div class="metric-sub">${keys[worstIdx] || "—"}</div></div>
+    <div class="card"><div class="card-title">${t("income.monthlyAverage")}</div><div class="metric-val no-count-up mono">${fmtPortfolioCurrency(monthlyAvg)}</div></div>
+    <div class="card"><div class="card-title">${t("income.bestMonth")}</div><div class="metric-val no-count-up mono">${fmtPortfolioCurrency(best)}</div><div class="metric-sub">${keys[bestIdx]}</div></div>
+    <div class="card"><div class="card-title">${t("income.worstMonth")}</div><div class="metric-val no-count-up mono">${fmtPortfolioCurrency(worst || 0)}</div><div class="metric-sub">${keys[worstIdx] || "—"}</div></div>
   `;
 
         // Monthly bar chart
@@ -5243,24 +5243,24 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         $("perf-cards").innerHTML = `
     <div class="card">
       <div class="card-title">${t("performance.totalGainLoss", "Total G/L")}</div>
-      <div class="metric-val mono ${glColor(m.totalGainLoss)}">
+      <div class="metric-val no-count-up mono ${glColor(m.totalGainLoss)}">
         ${m.totalGainLoss >= 0 ? "+" : ""}${fmtPortfolioCurrency(m.totalGainLoss)}
       </div>
     </div>
     <div class="card">
       <div class="card-title">${t("performance.totalGainLossPct", "Total G/L %")}</div>
-      <div class="metric-val mono ${glColor(m.totalGainLossPct)}">
+      <div class="metric-val no-count-up mono ${glColor(m.totalGainLossPct)}">
         ${m.totalGainLossPct >= 0 ? "+" : ""}${fmtPct(m.totalGainLossPct)}
       </div>
     </div>
     <div class="card">
       <div class="card-title">${t("performance.best", "Best performer")}</div>
-      <div class="metric-val green mono">${best?.ticker || "—"}</div>
+      <div class="metric-val no-count-up green mono">${best?.ticker || "—"}</div>
       <div class="metric-sub">${best ? fmtPct(best.gainLossPct) + " " + t("performance.gainLossShort", "G/L") : ""}</div>
     </div>
     <div class="card">
       <div class="card-title">${t("performance.worst", "Worst performer")}</div>
-      <div class="metric-val red mono">${worst?.ticker || "—"}</div>
+      <div class="metric-val no-count-up red mono">${worst?.ticker || "—"}</div>
       <div class="metric-sub">${worst ? fmtPct(worst.gainLossPct) + " " + t("performance.gainLossShort", "G/L") : ""}</div>
     </div>
   `;
@@ -5546,17 +5546,17 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         $("pred-metric-cards").innerHTML = `
     <div class="card">
       <div class="card-title">${t("predictor.nextPayout")}</div>
-      <div class="metric-val amber mono">${next.amount ? fmtMoney(next.amount, 4) : "—"}</div>
+      <div class="metric-val no-count-up amber mono">${next.amount ? fmtMoney(next.amount, 4) : "—"}</div>
       <div class="metric-sub">${next.date || "—"} · ${next.daysAway != null ? next.daysAway + " " + t("predictor.daysUntil") : ""}</div>
     </div>
     <div class="card">
       <div class="card-title">${t("predictor.lastPayout")}</div>
-      <div class="metric-val mono">${last.amount ? fmtMoney(last.amount, 4) : "—"}</div>
+      <div class="metric-val no-count-up mono">${last.amount ? fmtMoney(last.amount, 4) : "—"}</div>
       <div class="metric-sub">${last.date || "—"}</div>
     </div>
     <div class="card">
       <div class="card-title">${t("predictor.confidenceScore")}</div>
-      <div class="metric-val mono ${confColor}">${d.confidence}%</div>
+      <div class="metric-val no-count-up mono ${confColor}">${d.confidence}%</div>
       <div style="margin-top:8px"><div class="progress-wrap" style="height:6px"><div style="height:100%;border-radius:99px;background:var(--${confColor});width:${d.confidence}%"></div></div></div>
       <div class="metric-sub mt-4"><span class="badge badge-${confColor}">${d.confidenceTier}</span></div>
     </div>
@@ -6762,22 +6762,22 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         el.innerHTML = `
     <div class="card" style="background:rgba(255,255,255,0.02)">
       <div class="card-title"><span data-i18n="deepdive.eps">EPS</span> — ${t("deepdive.currentYear")}</div>
-      <div class="metric-val mono">${fwd.epsCurrentYear != null ? "$" + fwd.epsCurrentYear.toFixed(2) : "—"}</div>
+      <div class="metric-val no-count-up mono">${fwd.epsCurrentYear != null ? "$" + fwd.epsCurrentYear.toFixed(2) : "—"}</div>
       <div class="metric-sub">${t("deepdive.analystConsensus")}</div>
     </div>
     <div class="card" style="background:rgba(255,255,255,0.02)">
       <div class="card-title"><span data-i18n="deepdive.eps">EPS</span> — ${t("deepdive.nextYear")}</div>
-      <div class="metric-val mono">${fwd.epsNextYear != null ? "$" + fwd.epsNextYear.toFixed(2) : "—"}</div>
+      <div class="metric-val no-count-up mono">${fwd.epsNextYear != null ? "$" + fwd.epsNextYear.toFixed(2) : "—"}</div>
       <div class="metric-sub">${t("deepdive.analystConsensus")}</div>
     </div>
     <div class="card" style="background:rgba(255,255,255,0.02)">
       <div class="card-title">${t("deepdive.longTermGrowth")}</div>
-      <div class="metric-val mono">${fwd.ltGrowthRate != null ? (fwd.ltGrowthRate * 100).toFixed(1) + "%" : "—"}</div>
+      <div class="metric-val no-count-up mono">${fwd.ltGrowthRate != null ? (fwd.ltGrowthRate * 100).toFixed(1) + "%" : "—"}</div>
       <div class="metric-sub" style="font-style:italic">${t("deepdive.multiYearModel")}</div>
     </div>
     <div class="card" style="background:rgba(255,255,255,0.02)">
       <div class="card-title">${t("deepdive.priceTarget")}</div>
-      <div class="metric-val mono">${pt != null ? fmtUSD(pt) : "—"}</div>
+      <div class="metric-val no-count-up mono">${pt != null ? fmtUSD(pt) : "—"}</div>
       <div class="metric-sub">${upside != null ? `${upside > 0 ? "+" : ""}${upside}% ${t("deepdive.vsCurrentPrice")} · ${t("deepdive.low")}: ${fmtUSD(fwd.priceTargetLow)} ${t("deepdive.high")}: ${fmtUSD(fwd.priceTargetHigh)}` : t("deepdive.noPriceTargets")}</div>
     </div>
   `;
