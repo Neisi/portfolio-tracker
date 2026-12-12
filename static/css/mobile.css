@@ -1,22 +1,25 @@
 /* ── Responsive: Tablet / Mobile ── */
 @media (min-width: 769px) and (max-width: 1100px) {
-  .holding-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holding-detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .calendar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
+  .upcoming-item {
+    padding: 0;
+    padding-bottom: 10px;
+    gap: 0;
+  }
 
- .upcoming-item{
-	padding: 0;
-	padding-bottom: 10px;
-	gap: 0;
- }
- 
- .upcoming-date{
-	text-align: left;
- }
+  .upcoming-date {
+    text-align: left;
+  }
 
- .grid-2 {
+  .grid-2 {
     min-width: 0;
   }
 
@@ -32,11 +35,11 @@
     max-width: 100%;
     overflow: hidden;
   }
-   #chart-income-bar {
+  #chart-income-bar {
     max-width: 100% !important;
   }
-  
- #tab-overview #chart-alloc {
+
+  #tab-overview #chart-alloc {
     width: 120px !important;
     height: 120px !important;
   }
@@ -79,18 +82,18 @@
     border-bottom: 1px solid var(--border);
     z-index: 200;
   }
-  
-  /* ── Logo Mobile ── */
-.sb-logo {
-  padding: 7px 12px;
-}
 
-.sb-logo-img {
-  width: min(100%, 360px);
-  height: 44px;
-  max-width: 100%;
-  object-fit: contain;
-}
+  /* ── Logo Mobile ── */
+  .sb-logo {
+    padding: 7px 12px;
+  }
+
+  .sb-logo-img {
+    width: min(100%, 360px);
+    height: 44px;
+    max-width: 100%;
+    object-fit: contain;
+  }
 
   .nav-list {
     display: flex;
@@ -113,18 +116,17 @@
     border-bottom-color: var(--blue);
   }
 
-.nav-icon,
-.nav-icon-svg {
-  display: none;
-}
+  .nav-icon,
+  .nav-icon-svg {
+    display: none;
+  }
 
   /* Main content */
   .main {
-	  margin-left: 0;
-	  height: 100dvh;
-	  min-height: 0;
+    margin-left: 0;
+    height: 100dvh;
+    min-height: 0;
   }
-
 
   .sb-logo img {
     display: block;
@@ -174,10 +176,9 @@
     height: 34px;
   }
 
-
   .content {
     padding: 14px;
-	padding-bottom: calc(38px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(38px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Grid layouts collapse */
@@ -244,15 +245,15 @@
   .chart-wrap {
     min-width: 0;
   }
-  
+
   .calendar-grid {
     grid-template-columns: 1fr;
     grid-auto-rows: auto;
     align-items: start;
     gap: 10px;
   }
-  
-   .cal-month {
+
+  .cal-month {
     padding: 12px;
   }
 
@@ -261,59 +262,59 @@
     margin-bottom: 10px;
   }
 
-.cal-holding {
-  padding: 6px 8px;
-  margin-bottom: 4px;
-}
+  .cal-holding {
+    padding: 6px 8px;
+    margin-bottom: 4px;
+  }
 
-.cal-holding-ticker {
-  font-size: 12px;
-}
+  .cal-holding-ticker {
+    font-size: 12px;
+  }
 
-.cal-holding-amount {
-  font-size: 11px;
-}
- .cal-holding-bank {
+  .cal-holding-amount {
+    font-size: 11px;
+  }
+  .cal-holding-bank {
     font-size: 9px;
     padding: 2px 6px;
   }
-  
-.cal-holding-meta {
-  font-size: 9px;
-}
+
+  .cal-holding-meta {
+    font-size: 9px;
+  }
 
   .cal-empty {
     padding: 4px 0;
   }
-  
+
   .cal-month-empty {
-  min-height: 0;
-  padding: 10px 12px;
-}
+    min-height: 0;
+    padding: 10px 12px;
+  }
 
-.cal-month-empty .cal-month-header {
-  align-items: center;
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: none;
-}
+  .cal-month-empty .cal-month-header {
+    align-items: center;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
 
-.cal-month-empty .cal-month-name {
-  margin-bottom: 0;
-}
+  .cal-month-empty .cal-month-name {
+    margin-bottom: 0;
+  }
 
-.cal-month-empty .cal-month-count {
-  margin-top: 2px;
-}
+  .cal-month-empty .cal-month-count {
+    margin-top: 2px;
+  }
 
-.cal-month-empty .cal-month-total {
-  font-size: 12px;
-}
+  .cal-month-empty .cal-month-total {
+    font-size: 12px;
+  }
 
-.cal-month-empty .cal-month-entries {
-  display: none;
-}
-  
+  .cal-month-empty .cal-month-entries {
+    display: none;
+  }
+
   .holdings-desktop {
     display: none;
   }
@@ -325,50 +326,50 @@
   }
 
   /* Mobile Holdings – neues Kartendesign */
-.holding-mobile-card {
+  .holding-mobile-card {
     background: linear-gradient(
-        145deg,
-        rgba(255,255,255,0.045),
-        rgba(255,255,255,0.018)
+      145deg,
+      rgba(255, 255, 255, 0.045),
+      rgba(255, 255, 255, 0.018)
     );
     border: 1px solid var(--border2);
     border-radius: 14px;
     padding: 14px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-}
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
 
-/* Kopfbereich */
-.holding-mobile-header {
+  /* Kopfbereich */
+  .holding-mobile-header {
     margin-bottom: 10px;
-}
+  }
 
-.holding-mobile-info {
+  .holding-mobile-info {
     display: flex;
     align-items: center;
     gap: 11px;
     min-width: 0;
-}
+  }
 
-.holding-mobile-logo {
+  .holding-mobile-logo {
     width: 44px;
     height: 44px;
     border-radius: 10px;
     object-fit: contain;
     flex-shrink: 0;
-    background: rgba(255,255,255,0.04);
-}
+    background: rgba(255, 255, 255, 0.04);
+  }
 
-.holding-mobile-details {
+  .holding-mobile-details {
     min-width: 0;
-}
+  }
 
-.holding-mobile-ticker {
+  .holding-mobile-ticker {
     font-size: 17px;
     font-weight: 700;
     line-height: 1.3;
-}
+  }
 
-.holding-mobile-name {
+  .holding-mobile-name {
     font-size: 13px;
     color: var(--muted2);
     margin-top: 4px;
@@ -377,87 +378,87 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
+  }
 
-/* Sektor und Währung */
-.holding-mobile-tags {
+  /* Sektor und Währung */
+  .holding-mobile-tags {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-bottom: 10px;
     flex-wrap: wrap;
-}
+  }
 
-.holding-mobile-sector {
+  .holding-mobile-sector {
     font-size: 11px;
-}
+  }
 
-/* Bank */
-.holding-mobile-bank {
+  /* Bank */
+  .holding-mobile-bank {
     font-size: 13px;
     color: var(--muted);
     margin-bottom: 18px;
-}
+  }
 
-/* Kennzahlen */
-.holding-mobile-grid {
+  /* Kennzahlen */
+  .holding-mobile-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px 12px;
     padding-bottom: 15px;
-}
+  }
 
-.holding-mobile-label {
+  .holding-mobile-label {
     font-size: 12px;
     color: var(--muted);
     margin-bottom: 5px;
-}
+  }
 
-.holding-mobile-value {
+  .holding-mobile-value {
     font-size: 16px;
     font-weight: 650;
     line-height: 1.35;
-}
+  }
 
-/* Gewinn/Verlust und Einkommen */
-.holding-mobile-performance {
+  /* Gewinn/Verlust und Einkommen */
+  .holding-mobile-performance {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     border-top: 1px solid var(--border2);
     padding-top: 14px;
     margin-top: 1px;
-}
+  }
 
-/* Holdings-Aktionsbuttons werden zentral in components.css gestaltet. */
+  /* Holdings-Aktionsbuttons werden zentral in components.css gestaltet. */
   .holding-mobile-heading {
     min-width: 0;
-}
+  }
 
-.holding-mobile-info {
+  .holding-mobile-info {
     display: flex;
     align-items: center;
     gap: 10px;
     min-width: 0;
-}
+  }
 
-.holding-mobile-details {
+  .holding-mobile-details {
     min-width: 0;
-}
+  }
 
-.holding-mobile-sector {
+  .holding-mobile-sector {
     margin-top: 4px;
-}
+  }
 
-.holding-mobile-performance .holding-mobile-label {
+  .holding-mobile-performance .holding-mobile-label {
     font-size: 12px;
-}
+  }
 
-.holding-mobile-performance .holding-mobile-value {
+  .holding-mobile-performance .holding-mobile-value {
     font-size: 17px;
-}
+  }
 
- .payouts-table-wrap {
+  .payouts-table-wrap {
     overflow-x: hidden;
   }
 
@@ -514,7 +515,9 @@
 }
 
 /* ── Mobile data cards: concentration & performance ── */
-.mobile-data-cards { display: none; }
+.mobile-data-cards {
+  display: none;
+}
 
 @media (max-width: 768px) {
   #tab-diversification .mobile-data-cards,
@@ -536,7 +539,7 @@
     border: 1px solid var(--border2);
     border-radius: 12px;
     background: var(--panel);
-    box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
   }
 
   .mobile-data-card-head {
@@ -611,13 +614,15 @@
 
   .mobile-data-metric strong {
     color: var(--text);
-    font-family: 'DM Mono', monospace;
+    font-family: "DM Mono", monospace;
     font-size: 12px;
     font-weight: 600;
     overflow-wrap: anywhere;
   }
 
-  .mobile-data-metric strong.positive { color: var(--green); }
+  .mobile-data-metric strong.positive {
+    color: var(--green);
+  }
 
   .mobile-performance-result {
     flex: 0 0 auto;
@@ -625,13 +630,14 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 3px;
-    font-family: 'DM Mono', monospace;
+    font-family: "DM Mono", monospace;
     font-size: 11px;
   }
 
-  .mobile-performance-result strong { font-size: 12px; }
+  .mobile-performance-result strong {
+    font-size: 12px;
+  }
 }
-
 
 @media (max-width: 768px) {
   .sd-grade-layout {
@@ -654,7 +660,6 @@
     min-width: 0;
   }
 }
-
 
 /* Banken & Steuerfreibeträge: responsive Kartenansicht */
 @media (max-width: 768px) {
@@ -764,7 +769,7 @@
   #banks-table tbody td:nth-child(4)::before {
     margin-bottom: 4px;
     color: var(--muted);
-    font-family: 'DM Sans', sans-serif;
+    font-family: "DM Sans", sans-serif;
     font-size: 10px;
     font-weight: 500;
     text-align: left;
@@ -785,30 +790,39 @@
   }
 }
 
-
 @media (max-width: 600px) {
-  .bank-inline-create-fields { grid-template-columns: 1fr; }
-  .bank-select-footer { align-items: flex-start; }
-  .bank-inline-create-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .bank-inline-create-actions .btn { width: 100%; }
+  .bank-inline-create-fields {
+    grid-template-columns: 1fr;
+  }
+  .bank-select-footer {
+    align-items: flex-start;
+  }
+  .bank-inline-create-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .bank-inline-create-actions .btn {
+    width: 100%;
+  }
 }
-
 
 /* ── Holdings-Dialog: auf kleinen Displays vollständig bedienbar ── */
 @media (max-width: 768px) {
   .modal-overlay.open {
     align-items: center;
     justify-content: center;
-    padding: max(10px, env(safe-area-inset-top, 0px))
-             12px
-             max(10px, env(safe-area-inset-bottom, 0px));
+    padding: max(10px, env(safe-area-inset-top, 0px)) 12px
+      max(10px, env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
   }
 
   .modal {
     width: 100%;
     max-width: 520px;
-    max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(
+      100dvh - 20px - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
     padding: 15px;
     margin: auto;
     overflow-y: auto;
@@ -873,7 +887,7 @@
     z-index: 2;
     margin: 12px -15px -15px;
     padding: 10px 15px max(10px, env(safe-area-inset-bottom, 0px));
-    background: var(--modal-action-bg, rgba(8,13,24,.98));
+    background: var(--modal-action-bg, rgba(8, 13, 24, 0.98));
     border-top: 1px solid var(--border2);
     flex-direction: row;
     gap: 8px;
@@ -887,38 +901,63 @@
   }
 
   :root[data-theme="light"] .modal-actions {
-    background: rgba(255,255,255,.98);
+    background: rgba(255, 255, 255, 0.98);
   }
 }
-
 
 /* ── Portfolio-Treemap: responsive Smartphone-Darstellung ── */
 @media (max-width: 768px) {
   .treemap-card-title {
-    align-items: flex-start; flex-direction: column; gap: 10px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
   }
   .treemap-periods {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: 100%; gap: 5px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
   }
   .treemap-periods .pop-ticker {
-    min-width: 0; padding: 6px 5px; font-size: 10px;
-    white-space: normal; text-align: center;
+    min-width: 0;
+    padding: 6px 5px;
+    font-size: 10px;
+    white-space: normal;
+    text-align: center;
   }
   .portfolio-treemap {
-    height: clamp(340px, 112vw, 430px); min-height: 340px;
+    height: clamp(340px, 112vw, 430px);
+    min-height: 340px;
     border-radius: 8px;
   }
-  .treemap-tile { padding: 3px; gap: 1px; }
-  .treemap-ticker { font-size: 11px; }
-  .treemap-ticker-compact { font-size: 9px; }
-  .treemap-name { font-size: 8px; }
-  .treemap-performance { font-size: 9px; }
-  .treemap-explanation { font-size: 10px; }
-  .treemap-legend { gap: 8px 12px; font-size: 9px; }
-  .treemap-legend-note { width: 100%; margin-left: 0; }
+  .treemap-tile {
+    padding: 3px;
+    gap: 1px;
+  }
+  .treemap-ticker {
+    font-size: 11px;
+  }
+  .treemap-ticker-compact {
+    font-size: 9px;
+  }
+  .treemap-name {
+    font-size: 8px;
+  }
+  .treemap-performance {
+    font-size: 9px;
+  }
+  .treemap-explanation {
+    font-size: 10px;
+  }
+  .treemap-legend {
+    gap: 8px 12px;
+    font-size: 9px;
+  }
+  .treemap-legend-note {
+    width: 100%;
+    margin-left: 0;
+  }
 }
-
 
 /* ── Dividend calendar subscription: responsive layout ── */
 @media (max-width: 768px) {
@@ -927,7 +966,9 @@
     gap: 16px;
     padding: 16px;
   }
-  .calendar-subscription-heading { gap: 11px; }
+  .calendar-subscription-heading {
+    gap: 11px;
+  }
   .calendar-subscription-icon {
     width: 34px;
     height: 34px;
@@ -935,17 +976,29 @@
     border-radius: 10px;
     font-size: 18px;
   }
-  .calendar-subscription .card-title { font-size: 12px; }
-  .calendar-subscription-intro { font-size: 11px; }
+  .calendar-subscription .card-title {
+    font-size: 12px;
+  }
+  .calendar-subscription-intro {
+    font-size: 11px;
+  }
   .calendar-subscription-hint {
     flex-direction: column;
     gap: 4px;
     margin: 13px 0 0;
     padding: 10px 11px;
   }
-  .calendar-subscription-actions { min-width: 0; padding: 0; }
-  .calendar-subscription-actions .btn { width: 100%; min-height: 42px; }
-  .calendar-subscription-action-note { max-width: none; }
+  .calendar-subscription-actions {
+    min-width: 0;
+    padding: 0;
+  }
+  .calendar-subscription-actions .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+  .calendar-subscription-action-note {
+    max-width: none;
+  }
   .calendar-subscription-result {
     flex-direction: column;
     align-items: stretch;
@@ -958,17 +1011,22 @@
     flex-direction: column;
     gap: 9px;
   }
-  .calendar-subscription-link { font-size: 9px; }
-  .calendar-copy-button { width: 100%; }
-  .calendar-subscription-qr-wrap { padding-top: 3px; }
+  .calendar-subscription-link {
+    font-size: 9px;
+  }
+  .calendar-copy-button {
+    width: 100%;
+  }
+  .calendar-subscription-qr-wrap {
+    padding-top: 3px;
+  }
 }
-
 
 @media (max-width: 768px) {
   .holding-mobile-isin {
     margin-top: 4px;
     color: var(--muted);
-    font-family: 'DM Mono', monospace;
+    font-family: "DM Mono", monospace;
     font-size: 10px;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -985,21 +1043,62 @@
 }
 
 /* ── Moved from index.html: existing settings styles ── */
-.settings-open-button { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex: 0 0 auto; }
-      #settings-modal { display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1200; }
-      #settings-modal.open { display: flex; }
-      .settings-modal { width: min(440px, 100%); max-height: min(80vh, 620px); overflow: auto; }
-      .settings-modal-body { display: grid; gap: 22px; }
-      .settings-field { display: grid; gap: 9px; }
-      .settings-theme-toggle { justify-self: start; }
-      .bank-currency-note { margin: -5px 0 12px; }
-      @media (max-width: 768px) {
-        .topbar-actions { gap: 8px; }
-        .topbar-meta { max-width: calc(100vw - 120px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        #settings-modal { padding: 12px; align-items: center; }
-        .settings-modal { width: 100%; }
-      }
-
+.settings-open-button {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex: 0 0 auto;
+}
+#settings-modal {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 1200;
+}
+#settings-modal.open {
+  display: flex;
+}
+.settings-modal {
+  width: min(440px, 100%);
+  max-height: min(80vh, 620px);
+  overflow: auto;
+}
+.settings-modal-body {
+  display: grid;
+  gap: 22px;
+}
+.settings-field {
+  display: grid;
+  gap: 9px;
+}
+.settings-theme-toggle {
+  justify-self: start;
+}
+.bank-currency-note {
+  margin: -5px 0 12px;
+}
+@media (max-width: 768px) {
+  .topbar-actions {
+    gap: 8px;
+  }
+  .topbar-meta {
+    max-width: calc(100vw - 120px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #settings-modal {
+    padding: 12px;
+    align-items: center;
+  }
+  .settings-modal {
+    width: 100%;
+  }
+}
 
 /* ── Settings dialog: header alignment ── */
 #settings-modal .modal-header {
@@ -1023,7 +1122,6 @@
   height: 34px;
   margin: 0 0 0 auto;
 }
-
 
 /* Watchlist: mobile cards statt horizontal scrollbarer Wertpapiertabelle */
 @media (max-width: 768px) {
@@ -1075,7 +1173,6 @@
   }
 }
 
-
 /* Watchlist: kompakter Kopf auf Smartphones */
 @media (max-width: 768px) {
   #tab-watchlist .watchlist-intro {
@@ -1092,7 +1189,7 @@
     margin: 0;
     font-size: 10px;
     line-height: 1.25;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
   }
 
   #tab-watchlist .watchlist-intro-text {
