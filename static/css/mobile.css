@@ -1023,3 +1023,92 @@
   height: 34px;
   margin: 0 0 0 auto;
 }
+
+
+/* Watchlist: mobile cards statt horizontal scrollbarer Wertpapiertabelle */
+@media (max-width: 768px) {
+  #tab-watchlist .watchlist-intro {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  #tab-watchlist .watchlist-intro > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #tab-watchlist .watchlist-intro .btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  #tab-watchlist .watchlist-summary {
+    min-width: 0;
+  }
+
+  #tab-watchlist .watchlist-toolbar {
+    align-items: stretch;
+  }
+
+  #tab-watchlist .watchlist-toolbar .search-input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #tab-watchlist .watchlist-toolbar .btn {
+    flex: 0 0 auto;
+  }
+
+  #tab-watchlist .watchlist-desktop {
+    display: none !important;
+  }
+
+  #tab-watchlist .watchlist-mobile {
+    display: block;
+  }
+
+  #tab-watchlist .watchlist-mobile-card {
+    min-width: 0;
+    overflow: hidden;
+    padding: 14px;
+  }
+}
+
+
+/* Watchlist: kompakter Kopf auf Smartphones */
+@media (max-width: 768px) {
+  #tab-watchlist .watchlist-intro {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  #tab-watchlist .watchlist-intro > div {
+    gap: 3px;
+  }
+
+  #tab-watchlist .watchlist-intro-title {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.25;
+    letter-spacing: .06em;
+  }
+
+  #tab-watchlist .watchlist-intro-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  #tab-watchlist .watchlist-intro .btn {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}

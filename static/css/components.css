@@ -410,6 +410,7 @@ table tbody tr:hover {
 }
 
 
+:root[data-theme="light"] .watchlist-mobile-logo,
 :root[data-theme="light"] .ticker-avatar,
 :root[data-theme="light"] .stock-logo,
 :root[data-theme="light"] .stock-logo-32,
@@ -1009,7 +1010,8 @@ table tbody tr:hover {
 
 /* ── Watchlist ── */
 .watchlist-intro { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
-.section-heading { font-size:17px; font-weight:700; margin-bottom:4px; }
+.watchlist-intro-title { margin-bottom:4px; }
+.watchlist-intro-text { line-height:1.5; }
 .watchlist-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:14px; }
 .watchlist-toolbar .search-input { flex:1; min-width:0; max-width:420px; }
 .watchlist-table { min-width:980px; width:100%; }
@@ -1021,13 +1023,21 @@ table tbody tr:hover {
 .empty-icon { font-size:34px; color:var(--muted); }
 .watchlist-mobile { display:none; }
 .watchlist-mobile-card { display:flex; flex-direction:column; gap:14px; margin-bottom:10px; }
-.watchlist-mobile-head { display:flex; align-items:center; gap:10px; min-width:0; }
-.watchlist-mobile-name { display:flex; flex-direction:column; min-width:0; flex:1; }
-.watchlist-mobile-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.watchlist-mobile-grid > div { display:flex; flex-direction:column; gap:4px; }
-.watchlist-mobile-note { border-top:1px solid var(--border2); padding-top:10px; color:var(--muted2); font-size:12px; }
+.watchlist-mobile-head { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+.watchlist-mobile-info { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+.watchlist-mobile-logo { width:42px; height:42px; flex:0 0 42px; padding:4px; border-radius:9px; object-fit:contain; background:rgba(255,255,255,.045); }
+.watchlist-mobile-name { display:flex; flex-direction:column; min-width:0; flex:1; gap:3px; }
+.watchlist-mobile-name strong { font-size:16px; line-height:1.25; }
+.watchlist-mobile-name .muted { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.watchlist-mobile-performance { display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex:0 0 auto; font-family:'DM Mono',monospace; }
+.watchlist-mobile-performance .watchlist-change { font-size:14px; }
+.watchlist-mobile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 12px; padding-top:12px; border-top:1px solid var(--border2); }
+.watchlist-mobile-grid > div { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
+.watchlist-mobile-label { color:var(--muted); font-size:11px; line-height:1.25; }
+.watchlist-mobile-grid strong { font-family:'DM Mono',monospace; font-size:13px; font-weight:650; line-height:1.35; overflow-wrap:anywhere; }
+.watchlist-mobile-note { border-top:1px solid var(--border2); padding-top:10px; margin:0; color:var(--muted2); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
 .watchlist-mobile-actions { display:flex; gap:8px; border-top:1px solid var(--border2); padding-top:10px; }
-.watchlist-mobile-actions .btn { flex:1; }
+.watchlist-mobile-actions .holding-action-btn { flex:1; }
 .watchlist-target-row { display:grid; grid-template-columns:1.2fr 1fr; gap:8px; }
 .watchlist-hint { margin:6px 0 16px; }
 .watchlist-error { color:var(--red); font-size:12px; min-height:18px; margin-top:8px; }
