@@ -31,8 +31,13 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            APP_VERSION=${{ github.event.release.tag_name }}
+            GIT_COMMIT=${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/Neisi/portfolio-tracker
+            org.opencontainers.image.version=${{ github.event.release.tag_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
           tags: |
             ghcr.io/neisi/portfolio-tracker:latest
             ghcr.io/neisi/portfolio-tracker:${{ github.event.release.tag_name }}
