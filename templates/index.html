@@ -3564,7 +3564,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           </div>
           <div class="watchlist-mobile-performance">
             <strong class="watchlist-change ${pct == null ? "" : pct >= 0 ? "green" : "red"}">${pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`}</strong>
-            <span class="muted small">${watchlistCurrency(x.change, x.currency)}</span>
+            <span class="watchlist-change muted">${watchlistCurrency(x.change, x.currency)}</span>
           </div>
         </div>
         <div class="watchlist-mobile-grid">
