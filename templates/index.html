@@ -3470,7 +3470,22 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
             <td class="text-right"><span class="watchlist-change ${pct == null ? "" : pct >= 0 ? "green" : "red"}">${pct == null ? "—" : `${sign}${pct.toFixed(2)}%`}</span><div class="muted small">${watchlistCurrency(x.change, x.currency)}</div></td>
             <td class="text-right mono">${x.targetPrice ? `${x.targetDirection === "below" ? "≤" : "≥"} ${watchlistCurrency(x.targetPrice, x.currency)}` : "—"}${x.targetReached ? '<div class="badge badge-green">${t("watchlist.reached")}</div>' : ""}</td>
             <td class="watchlist-note">${watchlistEscapeHtml(x.note || "—")}</td>
-            <td><button class="icon-btn" title="${t("watchlist.edit")}" aria-label="${t("watchlist.edit")}" onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')">✎</button><button class="icon-btn danger" title="${t("watchlist.remove")}" aria-label="${t("watchlist.remove")}" onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')">×</button></td>
+            <td class="holding-actions-cell">
+  <div class="holding-action-group">
+    <button class="holding-action-btn is-edit" type="button"
+      title="${t("watchlist.edit")}"
+      aria-label="${t("watchlist.edit")}"
+      onclick="editWatchlist('${watchlistEscapeJs(x.ticker)}')">
+      <span class="holding-action-icon" aria-hidden="true">✎</span>
+    </button>
+    <button class="holding-action-btn is-delete" type="button"
+      title="${t("watchlist.remove")}"
+      aria-label="${t("watchlist.remove")}"
+      onclick="deleteWatchlist('${watchlistEscapeJs(x.ticker)}')">
+      <span class="holding-action-icon" aria-hidden="true">×</span>
+    </button>
+  </div>
+</td>
           </tr>`;
           })
           .join("")}</tbody>
