@@ -1559,7 +1559,7 @@ _GITHUB_REPO = "Neisi/Portfolio-Tracker"
 
 def _version_key(value):
     """Convert a release tag such as v1.2.3 into a comparable numeric tuple."""
-    numbers = re.findall(r"\\d+", str(value or ""))
+    numbers = re.findall(r"\d+", str(value or ""))
     return tuple(int(part) for part in numbers) if numbers else ()
 
 
