@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="app.title">Portfolio Tracker - Meine Investments im Blick</title>
+    <title data-i18n="app.title">
+      Portfolio Tracker - Meine Investments im Blick
+    </title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="shortcut icon" href="favicon.ico" />
     <link
@@ -69,7 +71,6 @@
         });
       }
     </script>
-
   </head>
   <body>
     <!-- ── Loading screen ── -->
@@ -77,7 +78,9 @@
       <div class="loading-content">
         <div class="loading-spinner"></div>
         <div class="loading-title">Portfolio Tracker</div>
-        <div class="loading-text" id="loading-text" data-i18n="common.loading">Lade Daten...</div>
+        <div class="loading-text" id="loading-text" data-i18n="common.loading">
+          Lade Daten...
+        </div>
       </div>
     </div>
 
@@ -103,9 +106,20 @@
     <!-- ── Main ── -->
     <div class="main">
       <div class="topbar">
-        <div class="topbar-title" id="topbar-title" data-i18n="nav.overview">Übersicht</div>
+        <div class="topbar-title" id="topbar-title" data-i18n="nav.overview">
+          Übersicht
+        </div>
         <div class="topbar-actions">
-          <button class="icon-btn settings-open-button" id="settings-open" type="button" onclick="openSettingsMenu()" aria-label="Einstellungen öffnen" title="Einstellungen" data-i18n-aria-label="settings.open" data-i18n-title="settings.title">
+          <button
+            class="icon-btn settings-open-button"
+            id="settings-open"
+            type="button"
+            onclick="openSettingsMenu()"
+            aria-label="Einstellungen öffnen"
+            title="Einstellungen"
+            data-i18n-aria-label="settings.open"
+            data-i18n-title="settings.title"
+          >
             <span aria-hidden="true">⚙</span>
           </button>
         </div>
@@ -116,7 +130,9 @@
           <div class="grid-6" id="ov-cards"></div>
           <div class="grid-2">
             <div class="card relative" id="ov-goal-panel">
-              <div class="card-title" data-i18n="overview.goalTitle">Ziel — Gehalt 2045</div>
+              <div class="card-title" data-i18n="overview.goalTitle">
+                Ziel — Gehalt 2045
+              </div>
               <div id="ov-goal-body"></div>
             </div>
             <div class="card">
@@ -129,14 +145,16 @@
                   <button
                     class="pop-ticker"
                     onclick="setAllocMode('value')"
-                    id="alm-value" data-i18n="overview.value"
+                    id="alm-value"
+                    data-i18n="overview.value"
                   >
                     Wert
                   </button>
                   <button
                     class="pop-ticker"
                     onclick="setAllocMode('income')"
-                    id="alm-income" data-i18n="overview.income"
+                    id="alm-income"
+                    data-i18n="overview.income"
                   >
                     Einnahmen
                   </button>
@@ -167,11 +185,18 @@
           </div>
           <div class="grid-2">
             <div class="card">
-              <div class="card-title" data-i18n="overview.nextDividend">Nächste Dividende (geschätzt)</div>
+              <div class="card-title" data-i18n="overview.nextDividend">
+                Nächste Dividende (geschätzt)
+              </div>
               <div id="ov-upcoming"></div>
             </div>
             <div class="card">
-              <div class="card-title" data-i18n="overview.annualIncomePerHolding">Jährliche Einnahmen pro Anteile</div>
+              <div
+                class="card-title"
+                data-i18n="overview.annualIncomePerHolding"
+              >
+                Jährliche Einnahmen pro Anteile
+              </div>
               <div class="chart-wrap" style="height: 220px">
                 <canvas id="chart-income-bar"></canvas>
               </div>
@@ -193,7 +218,8 @@
               <input
                 class="search-input"
                 id="holdings-search"
-                placeholder="Filter nach Ticker, Name oder Sektor …" data-i18n-placeholder="holdings.searchPlaceholder"
+                placeholder="Filter nach Ticker, Name oder Sektor …"
+                data-i18n-placeholder="holdings.searchPlaceholder"
                 oninput="filterHoldings()"
               />
               <button
@@ -201,7 +227,8 @@
                 id="holdings-search-clear"
                 type="button"
                 aria-label="Suchfeld leeren"
-                title="Suchfeld leeren" data-i18n-title="holdings.clearSearch"
+                title="Suchfeld leeren"
+                data-i18n-title="holdings.clearSearch"
                 onclick="clearSearchField('holdings-search')"
               >
                 &times;
@@ -224,20 +251,43 @@
               <thead id="holdings-thead">
                 <tr>
                   <th style="width: 34px"></th>
-                  <th onclick="sortTable('ticker')" data-i18n="holdings.security">Wertpapier</th>
-                  <th onclick="sortTable('shares')" class="text-right" data-i18n="holdings.shares">
+                  <th
+                    onclick="sortTable('ticker')"
+                    data-i18n="holdings.security"
+                  >
+                    Wertpapier
+                  </th>
+                  <th
+                    onclick="sortTable('shares')"
+                    class="text-right"
+                    data-i18n="holdings.shares"
+                  >
                     Anzahl
                   </th>
-                  <th onclick="sortTable('marketValue')" class="text-right" data-i18n="holdings.marketValue">
+                  <th
+                    onclick="sortTable('marketValue')"
+                    class="text-right"
+                    data-i18n="holdings.marketValue"
+                  >
                     Marktwert
                   </th>
-                  <th onclick="sortTable('gainLossPct')" class="text-right" data-i18n="holdings.gainLossShort">
+                  <th
+                    onclick="sortTable('gainLossPct')"
+                    class="text-right"
+                    data-i18n="holdings.gainLossShort"
+                  >
                     G/V
                   </th>
-                  <th onclick="sortTable('annualIncome')" class="text-right" data-i18n="holdings.annualIncome">
+                  <th
+                    onclick="sortTable('annualIncome')"
+                    class="text-right"
+                    data-i18n="holdings.annualIncome"
+                  >
                     Jahreseinnahmen
                   </th>
-                  <th style="text-align: center" data-i18n="holdings.actions">Aktionen</th>
+                  <th style="text-align: center" data-i18n="holdings.actions">
+                    Aktionen
+                  </th>
                 </tr>
               </thead>
               <tbody id="holdings-tbody"></tbody>
@@ -255,7 +305,10 @@
                 <span data-i18n="watchlist.introTitle">Watchlist im Blick</span>
               </div>
               <div class="muted small watchlist-intro-text">
-                <span data-i18n="watchlist.introText">Behalte interessante Aktien und ETFs im Auge und verfolge ihre Kursentwicklung – unabhängig von deinem Depot.</span>
+                <span data-i18n="watchlist.introText"
+                  >Behalte interessante Aktien und ETFs im Auge und verfolge
+                  ihre Kursentwicklung – unabhängig von deinem Depot.</span
+                >
               </div>
             </div>
             <button
@@ -270,7 +323,8 @@
             <input
               class="search-input"
               id="watchlist-search"
-              placeholder="Watchlist durchsuchen …" data-i18n-placeholder="watchlist.searchPlaceholder"
+              placeholder="Watchlist durchsuchen …"
+              data-i18n-placeholder="watchlist.searchPlaceholder"
               oninput="renderWatchlist()"
             />
             <button class="btn btn-ghost" onclick="fetchWatchlist()">
@@ -284,7 +338,9 @@
         <div id="tab-diversification" class="tab-panel">
           <div class="grid-2">
             <div class="card">
-              <div class="card-title" data-i18n="diversification.sectorValue">Sektorallokation nach Wert</div>
+              <div class="card-title" data-i18n="diversification.sectorValue">
+                Sektorallokation nach Wert
+              </div>
               <div
                 style="
                   display: flex;
@@ -300,23 +356,55 @@
               </div>
             </div>
             <div class="card">
-              <div class="card-title" data-i18n="diversification.incomeSector">Einkommenskonzentration nach Sektor</div>
+              <div class="card-title" data-i18n="diversification.incomeSector">
+                Einkommenskonzentration nach Sektor
+              </div>
               <div class="chart-wrap" style="height: 200px; margin-top: 12px">
                 <canvas id="chart-income-sector"></canvas>
               </div>
             </div>
           </div>
           <div class="card">
-            <div class="card-title" data-i18n="diversification.concentrationTitle">Depotkonzentration & Klumpenrisiko</div>
+            <div
+              class="card-title"
+              data-i18n="diversification.concentrationTitle"
+            >
+              Depotkonzentration & Klumpenrisiko
+            </div>
             <div class="tbl-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th data-i18n="diversification.ticker" data-i18n="holdings.ticker">Ticker</th>
-                    <th class="text-right" data-i18n="diversification.marketValue">Marktwert</th>
-                    <th class="text-right" data-i18n="diversification.portfolioPct">% Portfolio</th>
-                    <th class="text-right" data-i18n="diversification.annualIncome">Jährl. Einkommen</th>
-                    <th class="text-right" data-i18n="diversification.incomePct">% Einkommen</th>
+                    <th
+                      data-i18n="diversification.ticker"
+                      data-i18n="holdings.ticker"
+                    >
+                      Ticker
+                    </th>
+                    <th
+                      class="text-right"
+                      data-i18n="diversification.marketValue"
+                    >
+                      Marktwert
+                    </th>
+                    <th
+                      class="text-right"
+                      data-i18n="diversification.portfolioPct"
+                    >
+                      % Portfolio
+                    </th>
+                    <th
+                      class="text-right"
+                      data-i18n="diversification.annualIncome"
+                    >
+                      Jährl. Einkommen
+                    </th>
+                    <th
+                      class="text-right"
+                      data-i18n="diversification.incomePct"
+                    >
+                      % Einkommen
+                    </th>
                     <th data-i18n="diversification.risk">Risiko</th>
                   </tr>
                 </thead>
@@ -326,7 +414,8 @@
             <div
               id="conc-mobile-cards"
               class="mobile-data-cards"
-              aria-label="Depotkonzentration" data-i18n-aria-label="diversification.concentrationAria"
+              aria-label="Depotkonzentration"
+              data-i18n-aria-label="diversification.concentrationAria"
             ></div>
           </div>
           <!-- Dividenden- und Risikoprofil -->
@@ -341,7 +430,9 @@
                 gap: 8px;
               "
             >
-              <span data-i18n="diversification.profileTitle">Dividenden- und Risikoprofil</span>
+              <span data-i18n="diversification.profileTitle"
+                >Dividenden- und Risikoprofil</span
+              >
               <span
                 style="
                   font-size: 10px;
@@ -352,13 +443,20 @@
                   line-height: 1.5;
                 "
               >
-                <span data-i18n="diversification.profileIntro">Kennzahlen zur Einschätzung von Marktrisiko und Dividendenqualität. Die Sicherheitsbewertung ist eine eigene heuristische Schätzung und keine offizielle Ratingagentur-Bewertung.</span>
+                <span data-i18n="diversification.profileIntro"
+                  >Kennzahlen zur Einschätzung von Marktrisiko und
+                  Dividendenqualität. Die Sicherheitsbewertung ist eine eigene
+                  heuristische Schätzung und keine offizielle
+                  Ratingagentur-Bewertung.</span
+                >
               </span>
             </div>
 
             <div class="grid-3" style="margin-top: 12px">
               <div class="card" style="background: rgba(255, 255, 255, 0.02)">
-                <div class="card-title" data-i18n="diversification.beta">Marktrisiko (Beta)</div>
+                <div class="card-title" data-i18n="diversification.beta">
+                  Marktrisiko (Beta)
+                </div>
                 <div
                   class="metric-val mono"
                   id="sd-beta"
@@ -367,20 +465,31 @@
                   —
                 </div>
                 <div class="metric-sub" id="sd-beta-coverage">
-                  <span data-i18n="diversification.betaCompare">Vergleich: S&P 500 = 1,00</span>
+                  <span data-i18n="diversification.betaCompare"
+                    >Vergleich: S&P 500 = 1,00</span
+                  >
                 </div>
               </div>
 
               <div class="card" style="background: rgba(255, 255, 255, 0.02)">
-                <div class="card-title" data-i18n="diversification.yoc">Dividendenrendite auf Einstand</div>
+                <div class="card-title" data-i18n="diversification.yoc">
+                  Dividendenrendite auf Einstand
+                </div>
                 <div class="metric-val mono" id="sd-yoc">—</div>
                 <div class="metric-sub">
-                  <span data-i18n="diversification.yocDescription">Jährliche Dividende im Verhältnis zum Einstand</span>
+                  <span data-i18n="diversification.yocDescription"
+                    >Jährliche Dividende im Verhältnis zum Einstand</span
+                  >
                 </div>
               </div>
 
               <div class="card" style="background: rgba(255, 255, 255, 0.02)">
-                <div class="card-title" data-i18n="diversification.gradeDistribution">Verteilung der Dividendenqualität</div>
+                <div
+                  class="card-title"
+                  data-i18n="diversification.gradeDistribution"
+                >
+                  Verteilung der Dividendenqualität
+                </div>
                 <div id="sd-grade-summary" style="margin-top: 4px"></div>
               </div>
             </div>
@@ -388,7 +497,9 @@
             <div class="grid-2 sd-grade-layout">
               <div class="sd-grade-chart-panel">
                 <div class="card-title" style="margin-bottom: 8px">
-                  <span data-i18n="diversification.gradeIncome">Dividendeneinkommen nach Sicherheitsbewertung</span>
+                  <span data-i18n="diversification.gradeIncome"
+                    >Dividendeneinkommen nach Sicherheitsbewertung</span
+                  >
                 </div>
                 <div class="sd-grade-chart-wrap">
                   <canvas id="chart-income-grade"></canvas>
@@ -402,44 +513,87 @@
               class="card"
               style="margin-top: 12px; background: rgba(255, 255, 255, 0.02)"
             >
-              <div class="card-title" data-i18n="diversification.metricsExplained">Kennzahlen erklärt</div>
+              <div
+                class="card-title"
+                data-i18n="diversification.metricsExplained"
+              >
+                Kennzahlen erklärt
+              </div>
               <div class="tbl-wrap">
                 <table>
                   <thead>
                     <tr>
                       <th data-i18n="diversification.metric">Kennzahl</th>
                       <th data-i18n="diversification.meaning">Bedeutung</th>
-                      <th data-i18n="diversification.classification">Einordnung</th>
+                      <th data-i18n="diversification.classification">
+                        Einordnung
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td><strong data-i18n="diversification.betaOne">Beta = 1,00</strong></td>
                       <td>
-                        <span data-i18n="diversification.betaOneMeaning">Historische Schwankungsintensität entspricht ungefähr dem Vergleichsmarkt.</span>
+                        <strong data-i18n="diversification.betaOne"
+                          >Beta = 1,00</strong
+                        >
                       </td>
-                      <td data-i18n="diversification.marketLikeRisk">Marktähnliches Risiko</td>
+                      <td>
+                        <span data-i18n="diversification.betaOneMeaning"
+                          >Historische Schwankungsintensität entspricht ungefähr
+                          dem Vergleichsmarkt.</span
+                        >
+                      </td>
+                      <td data-i18n="diversification.marketLikeRisk">
+                        Marktähnliches Risiko
+                      </td>
                     </tr>
                     <tr>
-                      <td><strong data-i18n="diversification.betaAbove">Beta über 1,00</strong></td>
                       <td>
-                        <span data-i18n="diversification.betaAboveMeaning">Die Anlage schwankte historisch stärker als der Vergleichsmarkt.</span>
+                        <strong data-i18n="diversification.betaAbove"
+                          >Beta über 1,00</strong
+                        >
                       </td>
-                      <td data-i18n="diversification.higherVolatility">Höhere Schwankungen</td>
+                      <td>
+                        <span data-i18n="diversification.betaAboveMeaning"
+                          >Die Anlage schwankte historisch stärker als der
+                          Vergleichsmarkt.</span
+                        >
+                      </td>
+                      <td data-i18n="diversification.higherVolatility">
+                        Höhere Schwankungen
+                      </td>
                     </tr>
                     <tr>
-                      <td><strong data-i18n="diversification.betaBelow">Beta unter 1,00</strong></td>
                       <td>
-                        <span data-i18n="diversification.betaBelowMeaning">Die Anlage schwankte historisch weniger stark als der Vergleichsmarkt.</span>
+                        <strong data-i18n="diversification.betaBelow"
+                          >Beta unter 1,00</strong
+                        >
                       </td>
-                      <td data-i18n="diversification.lowerVolatility">Geringere Schwankungen</td>
+                      <td>
+                        <span data-i18n="diversification.betaBelowMeaning"
+                          >Die Anlage schwankte historisch weniger stark als der
+                          Vergleichsmarkt.</span
+                        >
+                      </td>
+                      <td data-i18n="diversification.lowerVolatility">
+                        Geringere Schwankungen
+                      </td>
                     </tr>
                     <tr>
-                      <td><strong data-i18n="diversification.yieldOnCost">Rendite auf Einstand</strong></td>
                       <td>
-                        <span data-i18n="diversification.yieldOnCostMeaning">Jährliche Dividenden im Verhältnis zum ursprünglich investierten Kapital.</span>
+                        <strong data-i18n="diversification.yieldOnCost"
+                          >Rendite auf Einstand</strong
+                        >
                       </td>
-                      <td data-i18n="diversification.personalYield">Persönliche Dividendenrendite</td>
+                      <td>
+                        <span data-i18n="diversification.yieldOnCostMeaning"
+                          >Jährliche Dividenden im Verhältnis zum ursprünglich
+                          investierten Kapital.</span
+                        >
+                      </td>
+                      <td data-i18n="diversification.personalYield">
+                        Persönliche Dividendenrendite
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -452,7 +606,11 @@
                   line-height: 1.5;
                 "
               >
-                <span data-i18n="diversification.betaDisclaimer">Beta basiert auf historischen Daten und ist keine Prognose. Ein niedriger Beta-Wert bedeutet nicht automatisch ein geringes Verlustrisiko.</span>
+                <span data-i18n="diversification.betaDisclaimer"
+                  >Beta basiert auf historischen Daten und ist keine Prognose.
+                  Ein niedriger Beta-Wert bedeutet nicht automatisch ein
+                  geringes Verlustrisiko.</span
+                >
               </div>
             </div>
 
@@ -470,29 +628,39 @@
                     <tr>
                       <th data-i18n="diversification.grade">Note</th>
                       <th data-i18n="diversification.assessment">Bewertung</th>
-                      <th data-i18n="diversification.interpretation">Interpretation</th>
+                      <th data-i18n="diversification.interpretation">
+                        Interpretation
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td><span class="badge badge-green">A</span></td>
                       <td data-i18n="diversification.veryGood">Sehr gut</td>
-                      <td data-i18n="diversification.strongIndicators">Starke Indikatoren für eine stabile Dividende</td>
+                      <td data-i18n="diversification.strongIndicators">
+                        Starke Indikatoren für eine stabile Dividende
+                      </td>
                     </tr>
                     <tr>
                       <td><span class="badge badge-green">B</span></td>
                       <td data-i18n="diversification.good">Gut</td>
-                      <td data-i18n="diversification.solidMetrics">Überwiegend solide Kennzahlen</td>
+                      <td data-i18n="diversification.solidMetrics">
+                        Überwiegend solide Kennzahlen
+                      </td>
                     </tr>
                     <tr>
                       <td><span class="badge badge-amber">C</span></td>
                       <td data-i18n="diversification.medium">Mittel</td>
-                      <td data-i18n="diversification.mixedPicture">Gemischtes Bild, einzelne Risiken vorhanden</td>
+                      <td data-i18n="diversification.mixedPicture">
+                        Gemischtes Bild, einzelne Risiken vorhanden
+                      </td>
                     </tr>
                     <tr>
                       <td><span class="badge badge-red">D</span></td>
                       <td data-i18n="diversification.weak">Schwach</td>
-                      <td data-i18n="diversification.riskFactors">Mehrere auffällige Risikofaktoren</td>
+                      <td data-i18n="diversification.riskFactors">
+                        Mehrere auffällige Risikofaktoren
+                      </td>
                     </tr>
                     <tr>
                       <td><span class="badge badge-red">F</span></td>
@@ -503,8 +671,12 @@
                     </tr>
                     <tr>
                       <td><span class="badge badge-muted">N/A</span></td>
-                      <td data-i18n="diversification.notRated">Keine Bewertung</td>
-                      <td data-i18n="diversification.insufficientData">Keine oder nicht ausreichende Daten</td>
+                      <td data-i18n="diversification.notRated">
+                        Keine Bewertung
+                      </td>
+                      <td data-i18n="diversification.insufficientData">
+                        Keine oder nicht ausreichende Daten
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -517,22 +689,38 @@
                   line-height: 1.5;
                 "
               >
-                <span data-i18n="diversification.gradeDisclaimer">Die Bewertung ist eine interne Schätzung und keine Garantie für zukünftige Ausschüttungen. Bei ETFs können einzelne Unternehmenskennzahlen fehlen.</span>
+                <span data-i18n="diversification.gradeDisclaimer"
+                  >Die Bewertung ist eine interne Schätzung und keine Garantie
+                  für zukünftige Ausschüttungen. Bei ETFs können einzelne
+                  Unternehmenskennzahlen fehlen.</span
+                >
               </div>
             </div>
             <p
               class="text-muted"
               style="font-size: 12px; line-height: 1.5; margin-top: 10px"
             >
-              <strong data-i18n="diversification.assessmentNote">Hinweis zur Bewertung:</strong>
-              <span data-i18n="diversification.stockAssessment">Einzelaktien werden anhand von Ausschüttungsquote, Cashflow, Verschuldung, Gewinnabdeckung und Dividendenhistorie bewertet. ETFs werden separat anhand der Kontinuität und Stabilität ihrer jährlichen Ausschüttungen bewertet. Die ETF-Note ist keine Bewertung der allgemeinen Fondsqualität oder Kapitalgarantie. Bei unzureichender Datenhistorie wird N/A angezeigt.</span>
+              <strong data-i18n="diversification.assessmentNote"
+                >Hinweis zur Bewertung:</strong
+              >
+              <span data-i18n="diversification.stockAssessment"
+                >Einzelaktien werden anhand von Ausschüttungsquote, Cashflow,
+                Verschuldung, Gewinnabdeckung und Dividendenhistorie bewertet.
+                ETFs werden separat anhand der Kontinuität und Stabilität ihrer
+                jährlichen Ausschüttungen bewertet. Die ETF-Note ist keine
+                Bewertung der allgemeinen Fondsqualität oder Kapitalgarantie.
+                Bei unzureichender Datenhistorie wird N/A angezeigt.</span
+              >
             </p>
             <!-- Berechnungsgrundlage -->
             <div
               class="card"
               style="margin-top: 12px; background: rgba(255, 255, 255, 0.02)"
             >
-              <div class="card-title" data-i18n="diversification.calculationTitle">
+              <div
+                class="card-title"
+                data-i18n="diversification.calculationTitle"
+              >
                 Wie wird die Sicherheitsnote berechnet?
               </div>
               <div class="tbl-wrap">
@@ -540,39 +728,61 @@
                   <thead>
                     <tr>
                       <th data-i18n="diversification.factor">Faktor</th>
-                      <th class="text-right" data-i18n="diversification.weight">Gewichtung</th>
+                      <th class="text-right" data-i18n="diversification.weight">
+                        Gewichtung
+                      </th>
                       <th data-i18n="diversification.idea">Grundidee</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td data-i18n="diversification.payoutRatio">Ausschüttungsquote</td>
+                      <td data-i18n="diversification.payoutRatio">
+                        Ausschüttungsquote
+                      </td>
                       <td class="text-right">30 %</td>
-                      <td data-i18n="diversification.payoutQuestion">Wie viel des Gewinns wird ausgeschüttet?</td>
+                      <td data-i18n="diversification.payoutQuestion">
+                        Wie viel des Gewinns wird ausgeschüttet?
+                      </td>
                     </tr>
                     <tr>
-                      <td data-i18n="diversification.fcfPayout">FCF-Ausschüttungsquote</td>
+                      <td data-i18n="diversification.fcfPayout">
+                        FCF-Ausschüttungsquote
+                      </td>
                       <td class="text-right">25 %</td>
                       <td>
-                        <span data-i18n="diversification.fcfQuestion">Wie gut ist die Dividende durch freien Cashflow gedeckt?</span>
+                        <span data-i18n="diversification.fcfQuestion"
+                          >Wie gut ist die Dividende durch freien Cashflow
+                          gedeckt?</span
+                        >
                       </td>
                     </tr>
                     <tr>
                       <td data-i18n="diversification.debt">Verschuldung</td>
                       <td class="text-right">20 %</td>
                       <td>
-                        <span data-i18n="diversification.debtQuestion">Wie hoch ist die Verschuldung im Verhältnis zum Eigenkapital?</span>
+                        <span data-i18n="diversification.debtQuestion"
+                          >Wie hoch ist die Verschuldung im Verhältnis zum
+                          Eigenkapital?</span
+                        >
                       </td>
                     </tr>
                     <tr>
-                      <td data-i18n="diversification.earningsCoverage">Gewinn-Deckung</td>
+                      <td data-i18n="diversification.earningsCoverage">
+                        Gewinn-Deckung
+                      </td>
                       <td class="text-right">15 %</td>
-                      <td data-i18n="diversification.earningsQuestion">Wie gut deckt der Gewinn die Dividende?</td>
+                      <td data-i18n="diversification.earningsQuestion">
+                        Wie gut deckt der Gewinn die Dividende?
+                      </td>
                     </tr>
                     <tr>
-                      <td data-i18n="diversification.dividendContinuity">Dividendenkontinuität</td>
+                      <td data-i18n="diversification.dividendContinuity">
+                        Dividendenkontinuität
+                      </td>
                       <td class="text-right">10 %</td>
-                      <td data-i18n="diversification.continuityQuestion">Wie lange wurde die Dividende jährlich erhöht?</td>
+                      <td data-i18n="diversification.continuityQuestion">
+                        Wie lange wurde die Dividende jährlich erhöht?
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -585,7 +795,11 @@
                   line-height: 1.5;
                 "
               >
-                <span data-i18n="diversification.weightDisclaimer">Die Gewichtungen werden bei fehlenden Daten anteilig auf die verfügbaren Faktoren verteilt. Die Bewertung erfolgt anhand eines Punktesystems von 0 bis 100.</span>
+                <span data-i18n="diversification.weightDisclaimer"
+                  >Die Gewichtungen werden bei fehlenden Daten anteilig auf die
+                  verfügbaren Faktoren verteilt. Die Bewertung erfolgt anhand
+                  eines Punktesystems von 0 bis 100.</span
+                >
               </div>
             </div>
           </div>
@@ -605,18 +819,23 @@
           <!-- Bank settings -->
           <div class="card section-gap bank-settings-card">
             <div class="card-title bank-settings-header">
-              <span data-i18n="income.banksTax">Banken &amp; Steuerfreibeträge</span>
+              <span data-i18n="income.banksTax"
+                >Banken &amp; Steuerfreibeträge</span
+              >
               <button
                 class="btn btn-ghost bank-manage-button"
                 onclick="openBanksEditor()"
               >
-                &#9998; <span data-i18n="income.manageBanks">Banken verwalten</span>
+                &#9998;
+                <span data-i18n="income.manageBanks">Banken verwalten</span>
               </button>
             </div>
 
             <div id="banks-editor" class="bank-editor" style="display: none">
               <div class="bank-editor-hint">
-                <span data-i18n="income.editBanksHint">Banken und zugehörige Steuerfreibeträge bearbeiten</span>
+                <span data-i18n="income.editBanksHint"
+                  >Banken und zugehörige Steuerfreibeträge bearbeiten</span
+                >
               </div>
               <div id="banks-editor-rows" class="bank-editor-rows"></div>
               <div id="banks-editor-error" class="bank-editor-error"></div>
@@ -624,7 +843,11 @@
                 <button class="btn btn-ghost" onclick="addBankRow()">
                   <span data-i18n="holdings.addBank">+ Bank hinzufügen</span>
                 </button>
-                <button class="btn btn-ghost" onclick="closeBanksEditor()" data-i18n="income.cancel">
+                <button
+                  class="btn btn-ghost"
+                  onclick="closeBanksEditor()"
+                  data-i18n="income.cancel"
+                >
                   Abbrechen
                 </button>
                 <button
@@ -632,7 +855,9 @@
                   id="banks-save-btn"
                   onclick="saveBanks()"
                 >
-                  <span data-i18n="income.saveChanges">Änderungen speichern</span>
+                  <span data-i18n="income.saveChanges"
+                    >Änderungen speichern</span
+                  >
                 </button>
               </div>
             </div>
@@ -640,25 +865,37 @@
             <div class="grid-4 mb-12 banks-total-grid">
               <div class="metric-card">
                 <div class="metric-val" id="banks-tax-allowance-total">—</div>
-                <div class="metric-sub" data-i18n="income.totalAllowance">Gesamter Steuerfreibetrag</div>
+                <div class="metric-sub" data-i18n="income.totalAllowance">
+                  Gesamter Steuerfreibetrag
+                </div>
               </div>
             </div>
 
-            <div class="card-title banks-table-title" data-i18n="income.byBank">Übersicht nach Bank</div>
+            <div class="card-title banks-table-title" data-i18n="income.byBank">
+              Übersicht nach Bank
+            </div>
             <div class="tbl-wrap banks-table-wrap">
               <table id="banks-table">
                 <thead>
                   <tr>
                     <th data-i18n="income.bank">Bank</th>
-                    <th class="text-right" data-i18n="income.taxAllowance">Steuerfreibetrag</th>
-                    <th class="text-right" data-i18n="income.dividendsYear">Dividenden/Jahr</th>
-                    <th class="text-right" data-i18n="income.remaining">Verbleibend</th>
+                    <th class="text-right" data-i18n="income.taxAllowance">
+                      Steuerfreibetrag
+                    </th>
+                    <th class="text-right" data-i18n="income.dividendsYear">
+                      Dividenden/Jahr
+                    </th>
+                    <th class="text-right" data-i18n="income.remaining">
+                      Verbleibend
+                    </th>
                   </tr>
                 </thead>
                 <tbody id="banks-tbody">
                   <tr>
                     <td colspan="4" class="bank-table-message">
-                      <span data-i18n="income.loadingBanks">Lade Bankdaten …</span>
+                      <span data-i18n="income.loadingBanks"
+                        >Lade Bankdaten …</span
+                      >
                     </td>
                   </tr>
                 </tbody>
@@ -682,10 +919,17 @@
                   ↗
                 </div>
                 <div class="calendar-subscription-title-wrap">
-                  <div class="card-title" id="calendar-subscription-title" data-i18n="calendar.subscribeTitle">
+                  <div
+                    class="card-title"
+                    id="calendar-subscription-title"
+                    data-i18n="calendar.subscribeTitle"
+                  >
                     Dividendenkalender abonnieren
                   </div>
-                  <p class="calendar-subscription-intro" data-i18n="calendar.intro">
+                  <p
+                    class="calendar-subscription-intro"
+                    data-i18n="calendar.intro"
+                  >
                     Übernimm deine prognostizierten Dividendentermine in Google
                     Kalender, Apple Kalender oder Outlook. Änderungen an der
                     Prognose werden bei der nächsten Kalenderaktualisierung
@@ -706,7 +950,9 @@
                 </button>
               </div>
               <div class="calendar-subscription-hint">
-                <span class="calendar-subscription-step" data-i18n="calendar.howItWorks"
+                <span
+                  class="calendar-subscription-step"
+                  data-i18n="calendar.howItWorks"
                   >So funktioniert’s</span
                 >
                 <span data-i18n="calendar.howText"
@@ -723,7 +969,9 @@
               >
                 <div class="calendar-subscription-link-row">
                   <div class="calendar-subscription-link-wrap">
-                    <span class="calendar-subscription-link-label" data-i18n="calendar.personalLink"
+                    <span
+                      class="calendar-subscription-link-label"
+                      data-i18n="calendar.personalLink"
                       >Dein persönlicher Kalenderlink</span
                     >
                     <div
@@ -747,7 +995,11 @@
                     class="calendar-subscription-qr"
                     aria-label="QR-Code für den Kalenderlink"
                   ></div>
-                  <span><span data-i18n="calendar.scanQr">QR-Code mit dem Smartphone scannen</span></span>
+                  <span
+                    ><span data-i18n="calendar.scanQr"
+                      >QR-Code mit dem Smartphone scannen</span
+                    ></span
+                  >
                 </div>
               </div>
             </div>
@@ -761,7 +1013,9 @@
               >
                 Kalenderlink erstellen
               </button>
-              <span class="calendar-subscription-action-note" data-i18n="calendar.createOnce"
+              <span
+                class="calendar-subscription-action-note"
+                data-i18n="calendar.createOnce"
                 >Einmalig erstellen – danach dauerhaft verwenden</span
               >
             </div>
@@ -783,7 +1037,9 @@
                 "
               >
                 <span id="goals-card-title"
-                  ><span data-i18n="goals.goalEditorTitle">Fortschritt zum Ziel — Gehalt 2045</span></span
+                  ><span data-i18n="goals.goalEditorTitle"
+                    >Fortschritt zum Ziel — Gehalt 2045</span
+                  ></span
                 >
                 <button
                   class="btn btn-ghost"
@@ -817,7 +1073,11 @@
                   "
                 >
                   <div>
-                    <label class="modal-label"><span data-i18n="goals.annualGoal">Jahresziel</span></label>
+                    <label class="modal-label"
+                      ><span data-i18n="goals.annualGoal"
+                        >Jahresziel</span
+                      ></label
+                    >
                     <input
                       class="modal-input"
                       id="ge-goal"
@@ -892,7 +1152,11 @@
                     id="ge-error"
                     style="font-size: 12px; color: var(--red); flex: 1"
                   ></div>
-                  <button class="btn btn-ghost" onclick="closeGoalEditor()" data-i18n="goals.cancel">
+                  <button
+                    class="btn btn-ghost"
+                    onclick="closeGoalEditor()"
+                    data-i18n="goals.cancel"
+                  >
                     Abbrechen
                   </button>
                   <button
@@ -908,16 +1172,23 @@
               <div id="goals-progress-body"></div>
             </div>
             <div class="card">
-              <div class="card-title"><span data-i18n="goals.milestones">Meilensteine</span></div>
+              <div class="card-title">
+                <span data-i18n="goals.milestones">Meilensteine</span>
+              </div>
               <div id="goals-milestones"></div>
             </div>
           </div>
           <div class="card">
-            <div class="card-title" data-i18n="goals.simulator">Was wäre wenn Simulator</div>
+            <div class="card-title" data-i18n="goals.simulator">
+              Was wäre wenn Simulator
+            </div>
             <div class="grid-2">
               <div>
                 <div class="slider-row">
-                  <label><span data-i18n="goals.monthlyContribution">Monatlicher Beitrag</span></label
+                  <label
+                    ><span data-i18n="goals.monthlyContribution"
+                      >Monatlicher Beitrag</span
+                    ></label
                   ><input
                     type="range"
                     id="sl-contrib"
@@ -929,7 +1200,10 @@
                   /><span class="slider-val" id="sv-contrib">€200</span>
                 </div>
                 <div class="slider-row">
-                  <label><span data-i18n="goals.dividendGrowth">Dividendenwachstum p. a.(%)</span></label
+                  <label
+                    ><span data-i18n="goals.dividendGrowth"
+                      >Dividendenwachstum p. a.(%)</span
+                    ></label
                   ><input
                     type="range"
                     id="sl-divcagr"
@@ -941,7 +1215,10 @@
                   /><span class="slider-val" id="sv-divcagr">7.0%</span>
                 </div>
                 <div class="slider-row">
-                  <label><span data-i18n="goals.priceGrowth">Kurswachstum p. a. (%)</span></label
+                  <label
+                    ><span data-i18n="goals.priceGrowth"
+                      >Kurswachstum p. a. (%)</span
+                    ></label
                   ><input
                     type="range"
                     id="sl-pricecagr"
@@ -987,129 +1264,278 @@
           <div class="grid-4 mb-12" id="perf-cards"></div>
           <div class="card section-gap benchmark-manager">
             <div class="card-title benchmark-manager-title">
-              <span data-i18n="performance.benchmarksTitle">Portfolio vs. Markt</span>
-              <span class="benchmark-manager-hint" data-i18n="performance.benchmarksHint">Vergleichsmärkte über Yahoo-Finance-Ticker verwalten</span>
+              <span data-i18n="performance.benchmarksTitle"
+                >Portfolio vs. Markt</span
+              >
+              <span
+                class="benchmark-manager-hint"
+                data-i18n="performance.benchmarksHint"
+                >Vergleichsmärkte über Yahoo-Finance-Ticker verwalten</span
+              >
             </div>
             <form class="benchmark-add-form" onsubmit="addBenchmark(event)">
-              <input id="benchmark-ticker-input" class="search-input" type="text" maxlength="30"
-                placeholder="Ticker, z. B. VWCE.DE oder ^GSPC" data-i18n-placeholder="performance.benchmarkTickerPlaceholder"
-                autocomplete="off" spellcheck="false" />
-              <button class="btn-blue" type="submit"><span data-i18n="performance.benchmarkAdd">Hinzufügen</span></button>
+              <input
+                id="benchmark-ticker-input"
+                class="search-input"
+                type="text"
+                maxlength="30"
+                placeholder="Ticker, z. B. VWCE.DE oder ^GSPC"
+                data-i18n-placeholder="performance.benchmarkTickerPlaceholder"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="btn-blue" type="submit">
+                <span data-i18n="performance.benchmarkAdd">Hinzufügen</span>
+              </button>
             </form>
             <div id="benchmark-list" class="benchmark-list">
-              <div class="benchmark-empty" data-i18n="performance.benchmarkLoading">Benchmarks werden geladen …</div>
+              <div
+                class="benchmark-empty"
+                data-i18n="performance.benchmarkLoading"
+              >
+                Benchmarks werden geladen …
+              </div>
             </div>
-            <div id="benchmark-feedback" class="benchmark-feedback" role="status" aria-live="polite"></div>
+            <div
+              id="benchmark-feedback"
+              class="benchmark-feedback"
+              role="status"
+              aria-live="polite"
+            ></div>
           </div>
           <div class="card section-gap benchmark-comparison-card">
             <div class="card-title benchmark-comparison-title">
-              <span data-i18n="performance.comparisonChartTitle">Historischer Vergleich</span>
-              <div class="benchmark-periods" role="group" aria-label="Vergleichszeitraum" data-i18n-aria-label="performance.comparisonPeriodLabel">
-                <button type="button" class="pop-ticker" data-benchmark-period="1m" onclick="setBenchmarkPeriod('1m')">1M</button>
-                <button type="button" class="pop-ticker" data-benchmark-period="3m" onclick="setBenchmarkPeriod('3m')">3M</button>
-                <button type="button" class="pop-ticker" data-benchmark-period="6m" onclick="setBenchmarkPeriod('6m')">6M</button>
-                <button type="button" class="pop-ticker" data-benchmark-period="ytd" onclick="setBenchmarkPeriod('ytd')">YTD</button>
-                <button type="button" class="pop-ticker active" data-benchmark-period="1y" onclick="setBenchmarkPeriod('1y')">1J</button>
-                <button type="button" class="pop-ticker" data-benchmark-period="5y" onclick="setBenchmarkPeriod('5y')">5J</button>
-                <button type="button" class="pop-ticker" data-benchmark-period="all" onclick="setBenchmarkPeriod('all')">Max</button>
+              <span data-i18n="performance.comparisonChartTitle"
+                >Historischer Vergleich</span
+              >
+              <div
+                class="benchmark-periods"
+                role="group"
+                aria-label="Vergleichszeitraum"
+                data-i18n-aria-label="performance.comparisonPeriodLabel"
+              >
+                <button
+                  type="button"
+                  class="pop-ticker"
+                  data-benchmark-period="1m"
+                  onclick="setBenchmarkPeriod('1m')"
+                >
+                  1M
+                </button>
+                <button
+                  type="button"
+                  class="pop-ticker"
+                  data-benchmark-period="3m"
+                  onclick="setBenchmarkPeriod('3m')"
+                >
+                  3M
+                </button>
+                <button
+                  type="button"
+                  class="pop-ticker"
+                  data-benchmark-period="6m"
+                  onclick="setBenchmarkPeriod('6m')"
+                >
+                  6M
+                </button>
+                <button
+                  type="button"
+                  class="pop-ticker"
+                  data-benchmark-period="ytd"
+                  onclick="setBenchmarkPeriod('ytd')"
+                >
+                  YTD
+                </button>
+                <button
+                  type="button"
+                  class="pop-ticker active"
+                  data-benchmark-period="1y"
+                  onclick="setBenchmarkPeriod('1y')"
+                >
+                  1J
+                </button>
+                <button
+                  type="button"
+                  class="pop-ticker"
+                  data-benchmark-period="5y"
+                  onclick="setBenchmarkPeriod('5y')"
+                >
+                  5J
+                </button>
+                <button
+                  type="button"
+                  class="pop-ticker"
+                  data-benchmark-period="all"
+                  onclick="setBenchmarkPeriod('all')"
+                >
+                  Max
+                </button>
               </div>
             </div>
-            <p class="benchmark-chart-note" data-i18n="performance.comparisonSimulationNote">Simulation: heutige Bestände werden rückwirkend konstant gehalten. Dividenden sind über angepasste Kurse berücksichtigt.</p>
-            <div id="benchmark-chart-status" class="benchmark-chart-status" data-i18n="performance.comparisonLoading">Vergleichsdaten werden geladen …</div>
-            <div class="chart-wrap benchmark-chart-wrap"><canvas id="chart-benchmark-comparison"></canvas></div>
+            <p
+              class="benchmark-chart-note"
+              data-i18n="performance.comparisonSimulationNote"
+            >
+              Simulation: heutige Bestände werden rückwirkend konstant gehalten.
+              Dividenden sind über angepasste Kurse berücksichtigt.
+            </p>
+            <div
+              id="benchmark-chart-status"
+              class="benchmark-chart-status"
+              data-i18n="performance.comparisonLoading"
+            >
+              Vergleichsdaten werden geladen …
+            </div>
+            <div class="chart-wrap benchmark-chart-wrap">
+              <canvas id="chart-benchmark-comparison"></canvas>
+            </div>
           </div>
           <div class="card section-gap">
             <div class="card-title treemap-card-title">
-              <span data-i18n="performance.treemapTitle">Kursentwicklung nach Depotanteil</span>
+              <span data-i18n="performance.treemapTitle"
+                >Kursentwicklung nach Depotanteil</span
+              >
               <div
                 class="treemap-periods"
                 role="group"
-                aria-label="Zeitraum der Treemap" data-i18n-aria-label="performance.periodLabel"
+                aria-label="Zeitraum der Treemap"
+                data-i18n-aria-label="performance.periodLabel"
               >
                 <button
                   type="button"
                   class="pop-ticker active"
                   data-treemap-period="1d"
                   onclick="setTreemapPeriod('1d')"
-                ><span data-i18n="performance.day">1 Tag</span></button>
+                >
+                  <span data-i18n="performance.day">1 Tag</span>
+                </button>
                 <button
                   type="button"
                   class="pop-ticker"
                   data-treemap-period="1m"
                   onclick="setTreemapPeriod('1m')"
-                ><span data-i18n="performance.month">1 Monat</span></button>
+                >
+                  <span data-i18n="performance.month">1 Monat</span>
+                </button>
                 <button
                   type="button"
                   class="pop-ticker"
                   data-treemap-period="ytd"
                   onclick="setTreemapPeriod('ytd')"
-                ><span data-i18n="performance.ytd">Seit Jahresbeginn</span></button>
+                >
+                  <span data-i18n="performance.ytd">Seit Jahresbeginn</span>
+                </button>
                 <button
                   type="button"
                   class="pop-ticker"
                   data-treemap-period="1y"
                   onclick="setTreemapPeriod('1y')"
-                ><span data-i18n="performance.year">1 Jahr</span></button>
+                >
+                  <span data-i18n="performance.year">1 Jahr</span>
+                </button>
               </div>
             </div>
-            <p class="treemap-explanation" data-i18n-html="performance.explanation">
+            <p
+              class="treemap-explanation"
+              data-i18n-html="performance.explanation"
+            >
               Die Farben zeigen die allgemeine Kursentwicklung der Aktien und
               ETFs im ausgewählten Zeitraum – unabhängig davon, wann und zu
               welchem Preis du sie gekauft hast. Das ist ausdrücklich
               <strong>nicht</strong> dein persönlicher Gewinn oder Verlust seit
               dem Kauf. Die Größe der Rechtecke entspricht dem aktuellen Anteil
-              am Depotwert.</p>
-            <div id="portfolio-treemap-summary" class="treemap-summary" data-i18n="performance.loading">
+              am Depotwert.
+            </p>
+            <div
+              id="portfolio-treemap-summary"
+              class="treemap-summary"
+              data-i18n="performance.loading"
+            >
               Lade historische Kursdaten …
             </div>
             <div
               id="portfolio-treemap"
               class="portfolio-treemap"
-              aria-label="Treemap des Portfolios" data-i18n-aria-label="performance.treemapAria"
+              aria-label="Treemap des Portfolios"
+              data-i18n-aria-label="performance.treemapAria"
             ></div>
             <div class="treemap-legend">
-              <span><i class="treemap-dot treemap-dot-loss"></i><span data-i18n="performance.loss">Kursminus</span></span>
               <span
-                ><i class="treemap-dot treemap-dot-neutral"></i><span data-i18n="performance.neutral">Keine Daten / unverändert</span></span
+                ><i class="treemap-dot treemap-dot-loss"></i
+                ><span data-i18n="performance.loss">Kursminus</span></span
               >
-              <span><i class="treemap-dot treemap-dot-gain"></i><span data-i18n="performance.gain">Kursplus</span></span>
+              <span
+                ><i class="treemap-dot treemap-dot-neutral"></i
+                ><span data-i18n="performance.neutral"
+                  >Keine Daten / unverändert</span
+                ></span
+              >
+              <span
+                ><i class="treemap-dot treemap-dot-gain"></i
+                ><span data-i18n="performance.gain">Kursplus</span></span
+              >
               <span class="treemap-legend-note"
-                ><span data-i18n="performance.size">Größe = aktueller Depotanteil</span></span
+                ><span data-i18n="performance.size"
+                  >Größe = aktueller Depotanteil</span
+                ></span
               >
             </div>
           </div>
           <div class="card section-gap">
-            <div class="card-title" data-i18n="performance.gainLossByHolding">Gewinn / Verlust nach Anteil</div>
+            <div class="card-title" data-i18n="performance.gainLossByHolding">
+              Gewinn / Verlust nach Anteil
+            </div>
             <div class="chart-wrap" style="height: 240px">
               <canvas id="chart-perf-bar"></canvas>
             </div>
           </div>
           <div class="card">
-            <div class="card-title" data-i18n="performance.overview">Performance Übersicht</div>
+            <div class="card-title" data-i18n="performance.overview">
+              Performance Übersicht
+            </div>
             <div class="tbl-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th onclick="sortPerfTable('ticker')" data-i18n="holdings.ticker">Ticker</th>
-                    <th onclick="sortPerfTable('shares')" class="text-right" data-i18n="performance.shares">
+                    <th
+                      onclick="sortPerfTable('ticker')"
+                      data-i18n="holdings.ticker"
+                    >
+                      Ticker
+                    </th>
+                    <th
+                      onclick="sortPerfTable('shares')"
+                      class="text-right"
+                      data-i18n="performance.shares"
+                    >
                       Anteile
                     </th>
-                    <th onclick="sortPerfTable('avgCost')" class="text-right" data-i18n="performance.averageCost">
+                    <th
+                      onclick="sortPerfTable('avgCost')"
+                      class="text-right"
+                      data-i18n="performance.averageCost"
+                    >
                       Durchschnittskosten
                     </th>
                     <th
                       onclick="sortPerfTable('currentPrice')"
                       class="text-right"
-                     data-i18n="performance.price">
+                      data-i18n="performance.price"
+                    >
                       Preis
                     </th>
                     <th
                       onclick="sortPerfTable('marketValue')"
                       class="text-right"
-                     data-i18n="performance.value">
+                      data-i18n="performance.value"
+                    >
                       Wert
                     </th>
-                    <th onclick="sortPerfTable('gainLoss')" class="text-right" data-i18n="performance.gainLossShort">
+                    <th
+                      onclick="sortPerfTable('gainLoss')"
+                      class="text-right"
+                      data-i18n="performance.gainLossShort"
+                    >
                       G/V €
                     </th>
                     <th
@@ -1122,13 +1548,15 @@
                     <th
                       onclick="sortPerfTable('annualIncome')"
                       class="text-right"
-                     data-i18n="performance.annualIncome">
+                      data-i18n="performance.annualIncome"
+                    >
                       Järhliches Einkommen
                     </th>
                     <th
                       onclick="sortPerfTable('yieldOnCost')"
                       class="text-right"
-                     data-i18n="performance.yieldOnCost">
+                      data-i18n="performance.yieldOnCost"
+                    >
                       YoC
                     </th>
                   </tr>
@@ -1139,7 +1567,8 @@
             <div
               id="perf-mobile-cards"
               class="mobile-data-cards"
-              aria-label="Performance Übersicht" data-i18n-aria-label="performance.overviewAria"
+              aria-label="Performance Übersicht"
+              data-i18n-aria-label="performance.overviewAria"
             ></div>
           </div>
         </div>
@@ -1152,12 +1581,15 @@
         <!-- ══ TAB: Dividend Predictor ══ -->
         <div id="tab-predictor" class="tab-panel">
           <div class="card mb-12">
-            <div class="card-title" data-i18n="predictor.title">Dividendenprognose</div>
+            <div class="card-title" data-i18n="predictor.title">
+              Dividendenprognose
+            </div>
             <div class="search-field-wrap" style="margin-bottom: 10px">
               <input
                 class="search-input"
                 id="pred-search"
-                placeholder="Aktien- oder ETF-Kürzel eingeben (z. B. AAPL, KO, JNJ, O...)" data-i18n-placeholder="predictor.searchPlaceholder"
+                placeholder="Aktien- oder ETF-Kürzel eingeben (z. B. AAPL, KO, JNJ, O...)"
+                data-i18n-placeholder="predictor.searchPlaceholder"
                 oninput="debouncedPredict()"
                 autocomplete="off"
               />
@@ -1175,7 +1607,8 @@
             <div class="popular-tickers">
               <span
                 style="font-size: 11px; color: var(--muted); align-self: center"
-                 data-i18n="predictor.examples">Beispiele:</span
+                data-i18n="predictor.examples"
+                >Beispiele:</span
               >
               <span class="pop-ticker" onclick="searchPredictor('AAPL')"
                 >AAPL</span
@@ -1198,7 +1631,9 @@
           <div class="alert-card alert-blue mb-12">
             <div class="alert-icon">ℹ</div>
             <div>
-              <div class="alert-title" data-i18n="predictor.noticeTitle">Hinweis zur Prognose</div>
+              <div class="alert-title" data-i18n="predictor.noticeTitle">
+                Hinweis zur Prognose
+              </div>
               <div class="alert-desc" data-i18n="predictor.notice">
                 Die angezeigten Ausschüttungen sind rechnerische Schätzungen auf
                 Basis vergangener Zahlungen und des historischen Wachstums. Sie
@@ -1217,7 +1652,9 @@
             "
           >
             <div class="spinner" style="margin: 0 auto 12px"></div>
-            <span data-i18n="predictor.loading">Dividendenhistorie wird geladen...</span>
+            <span data-i18n="predictor.loading"
+              >Dividendenhistorie wird geladen...</span
+            >
           </div>
           <div
             id="pred-error"
@@ -1225,7 +1662,15 @@
             class="alert-card alert-red"
           >
             <div class="alert-icon">⚠</div>
-            <div><div class="alert-title" id="pred-error-msg" data-i18n="predictor.error">Fehler</div></div>
+            <div>
+              <div
+                class="alert-title"
+                id="pred-error-msg"
+                data-i18n="predictor.error"
+              >
+                Fehler
+              </div>
+            </div>
           </div>
           <div id="pred-results" style="display: none">
             <!-- Row 1: Header card -->
@@ -1243,7 +1688,9 @@
                 "
               >
                 <div class="card-title" style="margin: 0">
-                  <span data-i18n="predictor.forecast12">Dividendenprognose für 12 Monate</span>
+                  <span data-i18n="predictor.forecast12"
+                    >Dividendenprognose für 12 Monate</span
+                  >
                 </div>
                 <div
                   id="pred-proj-annual"
@@ -1257,14 +1704,20 @@
             <!-- Row 4: History + Table -->
             <div class="grid-2 mb-12">
               <div class="card">
-                <div class="card-title"><span data-i18n="predictor.history">Zahlungshistorie (vierteljährlich)</span></div>
+                <div class="card-title">
+                  <span data-i18n="predictor.history"
+                    >Zahlungshistorie (vierteljährlich)</span
+                  >
+                </div>
                 <div class="chart-wrap" style="height: 200px">
                   <canvas id="chart-pred-history"></canvas>
                 </div>
               </div>
               <div class="card">
                 <div class="card-title">
-                  <span data-i18n="predictor.predicted">Prognostizierte Ausschüttungen (nächste 12 Quartale)</span>
+                  <span data-i18n="predictor.predicted"
+                    >Prognostizierte Ausschüttungen (nächste 12 Quartale)</span
+                  >
                 </div>
                 <div
                   class="tbl-wrap"
@@ -1275,8 +1728,12 @@
                       <tr>
                         <th data-i18n="predictor.exDate">Ex-Tag</th>
                         <th data-i18n="predictor.payDate">Zahltag</th>
-                        <th class="text-right" data-i18n="predictor.amount">Betrag</th>
-                        <th class="text-right" data-i18n="predictor.yoy">YoY</th>
+                        <th class="text-right" data-i18n="predictor.amount">
+                          Betrag
+                        </th>
+                        <th class="text-right" data-i18n="predictor.yoy">
+                          YoY
+                        </th>
                         <th data-i18n="predictor.confidence">Konfidenz</th>
                       </tr>
                     </thead>
@@ -1288,11 +1745,15 @@
             <!-- Row 5: Growth + Simulator -->
             <div class="grid-2 mb-12">
               <div class="card">
-                <div class="card-title" data-i18n="predictor.growth">Wachstum &amp; Kontinuität</div>
+                <div class="card-title" data-i18n="predictor.growth">
+                  Wachstum &amp; Kontinuität
+                </div>
                 <div id="pred-growth"></div>
               </div>
               <div class="card">
-                <div class="card-title" data-i18n="predictor.simulator">Prognosesimulator</div>
+                <div class="card-title" data-i18n="predictor.simulator">
+                  Prognosesimulator
+                </div>
                 <div
                   style="
                     display: flex;
@@ -1301,8 +1762,10 @@
                     margin-bottom: 12px;
                   "
                 >
-                  <label style="font-size: 12px; color: var(--muted2)"
-                     data-i18n="predictor.shares">Anzahl der Anteile:</label
+                  <label
+                    style="font-size: 12px; color: var(--muted2)"
+                    data-i18n="predictor.shares"
+                    >Anzahl der Anteile:</label
                   >
                   <input
                     type="number"
@@ -1333,12 +1796,16 @@
             <!-- Row 6: Safety + Confidence -->
             <div class="grid-2">
               <div class="card">
-                <div class="card-title" data-i18n="predictor.safety">Dividendenstabilität</div>
+                <div class="card-title" data-i18n="predictor.safety">
+                  Dividendenstabilität
+                </div>
                 <div id="pred-safety"></div>
               </div>
               <div class="card">
                 <div class="card-title" id="pred-conf-title">
-                  <span data-i18n="predictor.confidenceBreakdown">Aufschlüsselung der Prognosesicherheit</span>
+                  <span data-i18n="predictor.confidenceBreakdown"
+                    >Aufschlüsselung der Prognosesicherheit</span
+                  >
                 </div>
                 <div id="pred-confidence"></div>
               </div>
@@ -1350,13 +1817,16 @@
         <div id="tab-deepdive" class="tab-panel">
           <div class="card mb-12">
             <div class="card-title">
-              <span data-i18n="deepdive.title">Aktienanalyse – Finanzkennzahlen &amp; Prognosen</span>
+              <span data-i18n="deepdive.title"
+                >Aktienanalyse – Finanzkennzahlen &amp; Prognosen</span
+              >
             </div>
             <div class="search-field-wrap" style="margin-bottom: 10px">
               <input
                 class="search-input"
                 id="dd-search"
-                placeholder="Aktien- oder ETF-Kürzel eingeben (z.B. MA, ABT, KO, MSFT)..." data-i18n-placeholder="deepdive.searchPlaceholder"
+                placeholder="Aktien- oder ETF-Kürzel eingeben (z.B. MA, ABT, KO, MSFT)..."
+                data-i18n-placeholder="deepdive.searchPlaceholder"
                 oninput="debouncedDeepDive()"
                 autocomplete="off"
               />
@@ -1374,7 +1844,8 @@
             <div class="popular-tickers">
               <span
                 style="font-size: 11px; color: var(--muted); align-self: center"
-                 data-i18n="predictor.examples">Beispiele:</span
+                data-i18n="predictor.examples"
+                >Beispiele:</span
               >
               <span class="pop-ticker" onclick="searchDeepDive('MA')">MA</span>
               <span class="pop-ticker" onclick="searchDeepDive('ABT')"
@@ -1402,7 +1873,9 @@
             "
           >
             <div class="spinner" style="margin: 0 auto 12px"></div>
-            <span data-i18n="deepdive.loading">Finanzdaten werden geladen ...</span>
+            <span data-i18n="deepdive.loading"
+              >Finanzdaten werden geladen ...</span
+            >
           </div>
           <div
             id="dd-error"
@@ -1412,10 +1885,14 @@
             <div class="alert-icon">ℹ</div>
             <div>
               <div class="alert-title" id="dd-error-msg">
-                <span data-i18n="deepdive.noData">Keine Finanzdaten verfügbar</span>
+                <span data-i18n="deepdive.noData"
+                  >Keine Finanzdaten verfügbar</span
+                >
               </div>
               <div class="alert-desc" data-i18n="deepdive.etfUnavailable">
-                Finanzberichte sind für ETFs und Fonds (z. B. SCHD, DGRW, IAU) nicht verfügbar. Nutze für die ETF-Analyse den Tab „Dividendenprognose“.
+                Finanzberichte sind für ETFs und Fonds (z. B. SCHD, DGRW, IAU)
+                nicht verfügbar. Nutze für die ETF-Analyse den Tab
+                „Dividendenprognose“.
               </div>
             </div>
           </div>
@@ -1430,14 +1907,16 @@
                 class="pop-ticker"
                 id="dd-toggle-annual"
                 onclick="setDDMode('annual')"
-               data-i18n="deepdive.annual">
+                data-i18n="deepdive.annual"
+              >
                 Jährlich
               </button>
               <button
                 class="pop-ticker"
                 id="dd-toggle-qtr"
                 onclick="setDDMode('quarterly')"
-               data-i18n="deepdive.quarterly">
+                data-i18n="deepdive.quarterly"
+              >
                 Quartalsweise
               </button>
             </div>
@@ -1459,12 +1938,14 @@
                     align-self: center;
                   "
                   data-i18n="deepdive.metric"
-                >Kennzahl:</span>
+                  >Kennzahl:</span
+                >
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-overview"
                   onclick="setDDMetric('overview')"
-                 data-i18n="deepdive.overview">
+                  data-i18n="deepdive.overview"
+                >
                   Übersicht
                 </button>
                 <button
@@ -1472,70 +1953,80 @@
                   id="dd-btn-revenue"
                   onclick="setDDMetric('revenue')"
                   style="border-color: var(--blue); color: var(--blue)"
-                 data-i18n="deepdive.revenue">
+                  data-i18n="deepdive.revenue"
+                >
                   Umsatz
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-netIncome"
                   onclick="setDDMetric('netIncome')"
-                 data-i18n="deepdive.netIncome">
+                  data-i18n="deepdive.netIncome"
+                >
                   Nettogewinn
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-eps"
                   onclick="setDDMetric('eps')"
-                 data-i18n="deepdive.eps">
+                  data-i18n="deepdive.eps"
+                >
                   Gewinn je Aktie (EPS)
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-expenses"
                   onclick="setDDMetric('expenses')"
-                 data-i18n="deepdive.expenses">
+                  data-i18n="deepdive.expenses"
+                >
                   Gesamtausgaben
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-fcf"
                   onclick="setDDMetric('fcf')"
-                 data-i18n="deepdive.fcf">
+                  data-i18n="deepdive.fcf"
+                >
                   Freier Cashflow
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-margin"
                   onclick="setDDMetric('margin')"
-                 data-i18n="deepdive.margin">
+                  data-i18n="deepdive.margin"
+                >
                   Nettomarge
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-growth"
                   onclick="setDDMetric('growth')"
-                 data-i18n="deepdive.growth">
+                  data-i18n="deepdive.growth"
+                >
                   Umsatzwachstum zum Vorjahr
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-divGrowth"
                   onclick="setDDMetric('divGrowth')"
-                 data-i18n="deepdive.divGrowth">
+                  data-i18n="deepdive.divGrowth"
+                >
                   Dividendenwachstum zum Vorjahr
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-divPerShare"
                   onclick="setDDMetric('divPerShare')"
-                 data-i18n="deepdive.divPerShare">
+                  data-i18n="deepdive.divPerShare"
+                >
                   Dividende je Aktie
                 </button>
                 <button
                   class="pop-ticker dd-metric-btn"
                   id="dd-btn-payoutHistory"
                   onclick="setDDMetric('payoutHistory')"
-                 data-i18n="deepdive.payoutHistory">
+                  data-i18n="deepdive.payoutHistory"
+                >
                   Ausschüttungsquote
                 </button>
               </div>
@@ -1556,35 +2047,40 @@
                     color: var(--muted);
                     align-self: center;
                   "
-                   data-i18n="deepdive.range">Zeitraum:</span
+                  data-i18n="deepdive.range"
+                  >Zeitraum:</span
                 >
                 <button
                   class="pop-ticker dd-range-btn"
                   id="dd-btn-all"
                   onclick="setDDRange('all')"
                   style="border-color: var(--blue); color: var(--blue)"
-                 data-i18n="deepdive.all">
+                  data-i18n="deepdive.all"
+                >
                   Gesamt
                 </button>
                 <button
                   class="pop-ticker dd-range-btn"
                   id="dd-btn-5y"
                   onclick="setDDRange('5y')"
-                 data-i18n="deepdive.5y">
+                  data-i18n="deepdive.5y"
+                >
                   5 Jahre
                 </button>
                 <button
                   class="pop-ticker dd-range-btn"
                   id="dd-btn-10y"
                   onclick="setDDRange('10y')"
-                 data-i18n="deepdive.10y">
+                  data-i18n="deepdive.10y"
+                >
                   10 Jahre
                 </button>
                 <button
                   class="pop-ticker dd-range-btn"
                   id="dd-btn-15y"
                   onclick="setDDRange('15y')"
-                 data-i18n="deepdive.15y">
+                  data-i18n="deepdive.15y"
+                >
                   15 Jahre
                 </button>
               </div>
@@ -1612,7 +2108,9 @@
                 </div>
               </div>
               <div class="card mb-12">
-                <div class="card-title" data-i18n="deepdive.dividendPerQuarter">Dividende je Quartal</div>
+                <div class="card-title" data-i18n="deepdive.dividendPerQuarter">
+                  Dividende je Quartal
+                </div>
                 <div class="chart-wrap" style="height: 200px">
                   <canvas id="chart-dd-etf-div"></canvas>
                 </div>
@@ -1630,7 +2128,9 @@
                   gap: 8px;
                 "
               >
-                <span data-i18n="deepdive.forwardTitle">Analystenschätzungen und Prognosen</span>
+                <span data-i18n="deepdive.forwardTitle"
+                  >Analystenschätzungen und Prognosen</span
+                >
                 <span
                   style="
                     font-size: 10px;
@@ -1642,7 +2142,16 @@
                     font-style: italic;
                   "
                 >
-                  <span data-i18n="deepdive.forwardDisclaimer">Die Prognosen basieren auf den Konsensschätzungen für das laufende und das nächste Jahr sowie der langfristigen Wachstumsrate. yfinance stellt keine vollständigen jährlichen Analystenprognosen für fünf Jahre bereit. Mehrjährige Prognosewerte über das nächste Jahr hinaus sind daher rechnerische Hochrechnungen auf Basis der langfristigen Wachstumsrate und keine direkten Analystenschätzungen.</span>
+                  <span data-i18n="deepdive.forwardDisclaimer"
+                    >Die Prognosen basieren auf den Konsensschätzungen für das
+                    laufende und das nächste Jahr sowie der langfristigen
+                    Wachstumsrate. yfinance stellt keine vollständigen
+                    jährlichen Analystenprognosen für fünf Jahre bereit.
+                    Mehrjährige Prognosewerte über das nächste Jahr hinaus sind
+                    daher rechnerische Hochrechnungen auf Basis der
+                    langfristigen Wachstumsrate und keine direkten
+                    Analystenschätzungen.</span
+                  >
                 </span>
               </div>
               <div class="grid-4 mt-12" id="dd-forward"></div>
@@ -1657,27 +2166,44 @@
     <!-- ── Holdings CRUD modal ── -->
     <div class="modal-overlay" id="holding-modal">
       <div class="modal">
-        <div class="modal-title" id="modal-title" data-i18n="holdings.addTitle">Wertpapier hinzufügen</div>
+        <div class="modal-title" id="modal-title" data-i18n="holdings.addTitle">
+          Wertpapier hinzufügen
+        </div>
         <div class="modal-field">
-          <label class="modal-label" for="modal-ticker" data-i18n="holdings.ticker">Ticker</label>
+          <label
+            class="modal-label"
+            for="modal-ticker"
+            data-i18n="holdings.ticker"
+            >Ticker</label
+          >
           <input
             class="modal-input"
             id="modal-ticker"
             type="text"
-            placeholder="z. B. AAPL" data-i18n-placeholder="holdings.tickerExample"
+            placeholder="z. B. AAPL"
+            data-i18n-placeholder="holdings.tickerExample"
             autocomplete="off"
             style="text-transform: uppercase"
           />
         </div>
         <details class="modal-optional-field" id="modal-isin-details">
-          <summary><span data-i18n="holdings.isinAdd">ISIN hinzufügen</span> <span data-i18n="holdings.optional">(optional)</span></summary>
+          <summary>
+            <span data-i18n="holdings.isinAdd">ISIN hinzufügen</span>
+            <span data-i18n="holdings.optional">(optional)</span>
+          </summary>
           <div class="modal-field modal-optional-field-content">
-            <label class="modal-label" for="modal-isin" data-i18n="holdings.isin">ISIN</label>
+            <label
+              class="modal-label"
+              for="modal-isin"
+              data-i18n="holdings.isin"
+              >ISIN</label
+            >
             <input
               class="modal-input"
               id="modal-isin"
               type="text"
-              placeholder="z. B. IE00B4L5Y983" data-i18n-placeholder="holdings.isinPlaceholder"
+              placeholder="z. B. IE00B4L5Y983"
+              data-i18n-placeholder="holdings.isinPlaceholder"
               maxlength="12"
               autocomplete="off"
               style="text-transform: uppercase"
@@ -1685,13 +2211,22 @@
           </div>
         </details>
         <div class="modal-field bank-select-field">
-          <label class="modal-label" for="modal-bank" data-i18n="holdings.bankNameLabel">Bank</label>
+          <label
+            class="modal-label"
+            for="modal-bank"
+            data-i18n="holdings.bankNameLabel"
+            >Bank</label
+          >
           <select class="modal-input" id="modal-bank" required>
-            <option value="" data-i18n="holdings.selectBank">Bitte Bank auswählen</option>
+            <option value="" data-i18n="holdings.selectBank">
+              Bitte Bank auswählen
+            </option>
           </select>
           <div class="bank-select-footer">
             <span class="modal-hint" id="modal-bank-hint"
-              ><span data-i18n="holdings.bankHint">Wähle die Bank, bei der du das Wertpapier hältst.</span></span
+              ><span data-i18n="holdings.bankHint"
+                >Wähle die Bank, bei der du das Wertpapier hältst.</span
+              ></span
             >
             <button
               class="bank-inline-link"
@@ -1702,17 +2237,23 @@
             </button>
           </div>
           <div class="bank-inline-create" id="modal-bank-create" hidden>
-            <div class="bank-inline-create-title" data-i18n="holdings.newBank">Neue Bank anlegen</div>
+            <div class="bank-inline-create-title" data-i18n="holdings.newBank">
+              Neue Bank anlegen
+            </div>
             <div class="bank-inline-create-fields">
               <div class="bank-inline-create-field">
-                <label class="modal-label" for="modal-new-bank-name" data-i18n="holdings.bankName"
+                <label
+                  class="modal-label"
+                  for="modal-new-bank-name"
+                  data-i18n="holdings.bankName"
                   >Name der Bank</label
                 >
                 <input
                   class="modal-input"
                   id="modal-new-bank-name"
                   type="text"
-                  placeholder="z. B. ING" data-i18n-placeholder="holdings.bankPlaceholder"
+                  placeholder="z. B. ING"
+                  data-i18n-placeholder="holdings.bankPlaceholder"
                   maxlength="80"
                   autocomplete="organization"
                 />
@@ -1743,12 +2284,18 @@
           </div>
         </div>
         <div class="modal-field">
-          <label class="modal-label" for="modal-shares" data-i18n="holdings.shares">Anzahl</label>
+          <label
+            class="modal-label"
+            for="modal-shares"
+            data-i18n="holdings.shares"
+            >Anzahl</label
+          >
           <input
             class="modal-input"
             id="modal-shares"
             type="number"
-            placeholder="e.g. 10" data-i18n-placeholder="holdings.sharesExample"
+            placeholder="e.g. 10"
+            data-i18n-placeholder="holdings.sharesExample"
             min="0.0001"
             step="any"
           />
@@ -1763,40 +2310,53 @@
               id="modal-shares-change"
               type="text"
               inputmode="decimal"
-              placeholder="+0.005 or -0.34" data-i18n-placeholder="holdings.changeExample"
+              placeholder="+0.005 or -0.34"
+              data-i18n-placeholder="holdings.changeExample"
               autocomplete="off"
             />
             <div class="modal-hint">
-              <span data-i18n="holdings.sharesAdjustHint">Optional. Verwende + zum Kaufen oder - zum Verkaufen.</span>
+              <span data-i18n="holdings.sharesAdjustHint"
+                >Optional. Verwende + zum Kaufen oder - zum Verkaufen.</span
+              >
             </div>
 
             <div id="modal-shares-preview"></div>
           </div>
           <div class="modal-field" id="modal-purchase-price-container">
             <label class="modal-label" for="modal-purchase-price">
-              <span data-i18n="holdings.purchasePriceEur">Kaufpreis je Stück (EUR)</span>
+              <span data-i18n="holdings.purchasePriceEur"
+                >Kaufpreis je Stück (EUR)</span
+              >
             </label>
             <input
               class="modal-input"
               id="modal-purchase-price"
               type="number"
-              placeholder="z. B. 120.00" data-i18n-placeholder="holdings.priceExample"
+              placeholder="z. B. 120.00"
+              data-i18n-placeholder="holdings.priceExample"
               min="0"
               step="any"
             />
             <div class="modal-hint">
-              <span data-i18n="holdings.purchasePriceHint">Nur beim Erhöhen der Anzahl erforderlich.</span>
+              <span data-i18n="holdings.purchasePriceHint"
+                >Nur beim Erhöhen der Anzahl erforderlich.</span
+              >
             </div>
           </div>
         </div>
         <div class="modal-field">
-          <label class="modal-label" for="modal-avgcost" data-i18n="holdings.averageCostEur">Durchschnittskosten (EUR)</label
+          <label
+            class="modal-label"
+            for="modal-avgcost"
+            data-i18n="holdings.averageCostEur"
+            >Durchschnittskosten (EUR)</label
           >
           <input
             class="modal-input"
             id="modal-avgcost"
             type="number"
-            placeholder="e.g. 150.00" data-i18n-placeholder="holdings.priceExample"
+            placeholder="e.g. 150.00"
+            data-i18n-placeholder="holdings.priceExample"
             min="0"
             step="any"
           />
@@ -1864,12 +2424,17 @@
         const refreshButton = $("app-version-refresh");
         if (!versionEl || !latestEl || !statusEl) return;
 
-        statusEl.textContent = t("settings.versionChecking", "Checking for updates…");
+        statusEl.textContent = t(
+          "settings.versionChecking",
+          "Checking for updates…",
+        );
         statusEl.className = "muted small";
         if (refreshButton) refreshButton.disabled = true;
 
         try {
-          const response = await fetch(`/api/version${forceRefresh ? "?refresh=1" : ""}`);
+          const response = await fetch(
+            `/api/version${forceRefresh ? "?refresh=1" : ""}`,
+          );
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
 
@@ -1887,10 +2452,16 @@
           }
 
           if (data.checkError || !data.latestVersion) {
-            statusEl.textContent = t("settings.versionUnavailable", "Version check unavailable");
+            statusEl.textContent = t(
+              "settings.versionUnavailable",
+              "Version check unavailable",
+            );
             statusEl.className = "muted small";
           } else if (data.updateAvailable) {
-            statusEl.textContent = t("settings.updateAvailable", "Update available");
+            statusEl.textContent = t(
+              "settings.updateAvailable",
+              "Update available",
+            );
             statusEl.className = "small";
             statusEl.style.color = "var(--amber)";
           } else {
@@ -1905,7 +2476,10 @@
               : "";
           }
         } catch (error) {
-          statusEl.textContent = t("settings.versionUnavailable", "Version check unavailable");
+          statusEl.textContent = t(
+            "settings.versionUnavailable",
+            "Version check unavailable",
+          );
           statusEl.className = "muted small";
           versionEl.textContent = "—";
           latestEl.textContent = "—";
@@ -1961,15 +2535,29 @@
         const label = document.getElementById("theme-toggle-label");
         const button = document.getElementById("theme-toggle");
         if (icon) icon.textContent = selected === "dark" ? "☀" : "☾";
-        if (label) label.textContent = t(selected === "dark" ? "theme.light" : "theme.dark", selected === "dark" ? "Hell" : "Dunkel");
+        if (label)
+          label.textContent = t(
+            selected === "dark" ? "theme.light" : "theme.dark",
+            selected === "dark" ? "Hell" : "Dunkel",
+          );
         if (button) {
           button.setAttribute(
             "aria-label",
-            t(selected === "dark" ? "theme.switchToLight" : "theme.switchToDark",
-              selected === "dark" ? "Zum hellen Design wechseln" : "Zum dunklen Design wechseln"),
+            t(
+              selected === "dark"
+                ? "theme.switchToLight"
+                : "theme.switchToDark",
+              selected === "dark"
+                ? "Zum hellen Design wechseln"
+                : "Zum dunklen Design wechseln",
+            ),
           );
-          button.title = t(selected === "dark" ? "theme.switchToLight" : "theme.switchToDark",
-            selected === "dark" ? "Zum hellen Design wechseln" : "Zum dunklen Design wechseln");
+          button.title = t(
+            selected === "dark" ? "theme.switchToLight" : "theme.switchToDark",
+            selected === "dark"
+              ? "Zum hellen Design wechseln"
+              : "Zum dunklen Design wechseln",
+          );
         }
 
         if (persist) {
@@ -2157,7 +2745,9 @@
       // Locale is driven by the selected application language, not the portfolio currency.
       // English uses en-GB to retain the application's established English number conventions.
       function getFormattingLocale() {
-        const language = String(activeLanguage || DEFAULT_LANGUAGE || "de").toLowerCase();
+        const language = String(
+          activeLanguage || DEFAULT_LANGUAGE || "de",
+        ).toLowerCase();
         if (language === "de") return "de-DE";
         if (language === "en") return "en-GB";
         try {
@@ -2170,7 +2760,9 @@
       function formatNumber(value, options = {}) {
         if (value == null || !Number.isFinite(Number(value))) return "—";
         try {
-          return new Intl.NumberFormat(getFormattingLocale(), options).format(Number(value));
+          return new Intl.NumberFormat(getFormattingLocale(), options).format(
+            Number(value),
+          );
         } catch {
           return String(value);
         }
@@ -2181,7 +2773,9 @@
         const date = value instanceof Date ? value : new Date(value);
         if (Number.isNaN(date.getTime())) return String(value);
         try {
-          return new Intl.DateTimeFormat(getFormattingLocale(), options).format(date);
+          return new Intl.DateTimeFormat(getFormattingLocale(), options).format(
+            date,
+          );
         } catch {
           return date.toLocaleDateString();
         }
@@ -2210,9 +2804,10 @@
           const response = await fetch("/api/languages", { cache: "no-cache" });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
-          availableLanguages = Array.isArray(data.languages) && data.languages.length
-            ? data.languages
-            : [DEFAULT_LANGUAGE];
+          availableLanguages =
+            Array.isArray(data.languages) && data.languages.length
+              ? data.languages
+              : [DEFAULT_LANGUAGE];
         } catch (error) {
           console.error("Language discovery failed:", error);
           availableLanguages = [DEFAULT_LANGUAGE];
@@ -2222,7 +2817,9 @@
 
       function languageDisplayName(code) {
         try {
-          return new Intl.DisplayNames([code], { type: "language" }).of(code) || code;
+          return (
+            new Intl.DisplayNames([code], { type: "language" }).of(code) || code
+          );
         } catch (error) {
           return code;
         }
@@ -2244,13 +2841,21 @@
           return overrides ?? base;
         }
         const result = { ...base };
-        if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
+        if (
+          !overrides ||
+          typeof overrides !== "object" ||
+          Array.isArray(overrides)
+        ) {
           return result;
         }
         Object.entries(overrides).forEach(([key, value]) => {
           if (value && typeof value === "object" && !Array.isArray(value)) {
             result[key] = mergeTranslations(result[key], value);
-          } else if (value !== null && value !== undefined && !(typeof value === "string" && !value.trim())) {
+          } else if (
+            value !== null &&
+            value !== undefined &&
+            !(typeof value === "string" && !value.trim())
+          ) {
             result[key] = value;
           }
         });
@@ -2258,8 +2863,11 @@
       }
 
       async function fetchTranslationFile(language) {
-        const response = await fetch(`/static/translations/${language}.json`, { cache: "no-cache" });
-        if (!response.ok) throw new Error(`HTTP ${response.status} for ${language}.json`);
+        const response = await fetch(`/static/translations/${language}.json`, {
+          cache: "no-cache",
+        });
+        if (!response.ok)
+          throw new Error(`HTTP ${response.status} for ${language}.json`);
         const payload = await response.json();
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
           throw new Error(`Invalid translation file: ${language}.json`);
@@ -2268,17 +2876,26 @@
       }
 
       async function loadTranslations(language) {
-        const selected = availableLanguages.includes(language) ? language : DEFAULT_LANGUAGE;
+        const selected = availableLanguages.includes(language)
+          ? language
+          : DEFAULT_LANGUAGE;
         try {
           const selectedTranslations = await fetchTranslationFile(selected);
           if (selected === DEFAULT_LANGUAGE) {
             translations = selectedTranslations;
           } else {
             try {
-              const defaultTranslations = await fetchTranslationFile(DEFAULT_LANGUAGE);
-              translations = mergeTranslations(defaultTranslations, selectedTranslations);
+              const defaultTranslations =
+                await fetchTranslationFile(DEFAULT_LANGUAGE);
+              translations = mergeTranslations(
+                defaultTranslations,
+                selectedTranslations,
+              );
             } catch (fallbackError) {
-              console.error("Default translations could not be loaded:", fallbackError);
+              console.error(
+                "Default translations could not be loaded:",
+                fallbackError,
+              );
               translations = selectedTranslations;
             }
           }
@@ -2296,8 +2913,12 @@
       }
 
       function t(key, fallback = key) {
-        const value = key.split(".").reduce((current, part) => current && current[part], translations);
-        return value !== undefined && value !== null && !(typeof value === "string" && !value.trim())
+        const value = key
+          .split(".")
+          .reduce((current, part) => current && current[part], translations);
+        return value !== undefined &&
+          value !== null &&
+          !(typeof value === "string" && !value.trim())
           ? value
           : fallback;
       }
@@ -2333,7 +2954,10 @@
       function applyMarkedTranslations(root = document) {
         root.querySelectorAll("[data-i18n]").forEach((element) => {
           const key = element.dataset.i18n;
-          element.textContent = t(key, element.dataset.i18nFallback || element.textContent);
+          element.textContent = t(
+            key,
+            element.dataset.i18nFallback || element.textContent,
+          );
         });
         root.querySelectorAll("[data-i18n-html]").forEach((element) => {
           const key = element.dataset.i18nHtml;
@@ -2341,26 +2965,46 @@
         });
         root.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
           const key = element.dataset.i18nPlaceholder;
-          element.placeholder = t(key, element.dataset.i18nPlaceholderFallback || element.placeholder);
+          element.placeholder = t(
+            key,
+            element.dataset.i18nPlaceholderFallback || element.placeholder,
+          );
         });
         root.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
           const key = element.dataset.i18nAriaLabel;
-          element.setAttribute("aria-label", t(key, element.getAttribute("aria-label") || ""));
+          element.setAttribute(
+            "aria-label",
+            t(key, element.getAttribute("aria-label") || ""),
+          );
         });
         root.querySelectorAll("[data-i18n-title]").forEach((element) => {
           const key = element.dataset.i18nTitle;
-          element.title = t(key, element.dataset.i18nTitleFallback || element.title);
+          element.title = t(
+            key,
+            element.dataset.i18nTitleFallback || element.title,
+          );
         });
       }
 
       function applyTranslations() {
         applyMarkedTranslations();
         document.documentElement.lang = activeLanguage;
-        document.title = t("app.title", "Portfolio Tracker - Meine Investments im Blick");
+        document.title = t(
+          "app.title",
+          "Portfolio Tracker - Meine Investments im Blick",
+        );
         const treemap = $("portfolio-treemap");
-        if (treemap) treemap.setAttribute("aria-label", t("performance.portfolioAria", "Portfolio treemap"));
+        if (treemap)
+          treemap.setAttribute(
+            "aria-label",
+            t("performance.portfolioAria", "Portfolio treemap"),
+          );
         const perfMobile = $("perf-mobile-cards");
-        if (perfMobile) perfMobile.setAttribute("aria-label", t("performance.overviewAria", "Performance overview"));
+        if (perfMobile)
+          perfMobile.setAttribute(
+            "aria-label",
+            t("performance.overviewAria", "Performance overview"),
+          );
 
         TABS.forEach((tab) => {
           tab.name = t(`nav.${tab.id}`, tab.name);
@@ -2375,27 +3019,36 @@
         });
 
         const activeTab = TABS.find((tab) =>
-          document.querySelector(`#tab-${tab.id}.active`)
+          document.querySelector(`#tab-${tab.id}.active`),
         );
-        if ($("topbar-title") && activeTab) $("topbar-title").textContent = activeTab.name;
+        if ($("topbar-title") && activeTab)
+          $("topbar-title").textContent = activeTab.name;
 
         const themeLabel = $("theme-toggle-label");
         const themeButton = $("theme-toggle");
         if (themeLabel) {
           const isDark = document.documentElement.dataset.theme !== "light";
-          themeLabel.textContent = t(isDark ? "theme.light" : "theme.dark", isDark ? "Hell" : "Dunkel");
+          themeLabel.textContent = t(
+            isDark ? "theme.light" : "theme.dark",
+            isDark ? "Hell" : "Dunkel",
+          );
         }
         if (themeButton) {
           const isDark = document.documentElement.dataset.theme !== "light";
-          const themeAction = t(isDark ? "theme.switchToLight" : "theme.switchToDark",
-            isDark ? "Zum hellen Design wechseln" : "Zum dunklen Design wechseln");
+          const themeAction = t(
+            isDark ? "theme.switchToLight" : "theme.switchToDark",
+            isDark
+              ? "Zum hellen Design wechseln"
+              : "Zum dunklen Design wechseln",
+          );
           themeButton.setAttribute("aria-label", themeAction);
           themeButton.title = themeAction;
         }
 
         const languageSelect = $("language-select");
         if (languageSelect) {
-          const selectedValue = languageSelect.value || languagePreference || "auto";
+          const selectedValue =
+            languageSelect.value || languagePreference || "auto";
           languageSelect.replaceChildren();
           const autoOption = document.createElement("option");
           autoOption.value = "auto";
@@ -2411,8 +3064,11 @@
         }
         const currencySelect = $("currency-select");
         if (currencySelect) {
-          const autoOption = currencySelect.querySelector('option[value="auto"]');
-          if (autoOption) autoOption.textContent = t("settings.automatic", "Automatisch");
+          const autoOption = currencySelect.querySelector(
+            'option[value="auto"]',
+          );
+          if (autoOption)
+            autoOption.textContent = t("settings.automatic", "Automatisch");
         }
 
         // Dynamically rendered benchmark texts are not covered by data-i18n.
@@ -2420,7 +3076,11 @@
         if (benchmarksLoaded) renderBenchmarkList();
         if (benchmarkFeedbackTranslationKey) {
           const feedback = $("benchmark-feedback");
-          if (feedback) feedback.textContent = t(benchmarkFeedbackTranslationKey, benchmarkFeedbackFallback);
+          if (feedback)
+            feedback.textContent = t(
+              benchmarkFeedbackTranslationKey,
+              benchmarkFeedbackFallback,
+            );
         }
       }
 
@@ -2429,7 +3089,10 @@
         const response = await fetch("/api/settings", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ languagePreference: preference, detectedLanguage }),
+          body: JSON.stringify({
+            languagePreference: preference,
+            detectedLanguage,
+          }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(apiErrorMessage(data));
@@ -2444,9 +3107,10 @@
       async function initLanguageSettings(settings) {
         languagePreference = settings.languagePreference || "auto";
         await discoverLanguages();
-        activeLanguage = languagePreference === "auto"
-          ? detectBrowserLanguage()
-          : (settings.language || languagePreference);
+        activeLanguage =
+          languagePreference === "auto"
+            ? detectBrowserLanguage()
+            : settings.language || languagePreference;
         await loadTranslations(activeLanguage);
         const select = $("language-select");
         if (select) {
@@ -2469,11 +3133,18 @@
             renderHoldings();
             renderWatchlist();
             renderAlerts();
-            if (document.querySelector("#tab-performance.active")) renderPerformance();
+            if (document.querySelector("#tab-performance.active"))
+              renderPerformance();
           }
-          showToast(t("settings.languageChanged", "Language updated."), "success");
+          showToast(
+            t("settings.languageChanged", "Language updated."),
+            "success",
+          );
         } catch (error) {
-          showToast(t("settings.languageError", "Could not change language: ") + error.message);
+          showToast(
+            t("settings.languageError", "Could not change language: ") +
+              error.message,
+          );
           select.value = languagePreference;
         } finally {
           select.disabled = false;
@@ -2503,7 +3174,10 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(apiErrorMessage(data) || t("settings.currencySaveError"));
+        if (!res.ok)
+          throw new Error(
+            apiErrorMessage(data) || t("settings.currencySaveError"),
+          );
         currencyPreference = data.currencyPreference;
         activeCurrency = data.currency;
         $("currency-select").value = currencyPreference;
@@ -2513,13 +3187,18 @@
       async function initCurrencySettings(settings) {
         const select = $("currency-select");
         try {
-          const data = settings || await (async () => {
-            const response = await fetch("/api/settings");
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            return response.json();
-          })();
+          const data =
+            settings ||
+            (await (async () => {
+              const response = await fetch("/api/settings");
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              return response.json();
+            })());
           currencyPreference = data.currencyPreference || "auto";
-          activeCurrency = currencyPreference === "auto" ? detectBrowserCurrency() : (data.currency || currencyPreference);
+          activeCurrency =
+            currencyPreference === "auto"
+              ? detectBrowserCurrency()
+              : data.currency || currencyPreference;
           select.value = currencyPreference;
           // In auto mode, keep the resolved browser-region currency current.
           await persistCurrencyPreference(currencyPreference);
@@ -2540,12 +3219,22 @@
           await fetchIncome();
           updateCurrencyLabels();
           if (state.portfolio) {
-            if (document.querySelector("#tab-performance.active")) renderPerformance();
+            if (document.querySelector("#tab-performance.active"))
+              renderPerformance();
             if (document.querySelector("#tab-goals.active")) renderGoals();
           }
-          showToast(t("settings.currencyChanged", "Portfolio currency changed to {currency}.").replace("{currency}", activeCurrency), "success");
+          showToast(
+            t(
+              "settings.currencyChanged",
+              "Portfolio currency changed to {currency}.",
+            ).replace("{currency}", activeCurrency),
+            "success",
+          );
         } catch (e) {
-          showToast(t("settings.currencyError", "Could not change currency: ") + e.message);
+          showToast(
+            t("settings.currencyError", "Could not change currency: ") +
+              e.message,
+          );
           select.value = currencyPreference;
         } finally {
           select.disabled = false;
@@ -2554,14 +3243,30 @@
 
       function updateCurrencyLabels() {
         const currency = portfolioCurrency();
-        const purchaseLabel = document.querySelector('label[for="modal-purchase-price"]');
-        const avgCostLabel = document.querySelector('label[for="modal-avgcost"]');
-        if (purchaseLabel) purchaseLabel.textContent = t("holdings.purchasePrice", "Purchase price per share ({currency})").replace("{currency}", currency);
-        if (avgCostLabel) avgCostLabel.textContent = t("holdings.averageCostCurrency", "Average cost ({currency})").replace("{currency}", currency);
+        const purchaseLabel = document.querySelector(
+          'label[for="modal-purchase-price"]',
+        );
+        const avgCostLabel = document.querySelector(
+          'label[for="modal-avgcost"]',
+        );
+        if (purchaseLabel)
+          purchaseLabel.textContent = t(
+            "holdings.purchasePrice",
+            "Purchase price per share ({currency})",
+          ).replace("{currency}", currency);
+        if (avgCostLabel)
+          avgCostLabel.textContent = t(
+            "holdings.averageCostCurrency",
+            "Average cost ({currency})",
+          ).replace("{currency}", currency);
         const select = $("currency-select");
         if (select) {
           const autoOption = select.querySelector('option[value="auto"]');
-          if (autoOption) autoOption.textContent = t("settings.autoCurrency", "Automatic ({currency})").replace("{currency}", currency);
+          if (autoOption)
+            autoOption.textContent = t(
+              "settings.autoCurrency",
+              "Automatic ({currency})",
+            ).replace("{currency}", currency);
         }
       }
 
@@ -2598,9 +3303,19 @@
         }
       }
       const fmtPct = (n, dec = 2) =>
-        n == null ? "—" : formatNumber(n * 100, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + "%";
+        n == null
+          ? "—"
+          : formatNumber(n * 100, {
+              minimumFractionDigits: dec,
+              maximumFractionDigits: dec,
+            }) + "%";
       const fmtNum = (n, dec = 2) =>
-        n == null ? "—" : formatNumber(n, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        n == null
+          ? "—"
+          : formatNumber(n, {
+              minimumFractionDigits: dec,
+              maximumFractionDigits: dec,
+            });
       const glColor = (v) => (v == null ? "" : v >= 0 ? "green" : "red");
       const glBadge = (v) =>
         v == null
@@ -2735,13 +3450,13 @@
           state.portfolio = await res.json();
           activeCurrency = state.portfolio.metadata.currency || activeCurrency;
           updateCurrencyLabels();
-renderOverview();
+          renderOverview();
           renderHoldings();
           renderDiversification();
           renderAlerts();
           document.getElementById("loading-screen")?.classList.add("hidden");
         } catch (e) {
-console.error("Portfolio fetch error:", e);
+          console.error("Portfolio fetch error:", e);
         }
       }
 
@@ -2850,8 +3565,7 @@ console.error("Portfolio fetch error:", e);
           });
           const data = await res.json();
           if (!res.ok) {
-            error.textContent =
-              apiErrorMessage(data);
+            error.textContent = apiErrorMessage(data);
             return;
           }
           _banksCache = Array.isArray(data.banks) ? data.banks : banks;
@@ -2877,10 +3591,11 @@ console.error("Portfolio fetch error:", e);
             banks = data.banks || [];
           const displayCurrency = data.currency || portfolioCurrency();
           const money = (v) => fmtHoldingCurrency(v, displayCurrency);
-          total.textContent = money(data.totalTaxAllowanceDisplay ?? data.totalTaxAllowance);
+          total.textContent = money(
+            data.totalTaxAllowanceDisplay ?? data.totalTaxAllowance,
+          );
           if (!banks.length) {
-            tbody.innerHTML =
-              `<tr><td colspan="4" class="bank-table-message">${t("income.noBanks")}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" class="bank-table-message">${t("income.noBanks")}</td></tr>`;
             return;
           }
           tbody.innerHTML = banks
@@ -2891,8 +3606,7 @@ console.error("Portfolio fetch error:", e);
             .join("");
         } catch (e) {
           total.textContent = "—";
-          tbody.innerHTML =
-            `<tr><td colspan="4" class="bank-table-message is-negative">${t("income.banksLoadError")}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="4" class="bank-table-message is-negative">${t("income.banksLoadError")}</td></tr>`;
           console.error("Banks:", e);
         }
       }
@@ -2956,7 +3670,10 @@ console.error("Portfolio fetch error:", e);
             return;
           }
           if (seen.has(name.toLowerCase())) {
-            err.textContent = t("income.duplicateBank", 'Bank "{name}" is listed more than once.').replace("{name}", name);
+            err.textContent = t(
+              "income.duplicateBank",
+              'Bank "{name}" is listed more than once.',
+            ).replace("{name}", name);
             return;
           }
           seen.add(name.toLowerCase());
@@ -2966,7 +3683,10 @@ console.error("Portfolio fetch error:", e);
             taxAllowance < 0 ||
             taxAllowance > 1000000
           ) {
-            err.textContent = t("income.validAllowanceForBank", 'Please enter a valid tax-free allowance for "{name}".').replace("{name}", name);
+            err.textContent = t(
+              "income.validAllowanceForBank",
+              'Please enter a valid tax-free allowance for "{name}".',
+            ).replace("{name}", name);
             return;
           }
           banks.push({ name, taxAllowance });
@@ -2981,7 +3701,12 @@ console.error("Portfolio fetch error:", e);
           });
           const data = await res.json();
           if (!res.ok) {
-            err.textContent = apiErrorMessage(data) || t("goals.saveError", "Error {status}").replace("{status}", res.status);
+            err.textContent =
+              apiErrorMessage(data) ||
+              t("goals.saveError", "Error {status}").replace(
+                "{status}",
+                res.status,
+              );
             return;
           }
           _banksCache = data.banks || [];
@@ -3051,7 +3776,10 @@ console.error("Portfolio fetch error:", e);
         _modalMode = "edit";
         _modalTicker = ticker;
 
-        $("modal-title").textContent = t("holdings.editTitle", "Edit — {ticker}").replace("{ticker}", ticker);
+        $("modal-title").textContent = t(
+          "holdings.editTitle",
+          "Edit — {ticker}",
+        ).replace("{ticker}", ticker);
         $("modal-ticker").value = ticker;
         $("modal-ticker").disabled = true;
         $("modal-isin").value = isin || "";
@@ -3132,7 +3860,7 @@ console.error("Portfolio fetch error:", e);
           "#ov-goal-panel .spinner-overlay",
         );
         // Show a subtle overlay on the topbar while refreshing
-try {
+        try {
           const [portRes, incRes] = await Promise.all([
             fetch("/api/portfolio"),
             fetch("/api/income"),
@@ -3141,7 +3869,7 @@ try {
           if (!incRes.ok) throw new Error("income " + incRes.status);
           state.portfolio = await portRes.json();
           state.income = await incRes.json();
-renderOverview();
+          renderOverview();
           renderHoldings();
           renderDiversification();
           renderAlerts();
@@ -3152,7 +3880,7 @@ renderOverview();
           if (document.querySelector("#tab-goals.active")) renderGoals();
           if (document.querySelector("#tab-calendar.active")) renderCalendar();
         } catch (e) {
-showToast(t("common.refreshError", "Refresh failed: ") + e.message);
+          showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         }
       }
 
@@ -3189,7 +3917,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               );
 
               if (!Number.isFinite(purchasePrice) || purchasePrice < 0) {
-                $("modal-error").textContent = t("holdings.negativePurchasePrice");
+                $("modal-error").textContent = t(
+                  "holdings.negativePurchasePrice",
+                );
                 return;
               }
 
@@ -3253,7 +3983,12 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           }
           const data = await res.json();
           if (!res.ok) {
-            errEl.textContent = apiErrorMessage(data) || t("common.requestError", "Error {status}").replace("{status}", res.status);
+            errEl.textContent =
+              apiErrorMessage(data) ||
+              t("common.requestError", "Error {status}").replace(
+                "{status}",
+                res.status,
+              );
             return;
           }
           closeModal();
@@ -3262,8 +3997,14 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           else
             showToast(
               _modalMode === "add"
-                ? t("holdings.addSuccess", "{ticker} was added.").replace("{ticker}", ticker)
-                : t("holdings.updateSuccess", "{ticker} was updated.").replace("{ticker}", ticker),
+                ? t("holdings.addSuccess", "{ticker} was added.").replace(
+                    "{ticker}",
+                    ticker,
+                  )
+                : t("holdings.updateSuccess", "{ticker} was updated.").replace(
+                    "{ticker}",
+                    ticker,
+                  ),
               "success",
             );
         } catch (e) {
@@ -3276,7 +4017,15 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       }
 
       async function deleteHolding(ticker, bank) {
-        if (!confirm(t("holdings.confirmDelete", "Are you sure you want to delete {ticker} from your portfolio?").replace("{ticker}", ticker))) return;
+        if (
+          !confirm(
+            t(
+              "holdings.confirmDelete",
+              "Are you sure you want to delete {ticker} from your portfolio?",
+            ).replace("{ticker}", ticker),
+          )
+        )
+          return;
 
         try {
           const res = await fetch(
@@ -3371,7 +4120,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
             if ($("dd-loading")) $("dd-loading").style.display = "none";
             if (data.error || data.errorCode) {
               if ($("dd-error-msg"))
-                $("dd-error-msg").textContent = apiErrorMessage(data, t("common.requestError", "Request failed."));
+                $("dd-error-msg").textContent = apiErrorMessage(
+                  data,
+                  t("common.requestError", "Request failed."),
+                );
               if ($("dd-error")) $("dd-error").style.display = "flex";
               return;
             }
@@ -3390,8 +4142,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           .catch(() => {
             if ($("dd-loading")) $("dd-loading").style.display = "none";
             if ($("dd-error-msg"))
-              $("dd-error-msg").textContent =
-                t("deepdive.networkError");
+              $("dd-error-msg").textContent = t("deepdive.networkError");
             if ($("dd-error")) $("dd-error").style.display = "flex";
           });
       }
@@ -3465,14 +4216,14 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       async function fetchWatchlist() {
         const host = $("watchlist-content");
         if (host)
-          host.innerHTML =
-            `<div class="card muted">${t("watchlist.loading", "Loading watchlist and current prices …")}</div>`;
+          host.innerHTML = `<div class="card muted">${t("watchlist.loading", "Loading watchlist and current prices …")}</div>`;
         try {
           const res = await fetch("/api/watchlist");
           const data = await res.json();
           if (!res.ok)
             throw new Error(
-              apiErrorMessage(data) || t("watchlist.loadError", "Could not load the watchlist."),
+              apiErrorMessage(data) ||
+                t("watchlist.loadError", "Could not load the watchlist."),
             );
           state.watchlist = Array.isArray(data) ? data : [];
           renderWatchlist();
@@ -3564,7 +4315,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           </div>
           <div class="watchlist-mobile-performance">
             <strong class="watchlist-change ${pct == null ? "" : pct >= 0 ? "green" : "red"}">${pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`}</strong>
-            <span class="muted small">${watchlistCurrency(x.change, x.currency)}</span>
+            <span class="watchlist-change muted">${watchlistCurrency(x.change, x.currency)}</span>
           </div>
         </div>
         <div class="watchlist-mobile-grid">
@@ -3584,8 +4335,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       }
 
       function openWatchlistAdd() {
-        $("watchlist-modal-title").textContent =
-          t("watchlist.addTitle");
+        $("watchlist-modal-title").textContent = t("watchlist.addTitle");
         $("watchlist-ticker").value = "";
         $("watchlist-ticker").disabled = false;
         $("watchlist-target").value = "";
@@ -3601,7 +4351,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       function editWatchlist(ticker) {
         const item = state.watchlist.find((x) => x.ticker === ticker);
         if (!item) return;
-        $("watchlist-modal-title").textContent = t("watchlist.editTitle", "{ticker} bearbeiten").replace("{ticker}", ticker);
+        $("watchlist-modal-title").textContent = t(
+          "watchlist.editTitle",
+          "{ticker} bearbeiten",
+        ).replace("{ticker}", ticker);
         $("watchlist-ticker").value = ticker;
         $("watchlist-ticker").disabled = true;
         $("watchlist-target").value = item.targetPrice || "";
@@ -3658,7 +4411,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           showToast(
             editTicker
               ? t("watchlist.updated")
-              : t("watchlist.addedToast", "{ticker} was added to the watchlist.").replace("{ticker}", ticker),
+              : t(
+                  "watchlist.addedToast",
+                  "{ticker} was added to the watchlist.",
+                ).replace("{ticker}", ticker),
             "success",
           );
         } catch (e) {
@@ -3669,7 +4425,15 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       }
 
       async function deleteWatchlist(ticker) {
-        if (!confirm(t("watchlist.removeConfirm", "{ticker} von der Watchlist entfernen?").replace("{ticker}", ticker))) return;
+        if (
+          !confirm(
+            t(
+              "watchlist.removeConfirm",
+              "{ticker} von der Watchlist entfernen?",
+            ).replace("{ticker}", ticker),
+          )
+        )
+          return;
         try {
           const res = await fetch(
             `/api/watchlist/${encodeURIComponent(ticker)}`,
@@ -3677,9 +4441,17 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           );
           const data = await res.json();
           if (!res.ok)
-            throw new Error(apiErrorMessage(data) || t("watchlist.removeFailed"));
+            throw new Error(
+              apiErrorMessage(data) || t("watchlist.removeFailed"),
+            );
           await fetchWatchlist();
-          showToast(t("watchlist.removedToast", "{ticker} entfernt.").replace("{ticker}", ticker), "success");
+          showToast(
+            t("watchlist.removedToast", "{ticker} entfernt.").replace(
+              "{ticker}",
+              ticker,
+            ),
+            "success",
+          );
         } catch (e) {
           showToast(e.message);
         }
@@ -3722,7 +4494,15 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         });
 
         $("holdings-count").textContent =
-          filtered.length === 1 ? t("holdings.countOne", "{count} holding").replace("{count}", filtered.length) : t("holdings.count", "{count} holdings").replace("{count}", filtered.length);
+          filtered.length === 1
+            ? t("holdings.countOne", "{count} holding").replace(
+                "{count}",
+                filtered.length,
+              )
+            : t("holdings.count", "{count} holdings").replace(
+                "{count}",
+                filtered.length,
+              );
 
         renderHoldingsTable(filtered);
       }
@@ -3744,7 +4524,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         row.hidden = !willOpen;
         button.setAttribute("aria-expanded", String(willOpen));
         button.classList.toggle("is-open", willOpen);
-        button.title = willOpen ? t("holdings.detailsHide") : t("holdings.detailsShow");
+        button.title = willOpen
+          ? t("holdings.detailsHide")
+          : t("holdings.detailsShow");
       }
 
       function renderHoldingsTable(hs) {
@@ -3782,7 +4564,12 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
                     : sg === "C"
                       ? "badge-amber"
                       : "badge-red";
-              return `<span class="badge ${cls}" title="${t("holdings.scoreTitle", "Score: {score} · {factors} von 5 factors · Heuristic assessment").replace("{score}", sc != null ? sc : "N/A").replace("{factors}", sf || 0)}">${sg || "—"}</span>`;
+              return `<span class="badge ${cls}" title="${t(
+                "holdings.scoreTitle",
+                "Score: {score} · {factors} von 5 factors · Heuristic assessment",
+              )
+                .replace("{score}", sc != null ? sc : "N/A")
+                .replace("{factors}", sf || 0)}">${sg || "—"}</span>`;
             })();
             const debtToEquity =
               h.debtToEquity == null
@@ -3873,8 +4660,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
                   : "var(--red)";
 
             return `
-    <div class="holding-mobile-card">
-
+    <div class=" card mobile-data-card">
       <!-- Kopfbereich -->
       <div class="holding-mobile-header">
         <div class="holding-mobile-info">
@@ -3882,28 +4668,24 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           <img src="${getStockLogo(h.ticker, h.isin)}" class="holding-mobile-logo">
 
           <div class="holding-mobile-details">
-            <div class="holding-mobile-ticker">${h.ticker}</div>
+             <div style="display: flex; justify-content: space-between;">
+              <div class="holding-mobile-ticker">${h.ticker}</div>
+              <div class="holding-mobile-tags">
+                ${sectorTag(h.sector)}
+                ${sectorTag(h.currency)}
+                <!-- Bank -->
+                ${sectorTag(h.bank || "—")}
+              </div>
+            </div>
             <div class="holding-mobile-name">${h.name || ""}</div>
-            ${h.isin ? `<div class="holding-mobile-isin">ISIN: ${h.isin}</div>` : ""}
+          <!--  ${h.isin ? `<div class="holding-mobile-isin">ISIN: ${h.isin}</div>` : ""} -->
           </div>
-
         </div>
-      </div>
-
-      <!-- Tags -->
-      <div class="holding-mobile-tags">
-        ${sectorTag(h.sector)}
-        ${sectorTag(h.currency)}
-      </div>
-
-      <!-- Bank -->
-      <div class="holding-mobile-bank">
-        ${h.bank || "—"}
       </div>
 
       <!-- Basiskennzahlen -->
       <div class="holding-mobile-grid">
-
+        ${h.isin ? `<div style="grid-column: 1 / -1;"><div class="holding-mobile-isin">ISIN: ${h.isin}</div></div>` : ""}
         <div>
           <div class="holding-mobile-label">${t("holdings.mobileShares")}</div>
           <div class="holding-mobile-value mono">${h.shares}</div>
@@ -3964,7 +4746,6 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           <span>${t("holdings.deleteAction")}</span>
         </button>
       </div>
-
     </div>
   `;
           })
@@ -4090,7 +4871,8 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               tooltip: {
                 ...CHART_DEFAULTS.plugins.tooltip,
                 callbacks: {
-                  label: (ctx) => ` ${ctx.parsed.x.toFixed(1)}% ${t("diversification.incomeShare")}`,
+                  label: (ctx) =>
+                    ` ${ctx.parsed.x.toFixed(1)}% ${t("diversification.incomeShare")}`,
                 },
               },
             },
@@ -4141,8 +4923,17 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           const mvPct = tmv > 0 ? h.marketValue / tmv : 0;
           const incPct = tai > 0 ? h.annualIncome / tai : 0;
           const risk =
-            mvPct > 0.2 ? t("diversification.riskHigh") : mvPct > 0.1 ? t("diversification.riskMedium") : t("diversification.riskLow");
-          const riskColor = mvPct > 0.2 ? "var(--red)" : mvPct > 0.1 ? "var(--amber)" : "var(--green)";
+            mvPct > 0.2
+              ? t("diversification.riskHigh")
+              : mvPct > 0.1
+                ? t("diversification.riskMedium")
+                : t("diversification.riskLow");
+          const riskColor =
+            mvPct > 0.2
+              ? "var(--red)"
+              : mvPct > 0.1
+                ? "var(--amber)"
+                : "var(--green)";
           const logo = getStockLogo(h.ticker, h.isin);
           const marketValue = fmtPortfolioCurrency(h.marketValue);
           const annualIncome = fmtPortfolioCurrency(h.annualIncome);
@@ -4155,7 +4946,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         <td class="text-right mono green">${annualIncome}</td><td class="text-right mono">${incomeShare}</td>
         <td><span style="color:${riskColor};font-weight:600;font-size:12px">${risk}</span></td>
       </tr>`,
-            card: `<article class="mobile-data-card">
+            card: `<article class="card mobile-data-card">
         <div class="mobile-data-card-head">
           <div class="ticker-cell"><img src="${logo}" class="stock-logo stock-logo-32"><div class="mobile-data-ticker"><strong>${h.ticker}</strong><span>${h.name || ""}</span></div></div>
           <span class="mobile-risk" style="--risk-color:${riskColor}">${risk}</span>
@@ -4192,7 +4983,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         }
 
         if (sdBetaCoverageEl) {
-          sdBetaCoverageEl.textContent = t("diversification.betaCoverage", "S&P 500 = 1,00 · Daten für {count} Positionen").replace("{count}", m2.betaCoverage || "—");
+          sdBetaCoverageEl.textContent = t(
+            "diversification.betaCoverage",
+            "S&P 500 = 1,00 · Daten für {count} Positionen",
+          ).replace("{count}", m2.betaCoverage || "—");
         }
 
         // Portfolio-Yield-on-Cost:
@@ -4464,7 +5258,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         }
 
         try {
-          const subscriptionParams = new URLSearchParams({ lang: activeLanguage || "de" });
+          const subscriptionParams = new URLSearchParams({
+            lang: activeLanguage || "de",
+          });
           if (create) subscriptionParams.set("create", "1");
           const response = await fetch(
             "/api/calendar/subscription?" + subscriptionParams.toString(),
@@ -4513,9 +5309,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           if (button) button.textContent = t("calendar.reloadLink");
         } catch (error) {
           showToast(
-            (create
-              ? t("calendar.createError")
-              : t("calendar.loadError")) +
+            (create ? t("calendar.createError") : t("calendar.loadError")) +
               error.message,
           );
           if (button)
@@ -4537,10 +5331,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(calendarSubscriptionUrl);
-            showToast(
-              t("calendar.copied"),
-              "success",
-            );
+            showToast(t("calendar.copied"), "success");
             return;
           }
         } catch (error) {
@@ -4570,16 +5361,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         }
 
         if (copied) {
-          showToast(
-            t("calendar.copied"),
-            "success",
-          );
+          showToast(t("calendar.copied"), "success");
         } else {
           // Letzte Möglichkeit: Browser-eigenes Dialogfeld mit markierbarem Link.
-          window.prompt(
-            t("calendar.copyFailed"),
-            calendarSubscriptionUrl,
-          );
+          window.prompt(t("calendar.copyFailed"), calendarSubscriptionUrl);
         }
       }
 
@@ -4593,7 +5378,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
 
         section.classList.toggle("is-collapsed", collapsed);
         button.textContent = collapsed ? "+" : "−";
-        button.title = collapsed ? t("calendar.maximize", "Expand section") : t("calendar.minimize", "Collapse section");
+        button.title = collapsed
+          ? t("calendar.maximize", "Expand section")
+          : t("calendar.minimize", "Collapse section");
         button.setAttribute("aria-label", button.title);
         button.setAttribute("aria-expanded", String(!collapsed));
 
@@ -4696,8 +5483,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         const milestones = gs.milestones;
         const prog = Math.min(tai / goal, 1);
 
-        $("goals-card-title").textContent =
-          t("goals.goalProgress", "Progress towards {goal}/year — Salary").replace("{goal}", fmtPortfolioCurrency(goal));
+        $("goals-card-title").textContent = t(
+          "goals.goalProgress",
+          "Progress towards {goal}/year — Salary",
+        ).replace("{goal}", fmtPortfolioCurrency(goal));
 
         $("goals-progress-body").innerHTML = `
     <div style="font-size:48px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:8px 0">${fmtPortfolioCurrency(tai)}</div>
@@ -4824,7 +5613,8 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               tooltip: {
                 ...CHART_DEFAULTS.plugins.tooltip,
                 callbacks: {
-                  label: (ctx) => ` ${fmtPortfolioCurrency(ctx.parsed.y, 0)}${t("goals.annualUnit", "/year")}`,
+                  label: (ctx) =>
+                    ` ${fmtPortfolioCurrency(ctx.parsed.y, 0)}${t("goals.annualUnit", "/year")}`,
                 },
               },
             },
@@ -4954,7 +5744,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         }
 
         container.innerHTML = "";
-        summary.textContent = t("performance.loading", "Loading historical price data …");
+        summary.textContent = t(
+          "performance.loading",
+          "Loading historical price data …",
+        );
         fetch(`/api/performance/treemap?period=${encodeURIComponent(period)}`)
           .then((res) => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -4968,7 +5761,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           .catch((error) => {
             if (requestId !== treemapRequestId) return;
             console.error("Treemap konnte nicht geladen werden:", error);
-            summary.textContent = t("performance.loadError", "Historical price data could not be loaded.");
+            summary.textContent = t(
+              "performance.loadError",
+              "Historical price data could not be loaded.",
+            );
             container.innerHTML = "";
           });
       }
@@ -5008,7 +5804,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         const total = items.reduce((sum, item) => sum + item.area, 0);
 
         if (!items.length || total <= 0) {
-          summary.textContent = t("performance.empty", "No holdings available for the treemap.");
+          summary.textContent = t(
+            "performance.empty",
+            "No holdings available for the treemap.",
+          );
           container.innerHTML = "";
           return;
         }
@@ -5020,7 +5819,14 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           "1y": t("performance.year", "1 year"),
         };
         const known = items.filter((item) => item.performance != null).length;
-        summary.textContent = t("performance.positionsSummary", "{positions} holdings · {known} with price data · Portfolio value {value} · Period: {period}").replace("{positions}", items.length).replace("{known}", known).replace("{value}", fmtPortfolioCurrency(total)).replace("{period}", periodLabels[data.period] || data.period);
+        summary.textContent = t(
+          "performance.positionsSummary",
+          "{positions} holdings · {known} with price data · Portfolio value {value} · Period: {period}",
+        )
+          .replace("{positions}", items.length)
+          .replace("{known}", known)
+          .replace("{value}", fmtPortfolioCurrency(total))
+          .replace("{period}", periodLabels[data.period] || data.period);
 
         // Layout anhand der tatsächlichen Containergröße berechnen – dadurch bleibt
         // die Treemap auf Desktop und Smartphone proportional und gut lesbar.
@@ -5097,9 +5903,14 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
 
       function setBenchmarkPeriod(period) {
         benchmarkPeriod = period;
-        document.querySelectorAll("[data-benchmark-period]").forEach((button) => {
-          button.classList.toggle("active", button.dataset.benchmarkPeriod === period);
-        });
+        document
+          .querySelectorAll("[data-benchmark-period]")
+          .forEach((button) => {
+            button.classList.toggle(
+              "active",
+              button.dataset.benchmarkPeriod === period,
+            );
+          });
         fetchBenchmarkComparison(true);
       }
 
@@ -5109,52 +5920,128 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         if (!canvas || !window.Chart) return;
         const requestId = ++benchmarkComparisonRequest;
         if (status) {
-          status.textContent = t("performance.comparisonLoading", "Loading comparison data …");
+          status.textContent = t(
+            "performance.comparisonLoading",
+            "Loading comparison data …",
+          );
           status.hidden = false;
         }
         try {
-          const response = await fetch(`/api/performance/comparison?period=${encodeURIComponent(benchmarkPeriod)}${force ? "&refresh=1" : ""}`);
+          const response = await fetch(
+            `/api/performance/comparison?period=${encodeURIComponent(benchmarkPeriod)}${force ? "&refresh=1" : ""}`,
+          );
           const data = await response.json();
           if (requestId !== benchmarkComparisonRequest) return;
-          if (!response.ok) throw new Error(data.errorCode || "comparison_load_failed");
+          if (!response.ok)
+            throw new Error(data.errorCode || "comparison_load_failed");
           destroyChart("benchmark-comparison");
           if (!data.labels?.length || !data.datasets?.length) {
             if (status) {
-              status.textContent = data.message === "no_active_benchmarks"
-                ? t("performance.comparisonNoBenchmarks", "Add and activate at least one comparison market.")
-                : t("performance.comparisonNoData", "No historical data available for this period.");
+              status.textContent =
+                data.message === "no_active_benchmarks"
+                  ? t(
+                      "performance.comparisonNoBenchmarks",
+                      "Add and activate at least one comparison market.",
+                    )
+                  : t(
+                      "performance.comparisonNoData",
+                      "No historical data available for this period.",
+                    );
               status.hidden = false;
             }
             return;
           }
           if (status) status.hidden = true;
-          const palette = ["#a78bfa", "#f59e0b", "#38bdf8", "#34d399", "#fb7185", "#f472b6", "#a3e635"];
+          const palette = [
+            "#a78bfa",
+            "#f59e0b",
+            "#38bdf8",
+            "#34d399",
+            "#fb7185",
+            "#f472b6",
+            "#a3e635",
+          ];
           const datasets = data.datasets.map((item, index) => ({
-            label: item.key === "portfolio" ? t("performance.comparisonPortfolio", "Portfolio (simulated)") : item.label,
+            label:
+              item.key === "portfolio"
+                ? t("performance.comparisonPortfolio", "Portfolio (simulated)")
+                : item.label,
             data: item.data,
-            borderColor: item.key === "portfolio" ? "#a78bfa" : palette[index % palette.length],
+            borderColor:
+              item.key === "portfolio"
+                ? "#a78bfa"
+                : palette[index % palette.length],
             backgroundColor: "transparent",
             borderWidth: item.key === "portfolio" ? 3 : 2,
-            pointRadius: 0, pointHoverRadius: 4, tension: 0.18, spanGaps: true,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.18,
+            spanGaps: true,
           }));
           charts["benchmark-comparison"] = new Chart(canvas, {
             type: "line",
             data: { labels: data.labels, datasets },
             options: {
-              ...CHART_DEFAULTS, responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-              plugins: { ...CHART_DEFAULTS.plugins, legend: { display: true, position: "bottom", labels: { color: getComputedStyle(document.documentElement).getPropertyValue("--muted2").trim() || "#999", usePointStyle: true, boxWidth: 8 } },
-                tooltip: { ...CHART_DEFAULTS.plugins.tooltip, callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)}` } } },
-              scales: { x: { ...CHART_DEFAULTS.scales.x, ticks: { ...CHART_DEFAULTS.scales.x.ticks, maxTicksLimit: 8, maxRotation: 0 } }, y: { ...CHART_DEFAULTS.scales.y, title: { display: true, text: "100 = Start" }, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: (value) => Number(value).toFixed(0) } } },
+              ...CHART_DEFAULTS,
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: "index", intersect: false },
+              plugins: {
+                ...CHART_DEFAULTS.plugins,
+                legend: {
+                  display: true,
+                  position: "bottom",
+                  labels: {
+                    color:
+                      getComputedStyle(document.documentElement)
+                        .getPropertyValue("--muted2")
+                        .trim() || "#999",
+                    usePointStyle: true,
+                    boxWidth: 8,
+                  },
+                },
+                tooltip: {
+                  ...CHART_DEFAULTS.plugins.tooltip,
+                  callbacks: {
+                    label: (ctx) =>
+                      ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)}`,
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  ...CHART_DEFAULTS.scales.x,
+                  ticks: {
+                    ...CHART_DEFAULTS.scales.x.ticks,
+                    maxTicksLimit: 8,
+                    maxRotation: 0,
+                  },
+                },
+                y: {
+                  ...CHART_DEFAULTS.scales.y,
+                  title: { display: true, text: "100 = Start" },
+                  ticks: {
+                    ...CHART_DEFAULTS.scales.y.ticks,
+                    callback: (value) => Number(value).toFixed(0),
+                  },
+                },
+              },
             },
           });
           if (data.errors?.length && status) {
-            status.textContent = t("performance.comparisonPartialData", "Some symbols had no historical data: {tickers}").replace("{tickers}", data.errors.join(", "));
+            status.textContent = t(
+              "performance.comparisonPartialData",
+              "Some symbols had no historical data: {tickers}",
+            ).replace("{tickers}", data.errors.join(", "));
             status.hidden = false;
           }
         } catch (error) {
           console.error("Benchmark comparison failed:", error);
           if (requestId === benchmarkComparisonRequest && status) {
-            status.textContent = t("performance.comparisonLoadError", "Comparison data could not be loaded.");
+            status.textContent = t(
+              "performance.comparisonLoadError",
+              "Comparison data could not be loaded.",
+            );
             status.hidden = false;
           }
         }
@@ -5168,18 +6055,22 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
       async function loadBenchmarks(force = false) {
         if (benchmarksLoaded && !force) return;
         const list = $("benchmark-list");
-        if (list) list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkLoading", "Loading benchmarks …")}</div>`;
+        if (list)
+          list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkLoading", "Loading benchmarks …")}</div>`;
         try {
           const response = await fetch("/api/benchmarks");
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
-          configuredBenchmarks = Array.isArray(data.benchmarks) ? data.benchmarks : [];
+          configuredBenchmarks = Array.isArray(data.benchmarks)
+            ? data.benchmarks
+            : [];
           benchmarksLoaded = true;
           renderBenchmarkList();
           fetchBenchmarkComparison();
         } catch (error) {
           console.error("Benchmarks could not be loaded:", error);
-          if (list) list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkLoadError", "Benchmarks could not be loaded.")}</div>`;
+          if (list)
+            list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkLoadError", "Benchmarks could not be loaded.")}</div>`;
         }
       }
 
@@ -5190,7 +6081,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           list.innerHTML = `<div class="benchmark-empty">${t("performance.benchmarkEmpty", "No comparison markets added yet.")}</div>`;
           return;
         }
-        list.innerHTML = configuredBenchmarks.map((item) => `
+        list.innerHTML = configuredBenchmarks
+          .map(
+            (item) => `
           <div class="benchmark-row" data-benchmark-ticker="${_escapeBankHtml(item.ticker)}">
             <div class="benchmark-row-main">
               <strong>${_escapeBankHtml(item.name || item.ticker)}</strong>
@@ -5203,78 +6096,131 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               </label>
               <button type="button" class="icon-btn benchmark-delete" title="${t("performance.benchmarkDelete", "Remove benchmark")}" aria-label="${t("performance.benchmarkDelete", "Remove benchmark")}" onclick="deleteBenchmark('${encodeURIComponent(item.ticker)}')">×</button>
             </div>
-          </div>`).join("");
+          </div>`,
+          )
+          .join("");
       }
 
-      function showBenchmarkFeedback(message, isError = false, translationKey = null) {
+      function showBenchmarkFeedback(
+        message,
+        isError = false,
+        translationKey = null,
+      ) {
         const feedback = $("benchmark-feedback");
         benchmarkFeedbackTranslationKey = translationKey;
         benchmarkFeedbackFallback = message;
         if (!feedback) return;
-        feedback.textContent = translationKey ? t(translationKey, message) : message;
+        feedback.textContent = translationKey
+          ? t(translationKey, message)
+          : message;
         feedback.classList.toggle("is-error", isError);
       }
 
       async function addBenchmark(event) {
         event.preventDefault();
         const input = $("benchmark-ticker-input");
-        const ticker = String(input?.value || "").trim().toUpperCase();
+        const ticker = String(input?.value || "")
+          .trim()
+          .toUpperCase();
         if (!ticker) {
-          showBenchmarkFeedback(t("performance.benchmarkTickerRequired", "Please enter a ticker."), true);
+          showBenchmarkFeedback(
+            t("performance.benchmarkTickerRequired", "Please enter a ticker."),
+            true,
+          );
           return;
         }
         try {
           const response = await fetch("/api/benchmarks", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ticker })
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticker }),
           });
           const data = await response.json();
           if (!response.ok) {
-            const key = data.errorCode === "benchmark_ticker_exists" ? "performance.benchmarkExists" : "performance.benchmarkAddError";
-            throw new Error(t(key, data.errorCode || "Could not add benchmark."));
+            const key =
+              data.errorCode === "benchmark_ticker_exists"
+                ? "performance.benchmarkExists"
+                : "performance.benchmarkAddError";
+            throw new Error(
+              t(key, data.errorCode || "Could not add benchmark."),
+            );
           }
           input.value = "";
           configuredBenchmarks = data.benchmarks || [];
           benchmarksLoaded = true;
           renderBenchmarkList();
           fetchBenchmarkComparison(true);
-          showToast(t("performance.benchmarkAdded", "Benchmark added."), "success");
+          showToast(
+            t("performance.benchmarkAdded", "Benchmark added."),
+            "success",
+          );
         } catch (error) {
-          showToast(error.message || t("performance.benchmarkAddError", "Could not add benchmark."));
+          showToast(
+            error.message ||
+              t("performance.benchmarkAddError", "Could not add benchmark."),
+          );
         }
       }
 
       async function toggleBenchmark(encodedTicker, active) {
         const ticker = decodeURIComponent(encodedTicker);
         try {
-          const response = await fetch(`/api/benchmarks/${encodeURIComponent(ticker)}`, {
-            method: "PUT", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ active })
-          });
+          const response = await fetch(
+            `/api/benchmarks/${encodeURIComponent(ticker)}`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ active }),
+            },
+          );
           const data = await response.json();
           if (!response.ok) throw new Error(data.errorCode || "update_failed");
           configuredBenchmarks = data.benchmarks || [];
           renderBenchmarkList();
           fetchBenchmarkComparison(true);
         } catch (error) {
-          showToast(t("performance.benchmarkUpdateError", "Could not update benchmark."));
+          showToast(
+            t(
+              "performance.benchmarkUpdateError",
+              "Could not update benchmark.",
+            ),
+          );
           loadBenchmarks(true);
         }
       }
 
       async function deleteBenchmark(encodedTicker) {
         const ticker = decodeURIComponent(encodedTicker);
-        if (!confirm(t("performance.benchmarkConfirmDelete", "Remove {ticker} from comparison markets?").replace("{ticker}", ticker))) return;
+        if (
+          !confirm(
+            t(
+              "performance.benchmarkConfirmDelete",
+              "Remove {ticker} from comparison markets?",
+            ).replace("{ticker}", ticker),
+          )
+        )
+          return;
         try {
-          const response = await fetch(`/api/benchmarks/${encodeURIComponent(ticker)}`, { method: "DELETE" });
+          const response = await fetch(
+            `/api/benchmarks/${encodeURIComponent(ticker)}`,
+            { method: "DELETE" },
+          );
           const data = await response.json();
           if (!response.ok) throw new Error(data.errorCode || "delete_failed");
           configuredBenchmarks = data.benchmarks || [];
           renderBenchmarkList();
           fetchBenchmarkComparison(true);
-          showToast(t("performance.benchmarkDeleted", "Benchmark removed."), "success");
+          showToast(
+            t("performance.benchmarkDeleted", "Benchmark removed."),
+            "success",
+          );
         } catch (error) {
-          showToast(t("performance.benchmarkDeleteError", "Could not remove benchmark."));
+          showToast(
+            t(
+              "performance.benchmarkDeleteError",
+              "Could not remove benchmark.",
+            ),
+          );
         }
       }
 
@@ -5444,8 +6390,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           const marketValue = fmtPortfolioCurrency(h.marketValue);
           const gainLoss =
             h.gainLoss != null
-              ? (h.gainLoss >= 0 ? "+" : "") +
-                fmtPortfolioCurrency(h.gainLoss)
+              ? (h.gainLoss >= 0 ? "+" : "") + fmtPortfolioCurrency(h.gainLoss)
               : "—";
           const gainLossPct =
             h.gainLossPct != null
@@ -5466,7 +6411,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         <td class="text-right mono font-bold">${marketValue}</td><td class="text-right mono ${gainClass}">${gainLoss}</td>
         <td class="text-right mono ${pctClass}">${gainLossPct}</td><td class="text-right mono green">${income}</td><td class="text-right mono">${yoc}</td>
       </tr>`,
-            card: `<article class="mobile-data-card">
+            card: `<article class=" card mobile-data-card">
         <div class="mobile-data-card-head">
           <div class="ticker-cell"><img src="${logo}" class="stock-logo stock-logo-32"><div class="mobile-data-ticker"><strong>${h.ticker}</strong><span>${h.name || ""}</span></div></div>
           <div class="mobile-performance-result"><strong class="${gainClass}">${gainLoss}</strong><span class="${pctClass}">${gainLossPct}</span></div>
@@ -5498,36 +6443,136 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
 
       function renderAlerts() {
         if (!state.portfolio) return;
-        const hs = state.portfolio.holdings, m = state.portfolio.metadata, alerts = [];
+        const hs = state.portfolio.holdings,
+          m = state.portfolio.metadata,
+          alerts = [];
         const tr = (key, fallback, values = {}) =>
-          Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), t(key, fallback));
+          Object.entries(values).reduce(
+            (s, [k, v]) => s.replaceAll(`{${k}}`, v),
+            t(key, fallback),
+          );
         const prog = m.goalProgress;
-        if (prog < 0.1) alerts.push({type:"blue",icon:"◎",
-          title:t("alerts.goalEarlyTitle","Salary 2045 goal: Early stage"),
-          desc:tr("alerts.goalEarlyDesc","Current annual income is {income}. This represents {progress}% of the {goal} target. Focus on dividend growth and reinvesting distributions.",{income:fmtPortfolioCurrency(m.totalAnnualIncome),progress:(prog*100).toFixed(1),goal:fmtPortfolioCurrency(24000)})});
-        else if (prog >= 0.5) alerts.push({type:"green",icon:"★",
-          title:tr("alerts.goalMilestoneTitle","Milestone reached: {progress}% of target!",{progress:(prog*100).toFixed(0)}),
-          desc:tr("alerts.goalMilestoneDesc","Annual income is {income} — you have already reached more than half of the {goal} annual passive income target.",{income:fmtPortfolioCurrency(m.totalAnnualIncome),goal:fmtPortfolioCurrency(24000)})});
-        hs.filter(h=>h.payoutRatio&&h.payoutRatio>0.75).forEach(h=>alerts.push({type:"amber",icon:"⚠",
-          title:tr("alerts.payoutTitle","{ticker}: High payout ratio",{ticker:h.ticker}),
-          desc:tr("alerts.payoutDesc","The payout ratio is {ratio}%, above the 75% safety guideline. Monitor earnings development closely to assess dividend sustainability.",{ratio:(h.payoutRatio*100).toFixed(0)})}));
-        hs.filter(h=>h.gainLossPct&&h.gainLossPct<-.15).forEach(h=>alerts.push({type:"red",icon:"↓",
-          title:tr("alerts.lossTitle","{ticker}: Large unrealized loss",{ticker:h.ticker}),
-          desc:tr("alerts.lossDesc","{ticker} is down {loss}% ({value}). Review the company’s fundamentals and consider adding only if your original investment thesis still holds.",{ticker:h.ticker,loss:(h.gainLossPct*100).toFixed(1),value:fmtHoldingCurrency(h.gainLoss,h.currency)})}));
-        hs.filter(h=>h.marketValue&&m.totalMarketValue&&h.marketValue/m.totalMarketValue>.2).forEach(h=>alerts.push({type:"amber",icon:"◉",
-          title:tr("alerts.concentrationTitle","{ticker}: High portfolio concentration",{ticker:h.ticker}),
-          desc:tr("alerts.concentrationDesc","{ticker} represents {share}% of total portfolio value. Broader diversification could reduce the risk created by a large position in a single security.",{ticker:h.ticker,share:((h.marketValue/m.totalMarketValue)*100).toFixed(1)})}));
-        if(hs.find(h=>h.ticker==="SCHD"&&h.annualDividendPerShare===0)) alerts.push({type:"blue",icon:"ℹ",
-          title:t("alerts.etfTitle","ETF dividend data notice"),
-          desc:t("alerts.etfDesc","For some ETFs (e.g. SCHD and DGRW), yfinance may return 0 for annualDividendPerShare. In this case, use the Dividend History tab to review actual distributions. This is a known limitation of the data source.")});
-        if(!alerts.length) alerts.push({type:"green",icon:"✓",title:t("alerts.allGoodTitle","Your portfolio looks good"),
-          desc:t("alerts.allGoodDesc","No significant issues were detected. Payout ratios are within the defined guidelines and no major unrealized losses were found.")});
-        $("alerts-list").innerHTML=alerts.map(a=>`<div class="alert-card alert-${a.type}">
-          <div class="alert-icon" style="color:var(--${a.type==="blue"?"blue":a.type==="green"?"green":a.type==="red"?"red":"amber"})">${a.icon}</div>
-          <div><div class="alert-title">${a.title}</div><div class="alert-desc">${a.desc}</div></div></div>`).join("");
+        if (prog < 0.1)
+          alerts.push({
+            type: "blue",
+            icon: "◎",
+            title: t("alerts.goalEarlyTitle", "Salary 2045 goal: Early stage"),
+            desc: tr(
+              "alerts.goalEarlyDesc",
+              "Current annual income is {income}. This represents {progress}% of the {goal} target. Focus on dividend growth and reinvesting distributions.",
+              {
+                income: fmtPortfolioCurrency(m.totalAnnualIncome),
+                progress: (prog * 100).toFixed(1),
+                goal: fmtPortfolioCurrency(24000),
+              },
+            ),
+          });
+        else if (prog >= 0.5)
+          alerts.push({
+            type: "green",
+            icon: "★",
+            title: tr(
+              "alerts.goalMilestoneTitle",
+              "Milestone reached: {progress}% of target!",
+              { progress: (prog * 100).toFixed(0) },
+            ),
+            desc: tr(
+              "alerts.goalMilestoneDesc",
+              "Annual income is {income} — you have already reached more than half of the {goal} annual passive income target.",
+              {
+                income: fmtPortfolioCurrency(m.totalAnnualIncome),
+                goal: fmtPortfolioCurrency(24000),
+              },
+            ),
+          });
+        hs.filter((h) => h.payoutRatio && h.payoutRatio > 0.75).forEach((h) =>
+          alerts.push({
+            type: "amber",
+            icon: "⚠",
+            title: tr("alerts.payoutTitle", "{ticker}: High payout ratio", {
+              ticker: h.ticker,
+            }),
+            desc: tr(
+              "alerts.payoutDesc",
+              "The payout ratio is {ratio}%, above the 75% safety guideline. Monitor earnings development closely to assess dividend sustainability.",
+              { ratio: (h.payoutRatio * 100).toFixed(0) },
+            ),
+          }),
+        );
+        hs.filter((h) => h.gainLossPct && h.gainLossPct < -0.15).forEach((h) =>
+          alerts.push({
+            type: "red",
+            icon: "↓",
+            title: tr("alerts.lossTitle", "{ticker}: Large unrealized loss", {
+              ticker: h.ticker,
+            }),
+            desc: tr(
+              "alerts.lossDesc",
+              "{ticker} is down {loss}% ({value}). Review the company’s fundamentals and consider adding only if your original investment thesis still holds.",
+              {
+                ticker: h.ticker,
+                loss: (h.gainLossPct * 100).toFixed(1),
+                value: fmtHoldingCurrency(h.gainLoss, h.currency),
+              },
+            ),
+          }),
+        );
+        hs.filter(
+          (h) =>
+            h.marketValue &&
+            m.totalMarketValue &&
+            h.marketValue / m.totalMarketValue > 0.2,
+        ).forEach((h) =>
+          alerts.push({
+            type: "amber",
+            icon: "◉",
+            title: tr(
+              "alerts.concentrationTitle",
+              "{ticker}: High portfolio concentration",
+              { ticker: h.ticker },
+            ),
+            desc: tr(
+              "alerts.concentrationDesc",
+              "{ticker} represents {share}% of total portfolio value. Broader diversification could reduce the risk created by a large position in a single security.",
+              {
+                ticker: h.ticker,
+                share: ((h.marketValue / m.totalMarketValue) * 100).toFixed(1),
+              },
+            ),
+          }),
+        );
+        if (
+          hs.find((h) => h.ticker === "SCHD" && h.annualDividendPerShare === 0)
+        )
+          alerts.push({
+            type: "blue",
+            icon: "ℹ",
+            title: t("alerts.etfTitle", "ETF dividend data notice"),
+            desc: t(
+              "alerts.etfDesc",
+              "For some ETFs (e.g. SCHD and DGRW), yfinance may return 0 for annualDividendPerShare. In this case, use the Dividend History tab to review actual distributions. This is a known limitation of the data source.",
+            ),
+          });
+        if (!alerts.length)
+          alerts.push({
+            type: "green",
+            icon: "✓",
+            title: t("alerts.allGoodTitle", "Your portfolio looks good"),
+            desc: t(
+              "alerts.allGoodDesc",
+              "No significant issues were detected. Payout ratios are within the defined guidelines and no major unrealized losses were found.",
+            ),
+          });
+        $("alerts-list").innerHTML = alerts
+          .map(
+            (a) => `<div class="alert-card alert-${a.type}">
+          <div class="alert-icon" style="color:var(--${a.type === "blue" ? "blue" : a.type === "green" ? "green" : a.type === "red" ? "red" : "amber"})">${a.icon}</div>
+          <div><div class="alert-title">${a.title}</div><div class="alert-desc">${a.desc}</div></div></div>`,
+          )
+          .join("");
       }
 
-            function fmtPredCurrency(value, currency, digits = 2) {
+      function fmtPredCurrency(value, currency, digits = 2) {
         if (value == null || !Number.isFinite(Number(value))) return "—";
 
         try {
@@ -5549,7 +6594,11 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         if (parts.length !== 3) return value;
 
         // Construct from components to avoid timezone shifts for date-only API values.
-        const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const date = new Date(
+          Number(parts[0]),
+          Number(parts[1]) - 1,
+          Number(parts[2]),
+        );
         return formatDate(date);
       }
 
@@ -5559,7 +6608,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
             High: t("predictor.confidenceHigh"),
             Medium: t("predictor.confidenceMedium"),
             Low: t("predictor.confidenceLow"),
-          }[value] || value || t("predictor.confidenceUnknown")
+          }[value] ||
+          value ||
+          t("predictor.confidenceUnknown")
         );
       }
 
@@ -5582,7 +6633,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           .then((data) => {
             $("pred-loading").style.display = "none";
             if (data.error || data.errorCode) {
-              $("pred-error-msg").textContent = apiErrorMessage(data, t("predictor.error", "Request failed."));
+              $("pred-error-msg").textContent = apiErrorMessage(
+                data,
+                t("predictor.error", "Request failed."),
+              );
               $("pred-error").style.display = "flex";
               return;
             }
@@ -5592,8 +6646,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           })
           .catch((e) => {
             $("pred-loading").style.display = "none";
-            $("pred-error-msg").textContent =
-              t("deepdive.networkError");
+            $("pred-error-msg").textContent = t("deepdive.networkError");
             $("pred-error").style.display = "flex";
           });
       }
@@ -5690,7 +6743,8 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               tooltip: {
                 ...CHART_DEFAULTS.plugins.tooltip,
                 callbacks: {
-                  label: (ctx) => ` ${fmtMoney(ctx.parsed.y, 4)} ${t("predictor.perShare")}`,
+                  label: (ctx) =>
+                    ` ${fmtMoney(ctx.parsed.y, 4)} ${t("predictor.perShare")}`,
                 },
               },
             },
@@ -5833,8 +6887,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         // Zusammensetzung der Prognosesicherheit
         const cb = d.confidenceBreakdown;
 
-        $("pred-conf-title").textContent =
-          t("predictor.confidenceTitle").replace("{value}", d.confidence);
+        $("pred-conf-title").textContent = t(
+          "predictor.confidenceTitle",
+        ).replace("{value}", d.confidence);
 
         $("pred-confidence").innerHTML = `
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
@@ -5991,7 +7046,10 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               isin: h.isin,
               bank: h.bank,
               name: h.name,
-              currency: h.dividendCurrency || h.portfolioCurrency || portfolioCurrency(),
+              currency:
+                h.dividendCurrency ||
+                h.portfolioCurrency ||
+                portfolioCurrency(),
               sector: h.sector,
               amount: lastAmt,
               totalAmt: lastAmt * h.shares,
@@ -6085,7 +7143,9 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               ...CHART_DEFAULTS.plugins,
               tooltip: {
                 ...CHART_DEFAULTS.plugins.tooltip,
-                callbacks: { label: (ctx) => ` ${fmtPortfolioCurrency(ctx.parsed.x)}` },
+                callbacks: {
+                  label: (ctx) => ` ${fmtPortfolioCurrency(ctx.parsed.x)}`,
+                },
               },
             },
             scales: {
@@ -6314,8 +7374,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
             },
           });
         } else if (priceCanvas) {
-          priceCanvas.parentElement.innerHTML =
-            `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">${t("deepdive.noPriceHistory")}</div>`;
+          priceCanvas.parentElement.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">${t("deepdive.noPriceHistory")}</div>`;
         }
 
         // Dividend bar chart
@@ -6361,8 +7420,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
             },
           });
         } else if (divCanvas) {
-          divCanvas.parentElement.innerHTML =
-            `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">${t("deepdive.noDividendHistory")}</div>`;
+          divCanvas.parentElement.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px;font-style:italic">${t("deepdive.noDividendHistory")}</div>`;
         }
       }
 
@@ -6845,8 +7903,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
         const el = $("dd-forward");
         if (!el) return;
         if (!fwd) {
-          el.innerHTML =
-            `<div style="color:var(--muted);font-size:13px;grid-column:1/-1">${t("deepdive.noAnalystEstimates")}</div>`;
+          el.innerHTML = `<div style="color:var(--muted);font-size:13px;grid-column:1/-1">${t("deepdive.noAnalystEstimates")}</div>`;
           return;
         }
         const pt = fwd.priceTargetMean;
@@ -6909,8 +7966,7 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           parseFloat($(id).value),
         );
         if (msVals.some((v) => isNaN(v) || v <= 0)) {
-          $("ge-error").textContent =
-            t("goals.milestonesPositive");
+          $("ge-error").textContent = t("goals.milestonesPositive");
           return;
         }
 
@@ -6926,7 +7982,12 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
           });
           const data = await res.json();
           if (!res.ok) {
-            $("ge-error").textContent = apiErrorMessage(data) || t("goals.saveError", "Error {status}").replace("{status}", res.status);
+            $("ge-error").textContent =
+              apiErrorMessage(data) ||
+              t("goals.saveError", "Error {status}").replace(
+                "{status}",
+                res.status,
+              );
             return;
           }
 
@@ -6942,10 +8003,15 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
             renderAlerts();
           }
           renderGoals();
-          showToast(t("goals.updated", "Annual goal updated to {goal}/year").replace("{goal}", fmtPortfolioCurrency(data.goal)), "success");
+          showToast(
+            t("goals.updated", "Annual goal updated to {goal}/year").replace(
+              "{goal}",
+              fmtPortfolioCurrency(data.goal),
+            ),
+            "success",
+          );
         } catch (e) {
-          $("ge-error").textContent =
-            t("deepdive.networkError");
+          $("ge-error").textContent = t("deepdive.networkError");
         } finally {
           $("ge-save-btn").disabled = false;
           $("ge-save-btn").textContent = t("goals.saveGoal");
@@ -7058,85 +8124,225 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
 
       // Das Einstellungsmenü steht im HTML nach diesem Script. Deshalb erst
       // initialisieren, wenn der gesamte DOM (inkl. currency-select) existiert.
-      document.addEventListener("DOMContentLoaded", () => {
-        buildSidebar();
-        applyTheme(document.documentElement.dataset.theme || "dark", false);
+      document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+          buildSidebar();
+          applyTheme(document.documentElement.dataset.theme || "dark", false);
 
-        const currencySelect = $("currency-select");
-        if (currencySelect) {
-          currencySelect.addEventListener("change", handleCurrencyChange);
-        }
+          const currencySelect = $("currency-select");
+          if (currencySelect) {
+            currencySelect.addEventListener("change", handleCurrencyChange);
+          }
 
-        fetch("/api/settings")
-          .then((response) => {
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            return response.json();
-          })
-          .then(async (settings) => {
-            await initLanguageSettings(settings);
-            applyTranslations();
-            await initCurrencySettings(settings);
-            await Promise.all([fetchGoal(), fetchPortfolio()]);
-            await fetchIncome();
-          })
-          .catch(async (error) => {
-            console.error("App settings initialization failed:", error);
-            await discoverLanguages();
-            await loadTranslations(detectBrowserLanguage());
-            applyTranslations();
-            await initCurrencySettings();
-            await Promise.all([fetchGoal(), fetchPortfolio()]);
-            await fetchIncome();
-          });
-      }, { once: true });
+          fetch("/api/settings")
+            .then((response) => {
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              return response.json();
+            })
+            .then(async (settings) => {
+              await initLanguageSettings(settings);
+              applyTranslations();
+              await initCurrencySettings(settings);
+              await Promise.all([fetchGoal(), fetchPortfolio()]);
+              await fetchIncome();
+            })
+            .catch(async (error) => {
+              console.error("App settings initialization failed:", error);
+              await discoverLanguages();
+              await loadTranslations(detectBrowserLanguage());
+              applyTranslations();
+              await initCurrencySettings();
+              await Promise.all([fetchGoal(), fetchPortfolio()]);
+              await fetchIncome();
+            });
+        },
+        { once: true },
+      );
     </script>
 
     <!-- App settings modal -->
-    <div class="modal-overlay" id="settings-modal" onclick="if(event.target===this) closeSettingsMenu()">
-      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div
+      class="modal-overlay"
+      id="settings-modal"
+      onclick="if (event.target === this) closeSettingsMenu();"
+    >
+      <div
+        class="modal settings-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-title"
+      >
         <div class="modal-header">
-          <h3 id="settings-modal-title" data-i18n="settings.title">Einstellungen</h3>
-          <button class="icon-btn" id="settings-close" type="button" onclick="closeSettingsMenu()" aria-label="Einstellungen schließen" data-i18n-aria-label="settings.close">✕</button>
+          <h3 id="settings-modal-title" data-i18n="settings.title">
+            Einstellungen
+          </h3>
+          <button
+            class="icon-btn"
+            id="settings-close"
+            type="button"
+            onclick="closeSettingsMenu()"
+            aria-label="Einstellungen schließen"
+            data-i18n-aria-label="settings.close"
+          >
+            ✕
+          </button>
         </div>
         <div class="modal-body settings-modal-body">
           <div class="settings-field">
-            <label class="modal-label" id="settings-currency-label" for="currency-select" data-i18n="settings.currency">Portfolio-Währung</label>
-            <select class="modal-input" id="currency-select" aria-label="Portfolio-Währung" data-i18n-aria-label="settings.currency">
-              <option value="auto" data-i18n="settings.automatic">Automatisch</option>
-              <option value="EUR" data-i18n="settings.currencyEUR">EUR – Euro</option>
-              <option value="USD" data-i18n="settings.currencyUSD">USD – US-Dollar</option>
-              <option value="GBP" data-i18n="settings.currencyGBP">GBP – Britisches Pfund</option>
-              <option value="CHF" data-i18n="settings.currencyCHF">CHF – Schweizer Franken</option>
+            <label
+              class="modal-label"
+              id="settings-currency-label"
+              for="currency-select"
+              data-i18n="settings.currency"
+              >Portfolio-Währung</label
+            >
+            <select
+              class="modal-input"
+              id="currency-select"
+              aria-label="Portfolio-Währung"
+              data-i18n-aria-label="settings.currency"
+            >
+              <option value="auto" data-i18n="settings.automatic">
+                Automatisch
+              </option>
+              <option value="EUR" data-i18n="settings.currencyEUR">
+                EUR – Euro
+              </option>
+              <option value="USD" data-i18n="settings.currencyUSD">
+                USD – US-Dollar
+              </option>
+              <option value="GBP" data-i18n="settings.currencyGBP">
+                GBP – Britisches Pfund
+              </option>
+              <option value="CHF" data-i18n="settings.currencyCHF">
+                CHF – Schweizer Franken
+              </option>
             </select>
-            <div class="muted small" id="currency-setting-hint" data-i18n="settings.currencyHint">Die Werte werden aus den Originalwährungen der Wertpapiere umgerechnet.</div>
+            <div
+              class="muted small"
+              id="currency-setting-hint"
+              data-i18n="settings.currencyHint"
+            >
+              Die Werte werden aus den Originalwährungen der Wertpapiere
+              umgerechnet.
+            </div>
           </div>
           <div class="settings-field">
-            <label class="modal-label" id="settings-language-label" for="language-select" data-i18n="settings.language">Sprache</label>
-            <select class="modal-input" id="language-select" aria-label="Sprache" data-i18n-aria-label="settings.language"></select>
-            <div class="muted small" id="language-setting-hint" data-i18n="settings.languageHint">Sprache automatisch anhand der Browsereinstellung wählen oder manuell festlegen.</div>
+            <label
+              class="modal-label"
+              id="settings-language-label"
+              for="language-select"
+              data-i18n="settings.language"
+              >Sprache</label
+            >
+            <select
+              class="modal-input"
+              id="language-select"
+              aria-label="Sprache"
+              data-i18n-aria-label="settings.language"
+            ></select>
+            <div
+              class="muted small"
+              id="language-setting-hint"
+              data-i18n="settings.languageHint"
+            >
+              Sprache automatisch anhand der Browsereinstellung wählen oder
+              manuell festlegen.
+            </div>
           </div>
           <div class="settings-field">
-            <div class="modal-label" id="settings-theme-label" data-i18n="settings.theme">Farbschema</div>
-            <button class="theme-toggle settings-theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Farbschema wechseln" title="Farbschema wechseln" data-i18n-aria-label="theme.switch" data-i18n-title="theme.switch">
-              <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true">☀</span>
-              <span id="theme-toggle-label" data-i18n="theme.lightLabel">Hell</span>
+            <div
+              class="modal-label"
+              id="settings-theme-label"
+              data-i18n="settings.theme"
+            >
+              Farbschema
+            </div>
+            <button
+              class="theme-toggle settings-theme-toggle"
+              id="theme-toggle"
+              type="button"
+              onclick="toggleTheme()"
+              aria-label="Farbschema wechseln"
+              title="Farbschema wechseln"
+              data-i18n-aria-label="theme.switch"
+              data-i18n-title="theme.switch"
+            >
+              <span
+                class="theme-toggle-icon"
+                id="theme-toggle-icon"
+                aria-hidden="true"
+                >☀</span
+              >
+              <span id="theme-toggle-label" data-i18n="theme.lightLabel"
+                >Hell</span
+              >
             </button>
           </div>
           <div class="settings-field">
-            <div class="modal-label" data-i18n="settings.version">App-Version</div>
-            <div class="small" style="display:flex;justify-content:space-between;gap:12px;">
+            <div class="modal-label" data-i18n="settings.version">
+              App-Version
+            </div>
+            <div
+              class="small"
+              style="display: flex; justify-content: space-between; gap: 12px"
+            >
               <span data-i18n="settings.installedVersion">Installiert</span>
               <strong class="mono" id="app-version-current">—</strong>
             </div>
-            <div class="small" style="display:flex;justify-content:space-between;gap:12px;margin-top:6px;">
+            <div
+              class="small"
+              style="
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                margin-top: 6px;
+              "
+            >
               <span data-i18n="settings.latestVersion">Neueste Version</span>
               <strong class="mono" id="app-version-latest">—</strong>
             </div>
-            <div id="app-version-status" class="muted small" style="margin-top:8px;" data-i18n="settings.versionChecking">Versionsprüfung …</div>
-            <div id="app-version-checked" class="muted small" style="margin-top:4px;"></div>
-            <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
-              <a id="app-version-release" class="small" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="settings.viewRelease">Release ansehen</a>
-              <button class="btn btn-ghost" id="app-version-refresh" type="button" onclick="loadAppVersion(true)" data-i18n="settings.checkAgain">Erneut prüfen</button>
+            <div
+              id="app-version-status"
+              class="muted small"
+              style="margin-top: 8px"
+              data-i18n="settings.versionChecking"
+            >
+              Versionsprüfung …
+            </div>
+            <div
+              id="app-version-checked"
+              class="muted small"
+              style="margin-top: 4px"
+            ></div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-top: 10px;
+              "
+            >
+              <a
+                id="app-version-release"
+                class="small"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+                data-i18n="settings.viewRelease"
+                >Release ansehen</a
+              >
+              <button
+                class="btn btn-ghost"
+                id="app-version-refresh"
+                type="button"
+                onclick="loadAppVersion(true)"
+                data-i18n="settings.checkAgain"
+              >
+                Erneut prüfen
+              </button>
             </div>
           </div>
         </div>
@@ -7147,25 +8353,43 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
     <div class="modal-overlay" id="watchlist-modal">
       <div class="modal watchlist-modal">
         <div class="modal-header">
-          <h3 id="watchlist-modal-title" data-i18n="watchlist.addTitle">Wert zur Watchlist hinzufügen</h3>
+          <h3 id="watchlist-modal-title" data-i18n="watchlist.addTitle">
+            Wert zur Watchlist hinzufügen
+          </h3>
         </div>
         <div class="modal-body">
-          <label class="modal-label" for="watchlist-ticker" data-i18n="watchlist.ticker">Ticker</label>
+          <label
+            class="modal-label"
+            for="watchlist-ticker"
+            data-i18n="watchlist.ticker"
+            >Ticker</label
+          >
           <input
             class="modal-input"
             id="watchlist-ticker"
-            placeholder="z. B. NVDA, MSFT, ASML" data-i18n-placeholder="watchlist.tickerPlaceholder"
+            placeholder="z. B. NVDA, MSFT, ASML"
+            data-i18n-placeholder="watchlist.tickerPlaceholder"
           />
           <div class="muted small watchlist-hint">
-            <span data-i18n="watchlist.initialValueHint">Beim Hinzufügen wird der aktuelle Kurs als Ausgangswert gespeichert.</span>
+            <span data-i18n="watchlist.initialValueHint"
+              >Beim Hinzufügen wird der aktuelle Kurs als Ausgangswert
+              gespeichert.</span
+            >
           </div>
-          <label class="modal-label" for="watchlist-target"
-             data-i18n="watchlist.targetOptional">Kursziel (optional)</label
+          <label
+            class="modal-label"
+            for="watchlist-target"
+            data-i18n="watchlist.targetOptional"
+            >Kursziel (optional)</label
           >
           <div class="watchlist-target-row">
             <select class="modal-input" id="watchlist-direction">
-              <option value="below" data-i18n="watchlist.below">Bei fallendem Kurs (≤)</option>
-              <option value="above" data-i18n="watchlist.above">Bei steigendem Kurs (≥)</option>
+              <option value="below" data-i18n="watchlist.below">
+                Bei fallendem Kurs (≤)
+              </option>
+              <option value="above" data-i18n="watchlist.above">
+                Bei steigendem Kurs (≥)
+              </option>
             </select>
             <input
               class="modal-input"
@@ -7173,17 +8397,22 @@ showToast(t("common.refreshError", "Refresh failed: ") + e.message);
               type="number"
               min="0"
               step="any"
-              placeholder="Kurs" data-i18n-placeholder="watchlist.pricePlaceholder"
+              placeholder="Kurs"
+              data-i18n-placeholder="watchlist.pricePlaceholder"
             />
           </div>
-          <label class="modal-label" for="watchlist-note"
-             data-i18n="watchlist.noteOptional">Notiz (optional)</label
+          <label
+            class="modal-label"
+            for="watchlist-note"
+            data-i18n="watchlist.noteOptional"
+            >Notiz (optional)</label
           >
           <textarea
             class="modal-input"
             id="watchlist-note"
             rows="3"
-            placeholder="Warum ist der Wert interessant?" data-i18n-placeholder="watchlist.whyInteresting"
+            placeholder="Warum ist der Wert interessant?"
+            data-i18n-placeholder="watchlist.whyInteresting"
           ></textarea>
           <div class="watchlist-error" id="watchlist-error"></div>
         </div>

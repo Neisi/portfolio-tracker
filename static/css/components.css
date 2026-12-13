@@ -187,16 +187,14 @@ textarea:focus-visible {
 }
 
 .stock-logo {
-  width: 40px;
-  height: 40px;
-  padding: 4px;
+  width: 32px;
+  height: 32px;
 }
 
 .stock-logo-32,
 .ticker-avatar {
   width: 32px;
   height: 32px;
-  padding: 3px;
   border-radius: 8px;
 }
 
@@ -615,8 +613,7 @@ table tbody tr:hover {
   display: flex;
   gap: 8px;
   margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+
 }
 /* Mobile: gut treffbare Textbuttons, aber optisch neutral wie die Desktop-Icons.
    Blau/Rot erscheinen erst bei Interaktion statt dauerhaft als Vollfarbe. */
@@ -625,7 +622,7 @@ table tbody tr:hover {
   flex: 1;
   width: auto;
   min-height: 42px;
-  padding: 0 12px;
+  padding: 0 4px;
   border: 1px solid var(--border);
   border-radius: 9px;
   color: var(--muted2);
@@ -1331,7 +1328,7 @@ table tbody tr:hover {
 .watchlist-mobile-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   margin-bottom: 10px;
 }
 .watchlist-mobile-head {
@@ -1349,10 +1346,9 @@ table tbody tr:hover {
   flex: 1;
 }
 .watchlist-mobile-logo {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  padding: 4px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   border-radius: 9px;
   object-fit: contain;
   background: rgba(255, 255, 255, 0.045);
@@ -1365,13 +1361,14 @@ table tbody tr:hover {
   gap: 3px;
 }
 .watchlist-mobile-name strong {
-  font-size: 16px;
+  font-size: 13px;
   line-height: 1.25;
 }
 .watchlist-mobile-name .muted {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 11px;
 }
 .watchlist-mobile-performance {
   display: flex;
@@ -1382,7 +1379,7 @@ table tbody tr:hover {
   font-family: "DM Mono", monospace;
 }
 .watchlist-mobile-performance .watchlist-change {
-  font-size: 14px;
+  font-size: 13px;
 }
 .watchlist-mobile-grid {
   display: grid;
@@ -1422,7 +1419,6 @@ table tbody tr:hover {
 .watchlist-mobile-actions {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
