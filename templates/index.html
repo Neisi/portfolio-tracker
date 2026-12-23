@@ -5517,32 +5517,7 @@
       }
 
       function fmtGoal(value) {
-        if (value < 1000) {
-          return (
-            "€" +
-            formatNumber(value, {
-              maximumFractionDigits: 0,
-            })
-          );
-        }
-
-        if (value < 10000) {
-          return (
-            "€" +
-            formatNumber(value / 1000, {
-              maximumFractionDigits: 1,
-            }) +
-            "k"
-          );
-        }
-
-        return (
-          "€" +
-          formatNumber(value / 1000, {
-            maximumFractionDigits: 0,
-          }) +
-          "k"
-        );
+          return fmtPortfolioCurrency(value, 0);
       }
 
       function updateGoalSim() {
@@ -7007,7 +6982,7 @@
         const missing = Math.max(0, m.goalAnnualIncome - m.totalAnnualIncome);
         const g = m.goalAnnualIncome;
         const ticks = [0, g * 0.25, g * 0.5, g * 0.75, g].map((v) =>
-          v >= 1000 ? "$" + (v / 1000).toFixed(0) + "k" : "€" + v.toFixed(0),
+          fmtPortfolioCurrency(v, 0)
         );
         $("ov-goal-body").innerHTML = `
     <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:12px 0 6px">${fmtPortfolioCurrency(m.totalAnnualIncome)}</div>
