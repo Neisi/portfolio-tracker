@@ -377,7 +377,6 @@
                   <tr>
                     <th
                       data-i18n="diversification.ticker"
-                      data-i18n="holdings.ticker"
                     >
                       Ticker
                     </th>
@@ -1536,7 +1535,7 @@
                       class="text-right"
                       data-i18n="performance.gainLossShort"
                     >
-                      G/V €
+                      G/V
                     </th>
                     <th
                       onclick="sortPerfTable('gainLossPct')"
@@ -5527,7 +5526,7 @@
         const priceCagr = Number($("sl-pricecagr").value) / 100;
         const years = Number($("sl-years").value);
 
-        $("sv-contrib").textContent = `€${contrib}`;
+        $("sv-contrib").textContent = fmtPortfolioCurrency(contrib, 0);
         $("sv-divcagr").textContent =
           `${Number($("sl-divcagr").value).toFixed(1)}%`;
         $("sv-pricecagr").textContent =
