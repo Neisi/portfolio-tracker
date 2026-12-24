@@ -61,13 +61,13 @@ _FALLBACK_HOLDINGS = [
     {"ticker": "PG",   "shares":  3, "avgCost": 140.00},
 ]
 
-TAX_RATE  = 0.25     # Israeli capital gains tax
+
 CACHE_TTL = 900      # 15 minutes
 
 GOAL_FILE = os.path.join(DATA_DIR, "goal.json")
 BANKS_FILE = os.path.join(DATA_DIR, "banks.json")
 TAX_SETTINGS_FILE = os.path.join(DATA_DIR, "tax_settings.json")
-_TAX_SETTINGS_DEFAULTS = {"country": "DE", "assetType": "private"}
+_TAX_SETTINGS_DEFAULTS = {"country": "DE"}
 CALENDAR_TOKEN_FILE = os.path.join(DATA_DIR, "calendar_token.json")
 _GOAL_DEFAULTS = {"goal": 24_000, "milestones": [6000, 12000, 18000, 24000]}
 
@@ -216,12 +216,22 @@ def load_tax_settings() -> dict:
     try:
         with open(TAX_SETTINGS_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
+
         if not isinstance(data, dict):
             return dict(_TAX_SETTINGS_DEFAULTS)
+
         country = str(data.get("country", "DE")).upper()
-        asset_type = str(data.get("assetType", "private")).lower()
-        return {"country": country if country in ("DE", "OTHER") else "DE",
-                "assetType": asset_type if asset_type in ("private", "business") else "private"}
+
+        return {
+            "country": country if country in ("DE", "OTHER") else "DE"
+        }
+
+    except FileNotFoundError:
+        # Einstellungen beim ersten Start automatisch anlegen
+        settings = dict(_TAX_SETTINGS_DEFAULTS)
+        save_tax_settings(settings)
+        return settings
+
     except (OSError, json.JSONDecodeError):
         return dict(_TAX_SETTINGS_DEFAULTS)
 
@@ -245,7 +255,7 @@ _TAX_EXEMPTION_RATES = {
 }
 
 def _tax_exemption_rate(category: str, settings: dict) -> float:
-    if settings.get("country") != "DE" or settings.get("assetType") != "private":
+    if settings.get("country") != "DE":
         return 0.0
     return _TAX_EXEMPTION_RATES.get(str(category or "none"), 0.0)
 
@@ -2304,22 +2314,24 @@ def api_predict(ticker):
     _cset(f"pred_{ticker}", result)
     return jsonify(result)
 
-@app.route("/api/tax-settings", methods=["GET", "POST"])
+@app.route("/api/tax-settings", methods=["POST"])
 def api_tax_settings():
-    if request.method == "GET":
-        return jsonify(load_tax_settings())
     body = request.get_json(silent=True) or {}
+
     country = str(body.get("country", "DE")).upper()
+
     if country not in ("DE", "OTHER"):
         return jsonify({"errorCode": "tax_settings_invalid"}), 400
-    # This first implementation models private assets only.
-    settings = {"country": country, "assetType": "private"}
+
+    settings = {"country": country}
+
     try:
         save_tax_settings(settings)
         _clear_portfolio_cache()
     except Exception:
         app.logger.exception("Fehler beim Speichern der Steuer-Einstellungen")
         return jsonify({"errorCode": "save_failed"}), 500
+
     return jsonify(settings)
 
 

@@ -375,11 +375,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th
-                      data-i18n="diversification.ticker"
-                    >
-                      Ticker
-                    </th>
+                    <th data-i18n="diversification.ticker">Ticker</th>
                     <th
                       class="text-right"
                       data-i18n="diversification.marketValue"
@@ -861,16 +857,54 @@
               </div>
             </div>
 
-            <div class="bank-tax-settings" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0 16px">
-              <div class="modal-field" style="margin:0;min-width:190px;flex:1">
-                <label class="modal-label" for="tax-country" data-i18n="income.taxResidence">Steuerliche Ansässigkeit</label>
-                <select class="modal-input" id="tax-country" onchange="saveTaxSettings()">
-                  <option value="DE" data-i18n="income.taxResidenceDE">Deutschland</option>
-                  <option value="OTHER" data-i18n="income.taxResidenceOther">Andere Steuerjurisdiktion</option>
+            <div
+              class="bank-tax-settings"
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: end;
+                margin: 12px 0 16px;
+              "
+            >
+              <div
+                class="modal-field"
+                style="margin: 0; min-width: 190px; flex: 1"
+              >
+                <label
+                  class="modal-label"
+                  for="tax-country"
+                  data-i18n="income.taxResidence"
+                  >Steuerliche Ansässigkeit</label
+                >
+                <select
+                  class="modal-input"
+                  id="tax-country"
+                  onchange="saveTaxSettings()"
+                >
+                  <option value="DE" data-i18n="income.taxResidenceDE">
+                    Deutschland
+                  </option>
+                  <option value="OTHER" data-i18n="income.taxResidenceOther">
+                    Andere Steuerjurisdiktion
+                  </option>
                 </select>
               </div>
             </div>
-            <div data-i18n="income.taxDisclaimer" style="font-size:11px;color:var(--muted);line-height:1.5;margin:-4px 0 14px">Die Teilfreistellung wird nur für Deutschland und Privatvermögen berücksichtigt. Die angezeigten Beträge sind eine Jahreshochrechnung der aktuellen Dividenden, keine Steuerberechnung für tatsächlich zugeflossene Erträge.</div>
+            <div
+              data-i18n="income.taxDisclaimer"
+              style="
+                font-size: 11px;
+                color: var(--muted);
+                line-height: 1.5;
+                margin: -4px 0 14px;
+              "
+            >
+              Die Teilfreistellung wird nur für Deutschland und Privatvermögen
+              berücksichtigt. Die angezeigten Beträge sind eine
+              Jahreshochrechnung der aktuellen Dividenden, keine
+              Steuerberechnung für tatsächlich zugeflossene Erträge.
+            </div>
 
             <div class="grid-4 mb-12 banks-total-grid">
               <div class="metric-card">
@@ -892,10 +926,18 @@
                     <th class="text-right" data-i18n="income.taxAllowance">
                       Steuerfreibetrag
                     </th>
-                    <th class="text-right" data-i18n="income.grossPerYear">Brutto/Jahr</th>
-                    <th class="text-right" data-i18n="income.partialExemption">Teilfreistellung</th>
-                    <th class="text-right" data-i18n="income.taxable">Steuerpflichtig</th>
-                    <th class="text-right" data-i18n="income.remaining">Verbleibend</th>
+                    <th class="text-right" data-i18n="income.grossPerYear">
+                      Brutto/Jahr
+                    </th>
+                    <th class="text-right" data-i18n="income.partialExemption">
+                      Teilfreistellung
+                    </th>
+                    <th class="text-right" data-i18n="income.taxable">
+                      Steuerpflichtig
+                    </th>
+                    <th class="text-right" data-i18n="income.remaining">
+                      Verbleibend
+                    </th>
                   </tr>
                 </thead>
                 <tbody id="banks-tbody">
@@ -2219,15 +2261,39 @@
           </div>
         </details>
         <div class="modal-field">
-          <label class="modal-label" for="modal-tax-category" data-i18n="holdings.taxCategory">Fondskategorie / Teilfreistellung</label>
+          <label
+            class="modal-label"
+            for="modal-tax-category"
+            data-i18n="holdings.taxCategory"
+            >Fondskategorie / Teilfreistellung</label
+          >
           <select class="modal-input" id="modal-tax-category">
-            <option value="none" data-i18n="holdings.taxCategoryNone">Keine Teilfreistellung (Einzelaktie / sonstiger Fonds)</option>
-            <option value="equity" data-i18n="holdings.taxCategoryEquity">Aktienfonds – 30 %</option>
-            <option value="mixed" data-i18n="holdings.taxCategoryMixed">Mischfonds – 15 %</option>
-            <option value="real_estate" data-i18n="holdings.taxCategoryRealEstate">Immobilienfonds – 60 %</option>
-            <option value="foreign_real_estate" data-i18n="holdings.taxCategoryForeignRealEstate">Auslands-Immobilienfonds – 80 %</option>
+            <option value="none" data-i18n="holdings.taxCategoryNone">
+              Keine Teilfreistellung (Einzelaktie / sonstiger Fonds)
+            </option>
+            <option value="equity" data-i18n="holdings.taxCategoryEquity">
+              Aktienfonds – 30 %
+            </option>
+            <option value="mixed" data-i18n="holdings.taxCategoryMixed">
+              Mischfonds – 15 %
+            </option>
+            <option
+              value="real_estate"
+              data-i18n="holdings.taxCategoryRealEstate"
+            >
+              Immobilienfonds – 60 %
+            </option>
+            <option
+              value="foreign_real_estate"
+              data-i18n="holdings.taxCategoryForeignRealEstate"
+            >
+              Auslands-Immobilienfonds – 80 %
+            </option>
           </select>
-          <div class="modal-hint" data-i18n="holdings.taxCategoryHint">Bei ETFs bitte die steuerliche Fondskategorie anhand der Fondsdokumente prüfen. Standard ist keine Teilfreistellung.</div>
+          <div class="modal-hint" data-i18n="holdings.taxCategoryHint">
+            Bei ETFs bitte die steuerliche Fondskategorie anhand der
+            Fondsdokumente prüfen. Standard ist keine Teilfreistellung.
+          </div>
         </div>
         <div class="modal-field bank-select-field">
           <label
@@ -3602,21 +3668,24 @@
           btn.textContent = t("holdings.createBank");
         }
       }
-      async function fetchTaxSettings() {
-        const res = await fetch("/api/tax-settings");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const settings = await res.json();
-        if ($("tax-country")) $("tax-country").value = settings.country || "DE";
-        return settings;
-      }
-      let _taxSettingsSaveTimer = null;
+
       async function saveTaxSettings() {
         const settings = { country: $("tax-country").value };
         try {
-          const res = await fetch("/api/tax-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) });
+          const res = await fetch("/api/tax-settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(settings),
+          });
           if (!res.ok) throw new Error("HTTP " + res.status);
           await renderTaxExemptions();
-        } catch (e) { showToast("Steuer-Einstellungen konnten nicht gespeichert werden.", "error"); console.error(e); }
+        } catch (e) {
+          showToast(
+            "Steuer-Einstellungen konnten nicht gespeichert werden.",
+            "error",
+          );
+          console.error(e);
+        }
       }
       async function renderTaxExemptions() {
         const total = $("banks-tax-allowance-total"),
@@ -3624,7 +3693,10 @@
         try {
           const data = await fetchBanks(),
             banks = data.banks || [];
-          await fetchTaxSettings();
+
+          if ($("tax-country")) {
+            $("tax-country").value = data.taxSettings?.country || "DE";
+          }
           const displayCurrency = data.currency || portfolioCurrency();
           const money = (v) => fmtHoldingCurrency(v, displayCurrency);
           total.textContent = money(
@@ -3803,7 +3875,14 @@
         $("modal-ticker").focus();
       }
 
-      async function openEditModal(ticker, bank, shares, avgCost, isin = "", taxCategory = "none") {
+      async function openEditModal(
+        ticker,
+        bank,
+        shares,
+        avgCost,
+        isin = "",
+        taxCategory = "none",
+      ) {
         try {
           await fetchBanks();
         } catch (e) {
@@ -4000,7 +4079,14 @@
             res = await fetch("/api/holdings", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ticker, isin, bank, shares, avgCost, taxCategory }),
+              body: JSON.stringify({
+                ticker,
+                isin,
+                bank,
+                shares,
+                avgCost,
+                taxCategory,
+              }),
             });
           } else {
             res = await fetch(
@@ -5557,7 +5643,7 @@
       }
 
       function fmtGoal(value) {
-          return fmtPortfolioCurrency(value, 0);
+        return fmtPortfolioCurrency(value, 0);
       }
 
       function updateGoalSim() {
@@ -7022,7 +7108,7 @@
         const missing = Math.max(0, m.goalAnnualIncome - m.totalAnnualIncome);
         const g = m.goalAnnualIncome;
         const ticks = [0, g * 0.25, g * 0.5, g * 0.75, g].map((v) =>
-          fmtPortfolioCurrency(v, 0)
+          fmtPortfolioCurrency(v, 0),
         );
         $("ov-goal-body").innerHTML = `
     <div style="font-size:36px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue);margin:12px 0 6px">${fmtPortfolioCurrency(m.totalAnnualIncome)}</div>
