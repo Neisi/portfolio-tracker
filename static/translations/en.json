@@ -168,7 +168,14 @@
     "averageCostEur": "Average cost (EUR)",
     "deleteFailed": "Could not delete holding.",
     "newShares": "New share count",
-    "newAverageCost": "New average cost"
+    "newAverageCost": "New average cost",
+    "taxCategory": "Fund tax classification / partial exemption",
+    "taxCategoryNone": "No partial exemption (individual stock / other fund)",
+    "taxCategoryEquity": "Equity fund – 30%",
+    "taxCategoryMixed": "Mixed fund – 15%",
+    "taxCategoryRealEstate": "Real estate fund – 60%",
+    "taxCategoryForeignRealEstate": "Foreign real estate fund – 80%",
+    "taxCategoryHint": "For ETFs, check the tax classification in the fund documents. The default is no partial exemption."
   },
   "watchlist": {
     "introTitle": "Keep potential investments in view",
@@ -361,7 +368,14 @@
     "saveBanksNetworkError": "Network error — could not save.",
     "bankListLoadError": "Could not load the bank list.",
     "perShareShort": "per share",
-    "estimatedShort": "estimated"
+    "estimatedShort": "estimated",
+    "taxResidence": "Tax residency",
+    "taxResidenceDE": "Germany",
+    "taxResidenceOther": "Other tax jurisdiction",
+    "taxDisclaimer": "Partial exemptions are only taken into account for Germany and private assets. The amounts shown are an annualized estimate based on current dividends, not a tax calculation of income actually received.",
+    "grossPerYear": "Gross/year",
+    "partialExemption": "Partial exemption",
+    "taxable": "Taxable"
   },
   "calendar": {
     "subscribeTitle": "Subscribe to the dividend calendar",

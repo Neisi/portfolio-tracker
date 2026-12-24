@@ -168,7 +168,14 @@
     "averageCostEur": "Durchschnittskosten (EUR)",
     "deleteFailed": "Löschen fehlgeschlagen.",
     "newShares": "Neue Anteile",
-    "newAverageCost": "Neue Durchschnittskosten"
+    "newAverageCost": "Neue Durchschnittskosten",
+    "taxCategory": "Fondskategorie / Teilfreistellung",
+    "taxCategoryNone": "Keine Teilfreistellung (Einzelaktie / sonstiger Fonds)",
+    "taxCategoryEquity": "Aktienfonds – 30 %",
+    "taxCategoryMixed": "Mischfonds – 15 %",
+    "taxCategoryRealEstate": "Immobilienfonds – 60 %",
+    "taxCategoryForeignRealEstate": "Auslands-Immobilienfonds – 80 %",
+    "taxCategoryHint": "Bei ETFs bitte die steuerliche Fondskategorie anhand der Fondsdokumente prüfen. Standard ist keine Teilfreistellung."
   },
   "watchlist": {
     "introTitle": "Potenzielle Investments im Blick",
@@ -361,7 +368,14 @@
     "saveBanksNetworkError": "Netzwerkfehler – Speichern fehlgeschlagen.",
     "bankListLoadError": "Bankliste konnte nicht geladen werden.",
     "perShareShort": "je Anteil",
-    "estimatedShort": "geschätzt"
+    "estimatedShort": "geschätzt",
+    "taxResidence": "Steuerliche Ansässigkeit",
+    "taxResidenceDE": "Deutschland",
+    "taxResidenceOther": "Andere Steuerjurisdiktion",
+    "taxDisclaimer": "Die Teilfreistellung wird nur für Deutschland und Privatvermögen berücksichtigt. Die angezeigten Beträge sind eine Jahreshochrechnung der aktuellen Dividenden, keine Steuerberechnung für tatsächlich zugeflossene Erträge.",
+    "grossPerYear": "Brutto/Jahr",
+    "partialExemption": "Teilfreistellung",
+    "taxable": "Steuerpflichtig"
   },
   "calendar": {
     "subscribeTitle": "Dividendenkalender abonnieren",

@@ -61,11 +61,13 @@ _FALLBACK_HOLDINGS = [
     {"ticker": "PG",   "shares":  3, "avgCost": 140.00},
 ]
 
-TAX_RATE  = 0.25     # Israeli capital gains tax
+
 CACHE_TTL = 900      # 15 minutes
 
 GOAL_FILE = os.path.join(DATA_DIR, "goal.json")
 BANKS_FILE = os.path.join(DATA_DIR, "banks.json")
+TAX_SETTINGS_FILE = os.path.join(DATA_DIR, "tax_settings.json")
+_TAX_SETTINGS_DEFAULTS = {"country": "DE"}
 CALENDAR_TOKEN_FILE = os.path.join(DATA_DIR, "calendar_token.json")
 _GOAL_DEFAULTS = {"goal": 24_000, "milestones": [6000, 12000, 18000, 24000]}
 
@@ -209,6 +211,53 @@ def save_banks(banks: list) -> None:
         try: os.unlink(tmp_path)
         except OSError: pass
         raise
+
+def load_tax_settings() -> dict:
+    try:
+        with open(TAX_SETTINGS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        if not isinstance(data, dict):
+            return dict(_TAX_SETTINGS_DEFAULTS)
+
+        country = str(data.get("country", "DE")).upper()
+
+        return {
+            "country": country if country in ("DE", "OTHER") else "DE"
+        }
+
+    except FileNotFoundError:
+        # Einstellungen beim ersten Start automatisch anlegen
+        settings = dict(_TAX_SETTINGS_DEFAULTS)
+        save_tax_settings(settings)
+        return settings
+
+    except (OSError, json.JSONDecodeError):
+        return dict(_TAX_SETTINGS_DEFAULTS)
+
+def save_tax_settings(data: dict) -> None:
+    tmp_fd, tmp_path = tempfile.mkstemp(dir=DATA_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, TAX_SETTINGS_FILE)
+    except Exception:
+        try: os.unlink(tmp_path)
+        except OSError: pass
+        raise
+
+_TAX_EXEMPTION_RATES = {
+    "none": 0.0,
+    "equity": 0.30,
+    "mixed": 0.15,
+    "real_estate": 0.60,
+    "foreign_real_estate": 0.80,
+}
+
+def _tax_exemption_rate(category: str, settings: dict) -> float:
+    if settings.get("country") != "DE":
+        return 0.0
+    return _TAX_EXEMPTION_RATES.get(str(category or "none"), 0.0)
 
 def bank_exists(name: str) -> bool:
     key = str(name or "").strip().casefold()
@@ -1338,6 +1387,7 @@ def _fetch_one(h: dict) -> dict:
         "ticker":                 sym,
         "isin":                   h.get("isin", ""),
         "bank":                  h.get("bank", ""),
+        "taxCategory":            h.get("taxCategory", "none"),
         "name":                   _s(info, "shortName"),
         "sector":                 sector,
         "industry":               _s(info, "industry"),
@@ -2012,7 +2062,10 @@ def api_holdings_add():
     avg_cost_eur = convert_currency(avg_cost, get_portfolio_currency(), "EUR")
     if avg_cost_eur is None:
         return jsonify({"errorCode": "fx_unavailable"}), 503
-    new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost_eur}
+    tax_category = str(body.get("taxCategory", "none") or "none")
+    if tax_category not in _TAX_EXEMPTION_RATES:
+        return jsonify({"errorCode": "tax_category_invalid"}), 400
+    new_holding = {"ticker": ticker, "isin": isin, "bank": bank, "shares": shares, "avgCost": avg_cost_eur, "taxCategory": tax_category}
     holdings.append(new_holding)
     save_holdings(holdings)
     _clear_portfolio_cache()
@@ -2047,6 +2100,12 @@ def api_holdings_update(ticker):
         return jsonify({"errorCode": "holding_not_found", "ticker": ticker, "bank": bank}), 404
 
     h = holdings[idx]
+
+    if "taxCategory" in body:
+        tax_category = str(body.get("taxCategory", "none") or "none")
+        if tax_category not in _TAX_EXEMPTION_RATES:
+            return jsonify({"errorCode": "tax_category_invalid"}), 400
+        h["taxCategory"] = tax_category
 
     if "isin" in body:
         new_isin = str(body.get("isin", "") or "").strip().upper()
@@ -2255,30 +2314,53 @@ def api_predict(ticker):
     _cset(f"pred_{ticker}", result)
     return jsonify(result)
 
+@app.route("/api/tax-settings", methods=["POST"])
+def api_tax_settings():
+    body = request.get_json(silent=True) or {}
+
+    country = str(body.get("country", "DE")).upper()
+
+    if country not in ("DE", "OTHER"):
+        return jsonify({"errorCode": "tax_settings_invalid"}), 400
+
+    settings = {"country": country}
+
+    try:
+        save_tax_settings(settings)
+        _clear_portfolio_cache()
+    except Exception:
+        app.logger.exception("Fehler beim Speichern der Steuer-Einstellungen")
+        return jsonify({"errorCode": "save_failed"}), 500
+
+    return jsonify(settings)
+
+
 @app.route("/api/banks", methods=["GET"])
 def api_banks_get():
     banks = load_banks()
     currency = get_portfolio_currency()
-    portfolio = _portfolio()
-    holdings = portfolio.get("holdings", [])
-    total_allowance_eur = sum(
-        float(x.get("taxAllowance", 0) or 0)
-        for x in banks if isinstance(x, dict)
-    )
+    holdings = _portfolio().get("holdings", [])
+    tax_settings = load_tax_settings()
+    total_allowance_eur = sum(float(x.get("taxAllowance", 0) or 0) for x in banks if isinstance(x, dict))
     enriched = []
     for bank in banks:
         allowance_eur = float(bank.get("taxAllowance", 0) or 0)
-        dividends_eur = sum(
-            float(h.get("annualIncomeEUR", 0) or 0)
-            for h in holdings
-            if str(h.get("bank", "")).strip().casefold() == str(bank.get("name", "")).strip().casefold()
-        )
-        remaining_eur = allowance_eur - dividends_eur
+        bank_holdings = [h for h in holdings if str(h.get("bank", "")).strip().casefold() == str(bank.get("name", "")).strip().casefold()]
+        gross_eur = sum(float(h.get("annualIncomeEUR", 0) or 0) for h in bank_holdings)
+        exempt_eur = sum(float(h.get("annualIncomeEUR", 0) or 0) * _tax_exemption_rate(h.get("taxCategory", "none"), tax_settings) for h in bank_holdings)
+        taxable_eur = gross_eur - exempt_eur
+        remaining_eur = allowance_eur - taxable_eur
         enriched.append({
             **bank,
+            "grossDividendsDisplay": convert_currency(gross_eur, "EUR", currency),
+            "exemptIncomeDisplay": convert_currency(exempt_eur, "EUR", currency),
+            "taxableIncomeDisplay": convert_currency(taxable_eur, "EUR", currency),
             "taxAllowanceDisplay": convert_currency(allowance_eur, "EUR", currency),
-            "dividendsDisplay": convert_currency(dividends_eur, "EUR", currency),
+            "dividendsDisplay": convert_currency(gross_eur, "EUR", currency),
             "remainingDisplay": convert_currency(remaining_eur, "EUR", currency),
+            "taxableIncomeEUR": round(taxable_eur, 2),
+            "grossDividendsEUR": round(gross_eur, 2),
+            "exemptIncomeEUR": round(exempt_eur, 2),
         })
     return jsonify({
         "banks": enriched,
@@ -2286,6 +2368,7 @@ def api_banks_get():
         "totalTaxAllowanceDisplay": convert_currency(total_allowance_eur, "EUR", currency),
         "currency": currency,
         "comparisonBaseCurrency": "EUR",
+        "taxSettings": tax_settings,
     })
 
 @app.route("/api/banks", methods=["POST"])

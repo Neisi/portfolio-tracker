@@ -8,6 +8,7 @@ calendar_token.json
 watchlist.json
 settings.json
 benchmarks.json
+tax_settings.json
 
 # Cache
 data/financials_cache/
