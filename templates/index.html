@@ -861,6 +861,17 @@
               </div>
             </div>
 
+            <div class="bank-tax-settings" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0 16px">
+              <div class="modal-field" style="margin:0;min-width:190px;flex:1">
+                <label class="modal-label" for="tax-country" data-i18n="income.taxResidence">Steuerliche Ansässigkeit</label>
+                <select class="modal-input" id="tax-country" onchange="saveTaxSettings()">
+                  <option value="DE" data-i18n="income.taxResidenceDE">Deutschland</option>
+                  <option value="OTHER" data-i18n="income.taxResidenceOther">Andere Steuerjurisdiktion</option>
+                </select>
+              </div>
+            </div>
+            <div data-i18n="income.taxDisclaimer" style="font-size:11px;color:var(--muted);line-height:1.5;margin:-4px 0 14px">Die Teilfreistellung wird nur für Deutschland und Privatvermögen berücksichtigt. Die angezeigten Beträge sind eine Jahreshochrechnung der aktuellen Dividenden, keine Steuerberechnung für tatsächlich zugeflossene Erträge.</div>
+
             <div class="grid-4 mb-12 banks-total-grid">
               <div class="metric-card">
                 <div class="metric-val" id="banks-tax-allowance-total">—</div>
@@ -881,17 +892,15 @@
                     <th class="text-right" data-i18n="income.taxAllowance">
                       Steuerfreibetrag
                     </th>
-                    <th class="text-right" data-i18n="income.dividendsYear">
-                      Dividenden/Jahr
-                    </th>
-                    <th class="text-right" data-i18n="income.remaining">
-                      Verbleibend
-                    </th>
+                    <th class="text-right" data-i18n="income.grossPerYear">Brutto/Jahr</th>
+                    <th class="text-right" data-i18n="income.partialExemption">Teilfreistellung</th>
+                    <th class="text-right" data-i18n="income.taxable">Steuerpflichtig</th>
+                    <th class="text-right" data-i18n="income.remaining">Verbleibend</th>
                   </tr>
                 </thead>
                 <tbody id="banks-tbody">
                   <tr>
-                    <td colspan="4" class="bank-table-message">
+                    <td colspan="6" class="bank-table-message">
                       <span data-i18n="income.loadingBanks"
                         >Lade Bankdaten …</span
                       >
@@ -2209,6 +2218,17 @@
             />
           </div>
         </details>
+        <div class="modal-field">
+          <label class="modal-label" for="modal-tax-category" data-i18n="holdings.taxCategory">Fondskategorie / Teilfreistellung</label>
+          <select class="modal-input" id="modal-tax-category">
+            <option value="none" data-i18n="holdings.taxCategoryNone">Keine Teilfreistellung (Einzelaktie / sonstiger Fonds)</option>
+            <option value="equity" data-i18n="holdings.taxCategoryEquity">Aktienfonds – 30 %</option>
+            <option value="mixed" data-i18n="holdings.taxCategoryMixed">Mischfonds – 15 %</option>
+            <option value="real_estate" data-i18n="holdings.taxCategoryRealEstate">Immobilienfonds – 60 %</option>
+            <option value="foreign_real_estate" data-i18n="holdings.taxCategoryForeignRealEstate">Auslands-Immobilienfonds – 80 %</option>
+          </select>
+          <div class="modal-hint" data-i18n="holdings.taxCategoryHint">Bei ETFs bitte die steuerliche Fondskategorie anhand der Fondsdokumente prüfen. Standard ist keine Teilfreistellung.</div>
+        </div>
         <div class="modal-field bank-select-field">
           <label
             class="modal-label"
@@ -3582,30 +3602,47 @@
           btn.textContent = t("holdings.createBank");
         }
       }
+      async function fetchTaxSettings() {
+        const res = await fetch("/api/tax-settings");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const settings = await res.json();
+        if ($("tax-country")) $("tax-country").value = settings.country || "DE";
+        return settings;
+      }
+      let _taxSettingsSaveTimer = null;
+      async function saveTaxSettings() {
+        const settings = { country: $("tax-country").value };
+        try {
+          const res = await fetch("/api/tax-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          await renderTaxExemptions();
+        } catch (e) { showToast("Steuer-Einstellungen konnten nicht gespeichert werden.", "error"); console.error(e); }
+      }
       async function renderTaxExemptions() {
         const total = $("banks-tax-allowance-total"),
           tbody = $("banks-tbody");
         try {
           const data = await fetchBanks(),
             banks = data.banks || [];
+          await fetchTaxSettings();
           const displayCurrency = data.currency || portfolioCurrency();
           const money = (v) => fmtHoldingCurrency(v, displayCurrency);
           total.textContent = money(
             data.totalTaxAllowanceDisplay ?? data.totalTaxAllowance,
           );
           if (!banks.length) {
-            tbody.innerHTML = `<tr><td colspan="4" class="bank-table-message">${t("income.noBanks")}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="bank-table-message">${t("income.noBanks")}</td></tr>`;
             return;
           }
           tbody.innerHTML = banks
             .map((bank) => {
               const remaining = Number(bank.remainingDisplay ?? 0);
-              return `<tr><td>${_escapeBankHtml(bank.name)}</td><td class="text-right bank-amount">${money(bank.taxAllowanceDisplay)}</td><td class="text-right bank-amount">${money(bank.dividendsDisplay)}</td><td class="text-right bank-amount ${remaining < 0 ? "is-negative" : "is-positive"}">${money(bank.remainingDisplay)}</td></tr>`;
+              return `<tr><td>${_escapeBankHtml(bank.name)}</td><td class="text-right bank-amount">${money(bank.taxAllowanceDisplay)}</td><td class="text-right bank-amount">${money(bank.grossDividendsDisplay)}</td><td class="text-right bank-amount">${money(bank.exemptIncomeDisplay)}</td><td class="text-right bank-amount">${money(bank.taxableIncomeDisplay)}</td><td class="text-right bank-amount ${remaining < 0 ? "is-negative" : "is-positive"}">${money(bank.remainingDisplay)}</td></tr>`;
             })
             .join("");
         } catch (e) {
           total.textContent = "—";
-          tbody.innerHTML = `<tr><td colspan="4" class="bank-table-message is-negative">${t("income.banksLoadError")}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="bank-table-message is-negative">${t("income.banksLoadError")}</td></tr>`;
           console.error("Banks:", e);
         }
       }
@@ -3749,6 +3786,7 @@
         $("modal-ticker").disabled = false;
         $("modal-isin").value = "";
         $("modal-isin-details").open = false;
+        $("modal-tax-category").value = "none";
         $("modal-shares").value = "";
         $("modal-shares-change").value = "";
         $("modal-shares-preview").textContent = "";
@@ -3765,7 +3803,7 @@
         $("modal-ticker").focus();
       }
 
-      async function openEditModal(ticker, bank, shares, avgCost, isin = "") {
+      async function openEditModal(ticker, bank, shares, avgCost, isin = "", taxCategory = "none") {
         try {
           await fetchBanks();
         } catch (e) {
@@ -3783,6 +3821,7 @@
         $("modal-ticker").disabled = true;
         $("modal-isin").value = isin || "";
         $("modal-isin-details").open = !!isin;
+        $("modal-tax-category").value = taxCategory || "none";
         updateBankSelect(bank || "");
         toggleInlineBankForm(false);
         $("modal-bank").value = bank || "";
@@ -3931,6 +3970,7 @@
         }
         const bank = $("modal-bank").value.trim();
         const isin = $("modal-isin").value.trim().toUpperCase();
+        const taxCategory = $("modal-tax-category").value;
         const errEl = $("modal-error");
 
         if (!ticker) {
@@ -3960,7 +4000,7 @@
             res = await fetch("/api/holdings", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ticker, isin, bank, shares, avgCost }),
+              body: JSON.stringify({ ticker, isin, bank, shares, avgCost, taxCategory }),
             });
           } else {
             res = await fetch(
@@ -3976,6 +4016,7 @@
                   isin,
                   shares: newShares,
                   avgCost,
+                  taxCategory,
                 }),
               },
             );
@@ -4607,7 +4648,7 @@
         <td class="text-right mono green">${fmtPortfolioCurrency(h.annualIncome)}</td>
         <td class="holding-actions-cell">
           <div class="holding-action-group">
-            <button class="holding-action-btn is-edit" type="button" title="${t("holdings.edit")}" aria-label="${t("holdings.edit")}" onclick="openEditModal('${tickerEscaped}', '${bank}', ${h.shares}, ${h.avgCost}, '${String(h.isin || "").replace(/'/g, "&#39;")}')">
+            <button class="holding-action-btn is-edit" type="button" title="${t("holdings.edit")}" aria-label="${t("holdings.edit")}" onclick="openEditModal('${tickerEscaped}', '${bank}', ${h.shares}, ${h.avgCost}, '${String(h.isin || "").replace(/'/g, "&#39;")}', '${String(h.taxCategory || "none").replace(/'/g, "")}')">
               <span class="holding-action-icon" aria-hidden="true">✎</span>
             </button>
             <button class="holding-action-btn is-delete" type="button" title="${t("holdings.delete")}" aria-label="${t("holdings.delete")}" onclick="deleteHolding('${tickerEscaped}', '${bank}')">
@@ -4735,7 +4776,7 @@
       <!-- Aktionen -->
       <div class="holding-mobile-actions">
         <button class="holding-action-btn is-edit" type="button"
-          onclick="openEditModal('${tickerEscaped}', '${bank}', ${h.shares}, ${h.avgCost}, '${String(h.isin || "").replace(/'/g, "&#39;")}')">
+          onclick="openEditModal('${tickerEscaped}', '${bank}', ${h.shares}, ${h.avgCost}, '${String(h.isin || "").replace(/'/g, "&#39;")}', '${String(h.taxCategory || "none").replace(/'/g, "")}')">
           <span class="holding-action-icon" aria-hidden="true">✎</span>
           <span>${t("holdings.editAction")}</span>
         </button>
