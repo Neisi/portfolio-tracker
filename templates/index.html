@@ -3261,6 +3261,15 @@
             renderHoldings();
             renderWatchlist();
             renderAlerts();
+            renderDiversification();
+            renderGoals();
+
+            if (state.income) {
+              renderIncome();
+              renderCalendar();
+              renderTaxExemptions();
+            }
+
             if (document.querySelector("#tab-performance.active"))
               renderPerformance();
           }
@@ -8440,65 +8449,50 @@
             <div class="modal-label" data-i18n="settings.version">
               App-Version
             </div>
-            <div
-              class="small"
-              style="display: flex; justify-content: space-between; gap: 12px"
-            >
-              <span data-i18n="settings.installedVersion">Installiert</span>
-              <strong class="mono" id="app-version-current">—</strong>
-            </div>
-            <div
-              class="small"
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 12px;
-                margin-top: 6px;
-              "
-            >
-              <span data-i18n="settings.latestVersion">Neueste Version</span>
-              <strong class="mono" id="app-version-latest">—</strong>
-            </div>
-            <div
-              id="app-version-status"
-              class="muted small"
-              style="margin-top: 8px"
-              data-i18n="settings.versionChecking"
-            >
-              Versionsprüfung …
-            </div>
-            <div
-              id="app-version-checked"
-              class="muted small"
-              style="margin-top: 4px"
-            ></div>
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-top: 10px;
-              "
-            >
-              <a
-                id="app-version-release"
-                class="small"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                hidden
-                data-i18n="settings.viewRelease"
-                >Release ansehen</a
-              >
-              <button
-                class="btn btn-ghost"
-                id="app-version-refresh"
-                type="button"
-                onclick="loadAppVersion(true)"
-                data-i18n="settings.checkAgain"
-              >
-                Erneut prüfen
-              </button>
+            <div class="app-version-card">
+              <div class="app-version-grid">
+                <div class="app-version-item">
+                  <span data-i18n="settings.installedVersion">Installiert</span>
+                  <strong class="mono" id="app-version-current">—</strong>
+                </div>
+                <div class="app-version-item">
+                  <span data-i18n="settings.latestVersion">Neueste Version</span>
+                  <strong class="mono" id="app-version-latest">—</strong>
+                </div>
+              </div>
+              <div class="app-version-feedback">
+                <div
+                  id="app-version-status"
+                  class="app-version-status muted"
+                  data-i18n="settings.versionChecking"
+                >
+                  Versionsprüfung …
+                </div>
+                <div id="app-version-checked" class="app-version-checked muted"></div>
+              </div>
+              <div class="app-version-actions">
+                <a
+                  id="app-version-release"
+                  class="app-version-action app-version-release"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                >
+                  <i class="fa-brands fa-github" aria-hidden="true"></i>
+                  <span data-i18n="settings.viewRelease">Release ansehen</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square app-version-release-external" aria-hidden="true"></i>
+                </a>
+                <button
+                  class="app-version-action app-version-refresh btn-ghost"
+                  id="app-version-refresh"
+                  type="button"
+                  onclick="loadAppVersion(true)"
+                  data-i18n="settings.checkAgain"
+                >
+                  Erneut prüfen
+                </button>
+              </div>
             </div>
           </div>
         </div>
