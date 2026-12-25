@@ -120,7 +120,26 @@
             data-i18n-aria-label="settings.open"
             data-i18n-title="settings.title"
           >
-            <span aria-hidden="true">⚙</span>
+            <svg
+              class="settings-open-icon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+              <circle cx="8" cy="6" r="2"></circle>
+              <circle cx="16" cy="12" r="2"></circle>
+              <circle cx="10" cy="18" r="2"></circle>
+            </svg>
           </button>
         </div>
       </div>
@@ -3073,6 +3092,18 @@
 
       function applyTranslations() {
         applyMarkedTranslations();
+
+        // Mobile bank-table labels are stored in data attributes because they
+        // are rendered dynamically. Refresh them immediately on language change.
+        document
+          .querySelectorAll("#banks-table tbody td[data-label-key]")
+          .forEach((cell) => {
+            cell.dataset.label = t(
+              cell.dataset.labelKey,
+              cell.dataset.label || "",
+            );
+          });
+
         document.documentElement.lang = activeLanguage;
         document.title = t(
           "app.title",
@@ -3709,7 +3740,7 @@
           tbody.innerHTML = banks
             .map((bank) => {
               const remaining = Number(bank.remainingDisplay ?? 0);
-              return `<tr><td>${_escapeBankHtml(bank.name)}</td><td class="text-right bank-amount">${money(bank.taxAllowanceDisplay)}</td><td class="text-right bank-amount">${money(bank.grossDividendsDisplay)}</td><td class="text-right bank-amount">${money(bank.exemptIncomeDisplay)}</td><td class="text-right bank-amount">${money(bank.taxableIncomeDisplay)}</td><td class="text-right bank-amount ${remaining < 0 ? "is-negative" : "is-positive"}">${money(bank.remainingDisplay)}</td></tr>`;
+              return `<tr><td>${_escapeBankHtml(bank.name)}</td><td class="text-right bank-amount" data-label="${_escapeBankHtml(t("income.taxAllowance"))}" data-label-key="income.taxAllowance">${money(bank.taxAllowanceDisplay)}</td><td class="text-right bank-amount" data-label="${_escapeBankHtml(t("income.grossPerYear"))}" data-label-key="income.grossPerYear">${money(bank.grossDividendsDisplay)}</td><td class="text-right bank-amount" data-label="${_escapeBankHtml(t("income.partialExemption"))}" data-label-key="income.partialExemption">${money(bank.exemptIncomeDisplay)}</td><td class="text-right bank-amount" data-label="${_escapeBankHtml(t("income.taxable"))}" data-label-key="income.taxable">${money(bank.taxableIncomeDisplay)}</td><td class="text-right bank-amount ${remaining < 0 ? "is-negative" : "is-positive"}" data-label="${_escapeBankHtml(t("income.remaining"))}" data-label-key="income.remaining">${money(bank.remainingDisplay)}</td></tr>`;
             })
             .join("");
         } catch (e) {

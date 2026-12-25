@@ -1595,3 +1595,26 @@ table tbody tr:hover {
     width: 100%;
   }
 }
+
+
+/* Settings-Button: einheitliches Sliders-Icon auf Desktop und Mobile */
+.settings-open-button {
+  flex: 0 0 auto;
+}
+
+.settings-open-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  transition: transform 0.18s ease;
+}
+
+.settings-open-button:hover .settings-open-icon {
+  transform: translateY(-1px);
+}
+
+.settings-open-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

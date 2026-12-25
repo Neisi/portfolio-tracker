@@ -758,17 +758,25 @@
     color: var(--text);
   }
   #banks-table tbody td:nth-child(2)::before {
-    content: "Steuerfreibetrag";
+    content: attr(data-label);
   }
   #banks-table tbody td:nth-child(3)::before {
-    content: "Dividenden/Jahr";
+    content: attr(data-label);
   }
   #banks-table tbody td:nth-child(4)::before {
-    content: "Verbleibend";
+    content: attr(data-label);
+  }
+  #banks-table tbody td:nth-child(5)::before {
+    content: attr(data-label);
+  }
+  #banks-table tbody td:nth-child(6)::before {
+    content: attr(data-label);
   }
   #banks-table tbody td:nth-child(2)::before,
   #banks-table tbody td:nth-child(3)::before,
-  #banks-table tbody td:nth-child(4)::before {
+  #banks-table tbody td:nth-child(4)::before,
+  #banks-table tbody td:nth-child(5)::before,
+  #banks-table tbody td:nth-child(6)::before {
     margin-bottom: 4px;
     color: var(--muted);
     font-family: "DM Sans", sans-serif;
