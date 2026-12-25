@@ -442,7 +442,15 @@
     "annualUnit": "/year",
     "annualPassiveIncome": "Annual passive income — target: {goal}{unit}",
     "stillOpen": "Remaining:",
-    "goalEditorTitle": "Progress towards goal — Salary 2045"
+    "goalEditorTitle": "Progress towards goal — Salary 2045",
+    "dividendTreatment": "Dividend treatment",
+    "dividendsNotReinvested": "Pay out dividends (do not reinvest)",
+    "dividendsReinvested": "Fully reinvest dividends",
+    "portfolioValue": "Portfolio value",
+    "annualIncome": "Annual dividend income",
+    "incomeGoal": "Income goal",
+    "payoutNote": "Dividends are paid out and are not included in the portfolio value.",
+    "reinvestmentNote": "Dividends are reinvested monthly."
   },
   "performance": {
     "treemapTitle": "Price performance by portfolio weight",

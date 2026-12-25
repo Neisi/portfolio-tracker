@@ -39,6 +39,18 @@
     max-width: 100% !important;
   }
 
+  #chart-sim {
+    display: none !important;
+  }
+
+  #chart-sim {
+    height: 0 !important;
+  }
+
+  .chart-wrap:has(#chart-sim) {
+    display: none !important;
+  }
+
   #tab-overview #chart-alloc {
     width: 120px !important;
     height: 120px !important;

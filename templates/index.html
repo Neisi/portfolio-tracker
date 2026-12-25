@@ -1253,6 +1253,15 @@
             </div>
             <div class="grid-2">
               <div>
+                <div class="slider-row simulator-mode-row">
+                  <label for="sl-dividend-mode"><span data-i18n="goals.dividendTreatment">Dividendenbehandlung</span></label>
+                  <div class="simulator-mode-wrap">
+                    <select id="sl-dividend-mode" class="simulator-mode-select" onchange="updateGoalSim()" aria-label="Dividend treatment">
+                      <option value="separate" data-i18n="goals.dividendsNotReinvested">Dividenden auszahlen (nicht reinvestieren)</option>
+                      <option value="reinvest" data-i18n="goals.dividendsReinvested">Dividenden vollständig reinvestieren</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="slider-row">
                   <label
                     ><span data-i18n="goals.monthlyContribution"
@@ -3198,6 +3207,9 @@
               benchmarkFeedbackFallback,
             );
         }
+
+        // Refresh simulator labels, result text and chart in the active language.
+        if (state.portfolio && $("sl-dividend-mode")) updateGoalSim();
       }
 
       async function persistLanguagePreference(preference) {
@@ -5683,82 +5695,94 @@
         const divCagr = Number($("sl-divcagr").value) / 100;
         const priceCagr = Number($("sl-pricecagr").value) / 100;
         const years = Number($("sl-years").value);
+        const dividendMode = $("sl-dividend-mode")?.value || "separate";
+        const reinvestDividends = dividendMode === "reinvest";
 
         $("sv-contrib").textContent = fmtPortfolioCurrency(contrib, 0);
-        $("sv-divcagr").textContent =
-          `${Number($("sl-divcagr").value).toFixed(1)}%`;
-        $("sv-pricecagr").textContent =
-          `${Number($("sl-pricecagr").value).toFixed(1)}%`;
+        $("sv-divcagr").textContent = `${Number($("sl-divcagr").value).toFixed(1)}%`;
+        $("sv-pricecagr").textContent = `${Number($("sl-pricecagr").value).toFixed(1)}%`;
         $("sv-years").textContent = years;
 
-        const m = state.portfolio.metadata;
-        let annualIncome = m.totalAnnualIncome;
-        let portfolioValue = m.totalMarketValue;
-        const results = [{ year: 0, income: annualIncome }];
-        let goalYear = null;
 
-        for (let y = 1; y <= years; y++) {
-          const newInvest = contrib * 12;
-          const yldOnNew = annualIncome / (portfolioValue || 1);
-          annualIncome = (annualIncome + newInvest * yldOnNew) * (1 + divCagr);
-          portfolioValue = (portfolioValue + newInvest) * (1 + priceCagr);
-          results.push({ year: y, income: annualIncome });
-          const _simGoal = _goalState().goal;
-          if (!goalYear && annualIncome >= _simGoal) goalYear = y;
+        const m = state.portfolio.metadata;
+        let annualIncome = Number(m.totalAnnualIncome) || 0;
+        let portfolioValue = Number(m.totalMarketValue) || 0;
+        const results = [{ year: 0, income: annualIncome, portfolioValue }];
+        let goalYear = null;
+        const monthlyDivRate = Math.pow(1 + divCagr, 1 / 12) - 1;
+        const monthlyPriceRate = Math.pow(1 + priceCagr, 1 / 12) - 1;
+        const simGoal = _goalState().goal;
+
+        // Monthly model: contributions are added at month-end and therefore
+        // do not receive growth for the month in which they are invested.
+        for (let month = 1; month <= years * 12; month++) {
+          const currentYield = portfolioValue > 0 ? annualIncome / portfolioValue : 0;
+          const monthlyDividend = annualIncome / 12;
+          portfolioValue *= 1 + monthlyPriceRate;
+          annualIncome *= 1 + monthlyDivRate;
+          const monthlyInvestment = contrib + (reinvestDividends ? monthlyDividend : 0);
+          portfolioValue += monthlyInvestment;
+          annualIncome += monthlyInvestment * currentYield;
+
+          if (month % 12 === 0) {
+            const year = month / 12;
+            results.push({ year, income: annualIncome, portfolioValue });
+            if (!goalYear && annualIncome >= simGoal) goalYear = year;
+          }
         }
 
-        const simGoal = _goalState().goal;
-        const simulatedIncome = `${fmtPortfolioCurrency(results[results.length - 1].income)}${t("goals.perYear")}`;
-        $("sim-result").innerHTML = goalYear
-          ? `<span class="green font-bold">${t("goals.simReached", "Goal reached in approx. {years} years").replace("{years}", goalYear)}</span> · ${t("goals.simulated", "Projected")}: ${simulatedIncome}`
-          : `${t("goals.simNotReached", "Goal not reached in {years} years").replace("{years}", years)} · ${t("goals.simulated", "Projected")}: ${simulatedIncome}`;
+        const finalResult = results[results.length - 1];
+        const simulatedIncome = `${fmtPortfolioCurrency(finalResult.income)}${t("goals.perYear")}`;
+        const simulatedPortfolio = fmtPortfolioCurrency(finalResult.portfolioValue);
+        const portfolioLabel = t("goals.portfolioValue", activeLanguage === "de" ? "Portfolio-Wert" : "Portfolio value");
+        const incomeLabel = t("goals.annualIncome", activeLanguage === "de" ? "Jährliches Dividendeneinkommen" : "Annual dividend income");
+        const projectedLabel = t("goals.simulated", "Projected");
+        const resultStatus = goalYear
+          ? `<span class="green font-bold">${t("goals.simReached", "Goal reached in approx. {years} years").replace("{years}", goalYear)}</span>`
+          : t("goals.simNotReached", "Goal not reached in {years} years").replace("{years}", years);
+        const modeNote = reinvestDividends
+          ? t("goals.reinvestmentNote", activeLanguage === "de" ? "Dividenden werden monatlich wiederangelegt." : "Dividends are reinvested monthly.")
+          : t("goals.payoutNote", activeLanguage === "de" ? "Dividenden werden ausgezahlt und nicht dem Portfolio-Wert zugerechnet." : "Dividends are paid out and excluded from portfolio value.");
+        $("sim-result").innerHTML = `
+          <div class="sim-result-status">${resultStatus}</div>
+          <div class="sim-result-note">${modeNote}</div>
+          <div class="sim-result-metrics">
+            <div class="sim-result-metric">
+              <div class="sim-result-label">${portfolioLabel}</div>
+              <div class="sim-result-value">${projectedLabel}: ${simulatedPortfolio}</div>
+            </div>
+            <div class="sim-result-metric">
+              <div class="sim-result-label">${incomeLabel}</div>
+              <div class="sim-result-value">${projectedLabel}: ${simulatedIncome}</div>
+            </div>
+          </div>`;
 
         destroyChart("sim");
         charts["sim"] = new Chart($("chart-sim"), {
           type: "line",
           data: {
-            labels: results.map((r) => "Y" + r.year),
+            labels: results.map((r) => t("goals.yearShort", activeLanguage === "de" ? "J" : "Y") + r.year),
             datasets: [
-              {
-                data: results.map((r) => r.income),
-                borderColor: "#3b82f6",
-                backgroundColor: "rgba(59,130,246,0.1)",
-                fill: true,
-                tension: 0.4,
-                pointRadius: 2,
-              },
-              {
-                data: results.map(() => simGoal),
-                borderColor: "rgba(245,158,11,0.5)",
-                borderDash: [4, 4],
-                pointRadius: 0,
-                fill: false,
-              },
+              { label: portfolioLabel, data: results.map((r) => r.portfolioValue), yAxisID: "y", borderColor: "#8b5cf6", backgroundColor: "rgba(139,92,246,0.08)", fill: true, tension: 0.35, pointRadius: 2 },
+              { label: incomeLabel, data: results.map((r) => r.income), yAxisID: "y1", borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.08)", fill: false, tension: 0.35, pointRadius: 2 },
+              { label: t("goals.incomeGoal", "Income goal"), data: results.map(() => simGoal), yAxisID: "y1", borderColor: "rgba(245,158,11,0.65)", borderDash: [4, 4], pointRadius: 0, fill: false },
             ],
           },
           options: {
-            ...CHART_DEFAULTS,
-            responsive: true,
-            maintainAspectRatio: false,
+            ...CHART_DEFAULTS, responsive: true, maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
             plugins: {
               ...CHART_DEFAULTS.plugins,
-              tooltip: {
-                ...CHART_DEFAULTS.plugins.tooltip,
-                callbacks: {
-                  label: (ctx) =>
-                    ` ${fmtPortfolioCurrency(ctx.parsed.y, 0)}${t("goals.annualUnit", "/year")}`,
-                },
-              },
+              legend: { display: true, position: "bottom", labels: { color: getComputedStyle(document.documentElement).getPropertyValue("--muted2").trim() || "#999", usePointStyle: true, boxWidth: 8 } },
+              tooltip: { ...CHART_DEFAULTS.plugins.tooltip, callbacks: { label: (ctx) => {
+                const value = fmtPortfolioCurrency(ctx.parsed.y, 0);
+                return ctx.dataset.yAxisID === "y1" && ctx.datasetIndex !== 2 ? ` ${ctx.dataset.label}: ${value}${t("goals.perYear")}` : ` ${ctx.dataset.label}: ${value}`;
+              } } },
             },
             scales: {
               x: { ...CHART_DEFAULTS.scales.x },
-              y: {
-                ...CHART_DEFAULTS.scales.y,
-                ticks: {
-                  ...CHART_DEFAULTS.scales.y.ticks,
-                  callback: (v) => fmtPortfolioCurrency(v, 0),
-                },
-              },
+              y: { ...CHART_DEFAULTS.scales.y, position: "left", title: { display: true, text: portfolioLabel, color: getComputedStyle(document.documentElement).getPropertyValue("--muted2").trim() || "#999" }, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: (v) => fmtPortfolioCurrency(v, 0) } },
+              y1: { ...CHART_DEFAULTS.scales.y, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: incomeLabel, color: getComputedStyle(document.documentElement).getPropertyValue("--muted2").trim() || "#999" }, ticks: { ...CHART_DEFAULTS.scales.y.ticks, callback: (v) => fmtPortfolioCurrency(v, 0) } },
             },
           },
         });

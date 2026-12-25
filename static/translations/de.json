@@ -442,7 +442,15 @@
     "annualUnit": "/Jahr",
     "annualPassiveIncome": "Jährliches passives Einkommen — Ziel: {goal}{unit}",
     "stillOpen": "Noch offen:",
-    "goalEditorTitle": "Fortschritt zum Ziel — Gehalt 2045"
+    "goalEditorTitle": "Fortschritt zum Ziel — Gehalt 2045",
+    "dividendTreatment": "Dividendenbehandlung",
+    "dividendsNotReinvested": "Dividenden auszahlen (nicht reinvestieren)",
+    "dividendsReinvested": "Dividenden vollständig reinvestieren",
+    "portfolioValue": "Portfolio-Wert",
+    "annualIncome": "Jährliches Dividendeneinkommen",
+    "incomeGoal": "Einkommensziel",
+    "payoutNote": "Dividenden werden ausgezahlt und nicht dem Portfolio-Wert zugerechnet.",
+    "reinvestmentNote": "Dividenden werden monatlich wiederangelegt."
   },
   "performance": {
     "treemapTitle": "Kursentwicklung nach Depotanteil",
